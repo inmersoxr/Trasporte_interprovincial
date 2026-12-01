@@ -477,3 +477,8 @@ Inicio con portada/carrusel existentes, modalidades Compartido/Privado/Personali
 Pruebas locales: Alpha43.1sPASS (modalidades, búsqueda vacía y válida, resultados separados, Google simulado al comprar, compra y recuperación entre sesiones, QR/embarque, navegación/historial, privado personalizado); Ground16.9sPASS (bus dos pisos, asiento70, inventario compartido de ventanilla, filtro y compra de vehículo completo desde Privado, dos pasajeros con dos QR individuales); presentación31.3sPASS; cache/assetsPASS. Se corrigió una entrada duplicada de historial al salir de Operadores. La prueba privada se corrigió para exigir dos QR, uno por pasajero, sin cambiar la implementación. Capturas360/390/1280 revisadas y evidencia móvil/escritorio guardada en docs/evidence/2026-12-01/.
 
 Pendiente ejecutar CI/desplegar este incremento. No declarar02 completo: armonizar herramientas empresariales, Crear viaje y restantes pantallas según referencias; completar transporte antes de turismo. Ninguna prueba automatizada equivale a cámara/GPS físicos.
+
+
+##02.02 — accesos de ventas y totales coherentes
+
+Revisión del mapa de navegación: Ventas de oficina vuelve a estar explícitamente en Gestión → Clientes y finanzas, además del indicador de Inicio. El total diario suma reservas de pasajes y servicios personalizados confirmados/en curso/finalizados, con permisos y empresa correctos; no cuenta ofertas sin aceptar ni ventas de otra operadora. Pruebas locales4/4PASS: solicitud/ofertas/selección personalizada real en Worker,13000centavos en la empresa elegida y0en la otra, permisos de métricas, circuito compartido y notificaciones. Sin migración DB ni pagos reales. Despliegue pendiente de CI de este ajuste.

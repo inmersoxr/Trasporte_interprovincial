@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {runtime} from './runtime.mjs';import {verifiedActor} from './verified-actor.mjs';import {seedReviewedOperator} from './onboarding-fixture.mjs';import {pushEndpoint,vapidHeaders,dispatchPush} from '../standard-notifications.mjs';
-test('Spontaneous market opts in without published routes, alerts eligible operators, accepts any quote and revalidates pause',async()=>{const f=await runtime({developmentAuth:false});try{
+test('Spontaneous market opts in without published routes, alerts eligible operators, accepts any quote and revalidates pause',async()=>{const f=await runtime({developmentAuth:false,pilot:true});try{
  const buyer=await verifiedActor(f,'spontaneous-buyer'),a=await verifiedActor(f,'spontaneous-a'),b=await verifiedActor(f,'spontaneous-b'),other=await verifiedActor(f,'spontaneous-other');
  async function operator(actor){const op=(await actor.call('/operators',{name:'Operadora local'})).data.id,v=(await actor.call('/vehicles',{operatorId:op,type:'van',model:'Van local',capacity:8})).data.id;await seedReviewedOperator(f.db,op,v);return{op,v};}
  const av=await operator(a),bv=await operator(b),ov=await operator(other);
@@ -18,6 +18,7 @@ test('Spontaneous market opts in without published routes, alerts eligible opera
  assert.equal((await buyer.call('/private-requests/'+request.data.id+'/select',{offerId:qb.data.id,quotedPriceCents:13000})).status,409);
  await b.call('/custom-settings',{operatorId:bv.op,enabled:true,available:true,origins:['Cuenca'],vehicleIds:[bv.v],expectedRevision:2});
  const chosen=await buyer.call('/private-requests/'+request.data.id+'/select',{offerId:qb.data.id,quotedPriceCents:13000});assert.equal(chosen.status,200);const booking=await f.db.prepare('SELECT * FROM standard_custom_bookings WHERE id=?').bind(chosen.data.bookingId).first();assert.equal(booking.operator_id,bv.op);assert.equal(booking.service_at,offers.find(o=>o.id===qb.data.id).pickup_at);
+ assert.equal((await b.call('/pilot/dashboard?operatorId='+bv.op)).data.summary.salesCents,13000);assert.equal((await a.call('/pilot/dashboard?operatorId='+av.op)).data.summary.salesCents,0);
  assert.equal((await buyer.call('/notifications')).data.unread,3);
  assert.equal((await other.call('/custom-settings?operatorId='+av.op)).status,403);
  }finally{await f.mf.dispose();}});
