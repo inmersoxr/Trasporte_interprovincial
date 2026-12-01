@@ -6,7 +6,7 @@ import route from './out/reference-route.mjs';
 import {cookie,COOKIE} from './identity.mjs';
 import {boardPassenger,boardingWindow} from './standard-boarding.mjs';
 const road=prepareRoad(route),validId=s=>typeof s==='string'&&/^[0-9a-f-]{36}$/i.test(s);
-const notice='Simulación de referencia Cuenca–Guayaquil; no es GPS ni representa necesariamente la ruta contratada. SOS y avisos son DEMO, sin servicios de emergencia.';
+const notice='Este enlace no dispone de ubicación GPS.';
 export async function handleOperations(request,env,core){
  const {identity,stmt,rows,owner,failure,integer}=core,db=env.DB,url=new URL(request.url),path=url.pathname;
  const tripMatch=path.match(/^\/api\/trips\/([0-9a-f-]{36})(\/commands)?$/i);
@@ -62,7 +62,7 @@ export async function handleOperations(request,env,core){
   const executable=new Set((await rows(db,'SELECT departure_id FROM organization_departure_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.departure_id)),privateVehicles=new Set((await rows(db,'SELECT vehicle_id FROM organization_vehicle_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.vehicle_id));ds.forEach(d=>d.canOperate=executable.has(d.id));bs.forEach(b=>b.canOperate=b.departure_id?executable.has(b.departure_id):privateVehicles.has(b.vehicle_id));cs.forEach(c=>c.canOperate=privateVehicles.has(c.vehicle_id));
   return {nextCursor:cursor,departures:ds,bookings:bs.map(b=>({...b,passengers:passengers.filter(p=>p.booking_id===b.id)})),custom:cs,
    alerts:tracks.filter(t=>memberRole!=='driver').flatMap(t=>JSON.parse(t.state_json).alerts.filter(a=>a.status!=='closed').map(a=>({...a,tripId:t.id}))),
-   history:await rows(db,'SELECT * FROM standard_operational_events WHERE operator_id=?'+(allowed?' AND entity_id IN(SELECT value FROM json_each(?))':'')+' ORDER BY at DESC LIMIT 100',allowed?[op,JSON.stringify([...allowed])]:[op]),notifications:'DEMO dentro de la app; sin WhatsApp automático',simulated:true};
+   history:await rows(db,'SELECT * FROM standard_operational_events WHERE operator_id=?'+(allowed?' AND entity_id IN(SELECT value FROM json_each(?))':'')+' ORDER BY at DESC LIMIT 100',allowed?[op,JSON.stringify([...allowed])]:[op]),notifications:'dentro de la app; sin WhatsApp automático',simulated:true};
  }
  if(path!=='/api/operations'||request.method!=='POST')throw failure('Método no permitido',405);
  const raw=await request.text();if(raw.length>8192)throw failure('Solicitud demasiado grande',413);

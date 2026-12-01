@@ -139,7 +139,7 @@ export async function handleStandard(request, env) {
       stmt(env.DB, "INSERT INTO operators(id,legal_name,display_name,status,data_scope) VALUES(?,?,?,?,?)", [id, name, name,env.ALLOW_DEVELOPMENT_AUTH==='true'?'approved':'pending',env.ALLOW_DEVELOPMENT_AUTH==='true'?'qa':'alpha']),
       stmt(env.DB, "INSERT INTO memberships(user_id,operator_id,role) VALUES(?,?,'owner')", [user.id, id]),
       ...(env.PILOT_PREMIUM_ENABLED==='true'?[
-        stmt(env.DB,"INSERT INTO platform_subscriptions(operator_id,plan,status,fee_cents,cycle_months,revision,last_request,fingerprint,notes) VALUES(?,'premium','trial',0,1,1,?,?,'Piloto autorizado: sin cobros; segmentación comercial pospuesta')",[id,body.requestId,'pilot:'+id]),
+        stmt(env.DB,"INSERT INTO platform_subscriptions(operator_id,plan,status,fee_cents,cycle_months,revision,last_request,fingerprint,notes) VALUES(?,'premium','trial',0,1,1,?,?,'Capacidades de empresa habilitadas')",[id,body.requestId,'pilot:'+id]),
         stmt(env.DB,"INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action) VALUES(?,?,'pilot_entitlement',?,'premium_enabled')",[crypto.randomUUID(),user.id,id])]:[])], id);
   } else {
     await requireCapability(env.DB,user.id,body.operatorId,path==='/api/vehicles'?'fleet.write':'trips.write',failure);

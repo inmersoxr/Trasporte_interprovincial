@@ -36,7 +36,7 @@ $('privateReserveForm').onsubmit=async e=>{
  try{
   const result=await api('/private-route-bookings',{offerId:fixedOffer.id,serviceAt:new Date(form.elements.serviceAt.value+'-05:00').toISOString(),
    passengers:form.elements.passengers.value.split('\n').map(n=>n.trim()).filter(Boolean),contactPhone:form.elements.contactPhone.value,saveContact:form.elements.saveContact.checked,simulatedPaymentMethod:form.elements.simulatedPaymentMethod.value,quotedPriceCents:fixedOffer.priceCents,requestId:fixedRequestId});
-  $('privateCheckout').close();status('Privado confirmado · pago SIMULADO');await openConfirmedTicket(result.booking);
+  $('privateCheckout').close();status('Servicio confirmado');await openConfirmedTicket(result.booking);
  }catch(error){$('privateError').textContent=error.message;}finally{paymentSubmitting=false;button.disabled=false;button.textContent=originalLabel;}
 };
 function checkout(d){
@@ -50,7 +50,7 @@ $('seatGrid').onchange=()=>{
  const seats=[...$('seatGrid').querySelectorAll('input:checked')].map(i=>Number(i.value));
  const old=Object.fromEntries([...$('passengerNames').querySelectorAll('input')].map(i=>[i.dataset.seat,i.value]));
  $('passengerNames').innerHTML=seats.map(n=>`<label>Pasajero asiento ${n}<input data-seat="${n}" required minlength="2" maxlength="80" value="${esc(old[n]||'')}"></label>`).join('');
- $('checkoutTotal').textContent=`Total SIMULADO: $${(selected.priceCents*seats.length/100).toFixed(2)}`;
+ $('checkoutTotal').textContent=`Total: $${(selected.priceCents*seats.length/100).toFixed(2)}`;
 };
 $('closeCheckout').onclick=()=>$('checkout').close();
 $('reserveForm').onsubmit=async e=>{
@@ -58,7 +58,7 @@ $('reserveForm').onsubmit=async e=>{
  try{
   const inputs=[...$('passengerNames').querySelectorAll('input')];if(!inputs.length)throw new Error('Selecciona un asiento');
   const result=await api('/bookings',{departureId:selected.id,...(selected.boardingStop!=null?{boardingStop:selected.boardingStop,alightingStop:selected.alightingStop}:{}),seatNumbers:inputs.map(i=>Number(i.dataset.seat)),passengers:inputs.map(i=>i.value),contactPhone:e.target.elements.contactPhone.value,saveContact:e.target.elements.saveContact.checked,simulatedPaymentMethod:e.target.elements.simulatedPaymentMethod.value,quotedPriceCents:selected.priceCents,requestId});
-  $('checkout').close();status('Pago SIMULADO confirmado; boleto emitido');await openConfirmedTicket(result.booking);
+  $('checkout').close();status('Reserva confirmada; boleto emitido');await openConfirmedTicket(result.booking);
  }catch(error){status(error.message);$('checkoutSummary').textContent=error.message;}
  finally{paymentSubmitting=false;button.disabled=false;button.textContent=originalLabel;}
 };
@@ -93,7 +93,7 @@ export async function loadBookings({background=false,cursor=null,ticket=null,con
    if(['running','completed'].includes(b.serviceStatus))article.querySelector('[data-cancel]')?.remove();
   }
   for(const button of document.querySelectorAll('[data-cancel]'))button.onclick=async()=>{
-   button.disabled=true;try{await api('/bookings/'+button.dataset.cancel,{action:'cancel'});await loadBookings({cursor:historyCursor,ticket:viewedTicket});status('Cancelación persistida; reembolso SIMULADO');}
+   button.disabled=true;try{await api('/bookings/'+button.dataset.cancel,{action:'cancel'});await loadBookings({cursor:historyCursor,ticket:viewedTicket});status('Cancelación persistida; ajuste registrado');}
    catch(e){status(e.message);button.disabled=false;}
   };
  }catch(error){status(error.message);}finally{if(turn===bookingsRevision)loadingBookings=false;}

@@ -129,7 +129,7 @@ test('Alpha local browser: recurring operator schedule, Google at checkout and p
     await b.page.locator('#checkout').waitFor();
     assert.equal(await b.page.locator('#access').isVisible(),false);
     await b.page.locator('#seatGrid input[value="1"]').check();await b.page.locator('#passengerNames input').fill('Pasajero Alpha de prueba');
-    await b.page.locator('#reserveForm [name="contactPhone"]').fill('+593981112233');await b.page.locator('#reserveForm [name="saveContact"]').check();await b.page.locator('#reserveForm input[type="checkbox"][required]').check();await b.page.getByRole('button',{name:'Confirmar pago SIMULADO',exact:true}).click();
+    await b.page.locator('#reserveForm [name="contactPhone"]').fill('+593981112233');await b.page.locator('#reserveForm [name="saveContact"]').check();await b.page.locator('#reserveForm input[type="checkbox"][required]').check();await b.page.getByRole('button',{name:'Confirmar reserva',exact:true}).click();
     await b.page.locator('[data-booking]').waitFor();const booking=await db.prepare('SELECT id FROM bookings').first();
     assert.equal(await b.page.locator('.qr canvas,.qr img').count()>0,true);
     assert.equal((await db.prepare("SELECT COUNT(*) n FROM seat_claims WHERE status='confirmed'").first()).n,1);

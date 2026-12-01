@@ -334,3 +334,13 @@ LocalPASS: recorrido empresarial14.2s por navegación real entre familias, clien
 Pasajero ya desplegado: fdce8743948c85dc48be54ada24b19b27f0589e1,Actions46706624544 verify/deploySUCCESS; asset navigation.mjs idéntico al fuente. Ajuste de ventas8406e82cbf00eb70df5fc7b5520af2e647337d16,Actions46707790953 verify/deploySUCCESS. Mantener pagos simulados y V1/V2/Pages intactos.
 
 Siguiente diferencia de referencias: Crear viaje progresivo, salida/llegada, frecuencias y vista previa reutilizando programación; no declarar02/07/08 completas por la entrega de navegación.
+
+
+## Lenguaje de producto y orden de continuidad — 2026-12-01
+
+A petición del propietario se retiran etiquetas de desarrollo/demostración de las pantallas principales y se usan nombres normales: reserva confirmada, forma de pago, finanzas, ventas, liquidaciones. El checkout confirma reservas y servicios; conserva el aviso breve de que no se efectúa un cobro y los campos bancarios de referencia siguen de solo lectura, sin enviar datos bancarios. No se activan pasarelas ni se alteran permisos, importes, estados internos, idempotencia, QR o inventario. Las notificaciones históricas se presentan sin marcadores técnicos; no se reescriben registros ni se modifican V1/V2.
+
+El usuario ordenó enseguida retomar el trabajo designado y no concentrarse en vocabulario. Se interrumpe la búsqueda de etiquetas residuales y se continúa con Crear viaje/programación, conservando los cambios revisados. Pruebas de regresión en ejecución; los cambios de textos de las pruebas corresponden a las acciones visibles nuevas, no se eliminan comprobaciones funcionales.
+
+
+Verificación del incremento de lenguaje:84/84 pruebas funcionalesPASS (353.6s en el entorno local); Alpha navegador56.1sPASS, gestión empresarial19.2sPASS y compra/QR/GPS30.6sPASS. No se retiraron aserciones de inventario, permisos, persistencia ni pagos; las expectativas de texto se ajustaron a los nombres de acciones. La limpieza queda cerrada y secundaria por instrucción del propietario. Continúa Crear viaje por pasos y programación; trip-wizard.mjs es un borrador todavía sin integrar, no una capacidad publicada.

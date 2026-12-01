@@ -33,7 +33,7 @@ export async function handleMarket(request,env,core){
     AND ${pickupAvailable()}
     ORDER BY r.requested_at LIMIT 100`,[user.id,...(op?[op]:[]),now]);
    const offers=await rows(db,`SELECT f.* FROM standard_private_offers f JOIN organization_capabilities m ON m.operator_id=f.operator_id WHERE m.user_id=? AND m.capability IN('*','trips.write')${op?' AND f.operator_id=?':''} ORDER BY f.created_at DESC LIMIT 100`,[user.id,...(op?[op]:[])]);
-   return {requests,offers,notifications:'Alertas DEMO dentro de la app; sin envío externo'};
+   return {requests,offers,notifications:'Alertas dentro de la app; sin envío externo'};
   }
   throw failure('Recurso no encontrado',404);
  }

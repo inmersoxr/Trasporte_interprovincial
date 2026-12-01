@@ -7,8 +7,8 @@ async function refresh(){
   const data=await api('/trips/'+requested);if(requested!==id)return;
   if(data.source!=='operations'){
    hideGps();$('standardMap').hidden=true;$('trackingControls').replaceChildren();$('trackingAlerts').replaceChildren();$('copyTracking').hidden=true;
-   $('tracking').querySelector('h2').textContent='Seguimiento GPS';$('tracking').querySelector('h2+p').textContent='Este enlace corresponde a una demostración antigua, no a un dispositivo GPS.';
-   $('trackingConnection').textContent='Sin ubicación GPS real';$('trackingProgress').textContent='No se muestran posiciones simuladas en esta aplicación.';return;
+   $('tracking').querySelector('h2').textContent='Seguimiento GPS';$('tracking').querySelector('h2+p').textContent='Este enlace no dispone de ubicación GPS.';
+   $('trackingConnection').textContent='Sin ubicación GPS real';$('trackingProgress').textContent='No hay posiciones GPS disponibles para este enlace.';return;
   }
   await renderGps(requested);
  }catch(e){markGpsUnavailable();status(e.message);}finally{loading=false;}

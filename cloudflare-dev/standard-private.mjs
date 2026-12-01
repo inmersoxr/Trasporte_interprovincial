@@ -14,7 +14,7 @@ export async function createPrivate(db,user,body,core,env){
  if(!Array.isArray(body.passengers)||!body.passengers.length||body.passengers.length>offer.capacity)throw failure('Cantidad de pasajeros no válida');
  const names=body.passengers.map(n=>text(n,'Nombre de pasajero',80));
  integer(offer.duration_minutes,1,2880,'Duración publicada');
- if(body.simulatedPaymentMethod&&!['credit','debit','transfer'].includes(body.simulatedPaymentMethod))throw failure('Método de pago simulado no válido');
+ if(body.simulatedPaymentMethod&&!['credit','debit','transfer'].includes(body.simulatedPaymentMethod))throw failure('Método de pago no válido');
  const id=crypto.randomUUID(),paymentId=crypto.randomUUID(),operations=[
  stmt(db,"INSERT INTO bookings(id,customer_id,offer_id,mode,service_at,passenger_count,amount_cents,status,confirmed_at) VALUES(?,?,?,'private_fixed',?,?,?,'confirmed',CURRENT_TIMESTAMP)",[id,user.id,offer.id,new Date(at).toISOString(),names.length,offer.price_cents]),
  stmt(db,'INSERT INTO standard_booking_details(booking_id,operator_id,vehicle_id) VALUES(?,?,?)',[id,offer.operator_id,offer.vehicle_id]),

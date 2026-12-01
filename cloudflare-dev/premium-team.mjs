@@ -7,7 +7,7 @@ export async function joinTeam(body,user,db,c){
  const organizationJoin=await acceptOrganizationInvite(body,user,db,c,invite);if(organizationJoin)return organizationJoin;
  const existing=await stmt(db,'SELECT role FROM memberships WHERE operator_id=? AND user_id=?',[invite.operator_id,user.id]).first();
  if(invite.used_by){if(invite.used_by===user.id&&existing)return{operatorId:invite.operator_id,role:existing.role};throw failure('Invitación ya utilizada',409);}
- if(invite.vehicle_id&&!await stmt(db,'SELECT 1 FROM pilot_operators WHERE operator_id=? AND enabled=1',[invite.operator_id]).first())throw failure('El piloto de esta empresa está deshabilitado',403);
+ if(invite.vehicle_id&&!await stmt(db,'SELECT 1 FROM pilot_operators WHERE operator_id=? AND enabled=1',[invite.operator_id]).first())throw failure('La operación de esta empresa está deshabilitada',403);
  if(existing)throw failure('Ya eres miembro; el propietario debe gestionar el rol',409);
  if(!await stmt(db,'SELECT 1 FROM premium_tenants WHERE operator_id=? AND active=1',[invite.operator_id]).first())throw failure('Premium no habilitado',403);
  await db.batch([

@@ -20,7 +20,7 @@ export async function handleReservations(request, env, core) {
     if (!b) throw failure('Boleto no encontrado',404);
     if ((b.customer_id!==user.id||b.sales_channel==='office') && !await stmt(db,"SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')",[user.id,b.operatorId]).first()) throw failure('Boleto privado',403);
     b.passengers=await rows(db,'SELECT position,name,seat_number AS seatNumber,boarded_at AS boardedAt FROM standard_passengers WHERE booking_id=? AND cancelled_at IS NULL ORDER BY position',[id]);
-    return {...b,simulated:true,paymentMethodLabel:({credit:'Tarjeta de crédito',debit:'Tarjeta de débito',transfer:'Transferencia bancaria'})[b.simulatedPaymentMethod]||'Pago de prueba',paymentLabel:b.paymentStatus==='refunded'?'Reembolso SIMULADO':'Pago SIMULADO confirmado',
+    return {...b,simulated:true,paymentMethodLabel:({credit:'Tarjeta de crédito',debit:'Tarjeta de débito',transfer:'Transferencia bancaria'})[b.simulatedPaymentMethod]||'Pago',paymentLabel:b.paymentStatus==='refunded'?'Cancelación registrada':'Reserva confirmada',
       qrCodes:b.passengers.map(p=>`RUTASEC-STANDARD:${b.id}:${p.position}`)};
   }
   if(request.method==='GET'&&!fixed) {
@@ -69,7 +69,7 @@ export async function handleReservations(request, env, core) {
   const seats=body.seatNumbers.map(n=>integer(n,1,d.capacity,'Asiento'));
   if(!Array.isArray(body.passengers)||body.passengers.length!==seats.length)throw failure('Pasajeros no válidos');
   const names=body.passengers.map(name=>text(name,'Nombre de pasajero',80)),id=crypto.randomUUID(),paymentId=crypto.randomUUID();
-  if(body.simulatedPaymentMethod&&!['credit','debit','transfer'].includes(body.simulatedPaymentMethod))throw failure('Método de pago simulado no válido');
+  if(body.simulatedPaymentMethod&&!['credit','debit','transfer'].includes(body.simulatedPaymentMethod))throw failure('Método de pago no válido');
   const operations=[
     stmt(db,"INSERT INTO bookings(id,customer_id,offer_id,departure_id,mode,service_at,passenger_count,amount_cents,status,confirmed_at) VALUES(?,?,?,?,'shared',?,?,?,'confirmed',CURRENT_TIMESTAMP)",[id,user.id,d.offer_id,d.id,new Date(Date.parse(d.depart_at)+segment.offset*60000).toISOString(),seats.length,segment.price*seats.length]),
     stmt(db,'INSERT INTO standard_booking_details(booking_id,operator_id,vehicle_id) VALUES(?,?,?)',[id,d.operator_id,d.vehicle_id]),

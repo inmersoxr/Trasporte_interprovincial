@@ -8,7 +8,7 @@ export async function renderBusiness(data){$('business').hidden=data.role==='dri
  if(!result.modes.length)$('analytics').append(node('p','Sin reservas en este período.'));
  $('analytics').append(node('h3','Salidas y ocupación (hasta 100)'));for(const d of result.departures)$('analytics').append(node('p',d.origin+' → '+d.destination+' · '+new Date(d.depart_at).toLocaleString()+' · '+d.status+' · '+d.occupied+'/'+d.capacity+' plazas'));
  $('analytics').append(node('h3','Calendario activo (hasta 100)'));for(const s of result.calendar)$('analytics').append(node('p',s.model+' · '+s.kind+' · '+new Date(s.starts_at).toLocaleString()+' — '+new Date(s.ends_at).toLocaleString()));
- $('analytics').append(node('h3','Alertas de seguimiento DEMO'));for(const alert of result.alerts){const link=node('a',alert.status+' · Abrir seguimiento simulado');link.href='/standard/#track/'+alert.tripId;$('analytics').append(link);}
+ $('analytics').append(node('h3','Alertas de seguimiento'));for(const alert of result.alerts){const link=node('a',alert.status+' · Abrir seguimiento registrado');link.href='/standard/#track/'+alert.tripId;$('analytics').append(link);}
  $('analytics').append(node('h3','Historial operativo (últimos 100)'));for(const h of result.history)$('analytics').append(node('p',h.event+' · '+h.entity_kind+' · '+new Date(h.at).toLocaleString()));
- $('analyticsStatus').textContent='Consultado en D1: '+new Date(result.generatedAt).toLocaleString()+'. Período UTC; GPS, SOS y avisos son simulados.';
+ $('analyticsStatus').textContent='Consultado en D1: '+new Date(result.generatedAt).toLocaleString()+'. Período UTC; GPS, SOS y avisos son registrado.';
 }

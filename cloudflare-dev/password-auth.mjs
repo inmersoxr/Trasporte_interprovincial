@@ -45,7 +45,7 @@ export async function handlePassword(request,env,c,network=fetch){const {stmt,ha
  if(request.method!=='POST')throw failure('Método no permitido',405);requireOrigin(request,failure);const raw=await request.text();if(raw.length>4096)throw failure('Solicitud demasiado grande',413);let b;try{b=JSON.parse(raw);}catch{throw failure('Solicitud no válida');}if(!b||typeof b!=='object'||Array.isArray(b))throw failure('Solicitud no válida');
  const ip=request.headers.get('CF-Connecting-IP')||'unknown';await rate(db,'email-ip:'+path,ip,path.endsWith('/login')?30:15,600000,c);
  if(path.startsWith('/auth/pilot/')){
-  if(env.PILOT_REGISTRATION_ENABLED!=='true'||url.origin!==APP_ORIGIN)throw failure('Acceso de piloto no habilitado aquí',403);
+  if(env.PILOT_REGISTRATION_ENABLED!=='true'||url.origin!==APP_ORIGIN)throw failure('Registro no disponible aquí',403);
   if(path==='/auth/pilot/register'){
    const kind=b.kind==='email'?'email':b.kind==='phone'?'phone':null;if(!kind)throw failure('Selecciona teléfono o correo');
    const value=kind==='email'?normalizeEmail(b.email,failure):normalizePhone(b.phone,failure),key=await hash(value),table=kind==='email'?'auth_email_accounts':'auth_phone_accounts',column=kind==='email'?'email_hash':'phone_hash';
@@ -67,7 +67,7 @@ export async function handlePassword(request,env,c,network=fetch){const {stmt,ha
    const encoded=await passwordHash(password(b.password,failure)),nonce=random(),token=random(),sessionHash=await hash(token),guard='EXISTS(SELECT 1 FROM auth_phone_accounts WHERE user_id=? AND last_nonce=?)';
    const result=await db.batch([stmt(db,'UPDATE auth_phone_accounts SET password_hash=?,version=version+1,last_nonce=? WHERE user_id=? AND version=?',[encoded,nonce,user.id,a.version]),stmt(db,'DELETE FROM standard_sessions WHERE user_id=? AND '+guard,[user.id,user.id,nonce]),stmt(db,'INSERT INTO standard_sessions(token_hash,user_id,expires_at) SELECT ?,?,? WHERE '+guard,[sessionHash,user.id,Date.now()+604800000,user.id,nonce]),stmt(db,"INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action) SELECT ?,?,'phone_account',?,'password_changed' WHERE "+guard,[crypto.randomUUID(),user.id,user.id,user.id,nonce])]);if(result[0].meta.changes!==1)throw failure('Tu cuenta cambió. Vuelve a entrar',409);return sessionResponse(token);
   }
-  throw failure('Ruta de piloto no disponible',404);
+  throw failure('Recurso no disponible',404);
  }
  if(path==='/auth/email/register'&&b.password!==undefined||path==='/auth/email/resend'&&b.challenge!==undefined)return sendCode(request,env,b,c,network);
  if(['/auth/email/register','/auth/email/forgot','/auth/email/resend'].includes(path)){
@@ -84,7 +84,7 @@ export async function handlePassword(request,env,c,network=fetch){const {stmt,ha
  if(path==='/auth/email/login'){
   const email=normalizeEmail(b.email,failure),secret=typeof b.password==='string'&&b.password.length<=128?b.password:'';await rate(db,'email-login',await hash(email),8,600000,c);
   const account=await stmt(db,"SELECT a.*,u.status FROM auth_email_accounts a JOIN users u ON u.id=a.user_id WHERE a.email_hash=?",[await hash(email)]).first();const valid=await passwordMatches(secret,account?.password_hash);
-  if(account?.verified_at===0&&env.PILOT_REGISTRATION_ENABLED!=='true')throw failure('El acceso sin verificar del piloto está pausado',403);
+  if(account?.verified_at===0&&env.PILOT_REGISTRATION_ENABLED!=='true')throw failure('El acceso sin verificar está pausado',403);
   if(!valid||!account||account.status!=='active')throw failure('Correo o contraseña incorrectos',401);
   const token=random(),sessionHash=await hash(token);await db.batch([stmt(db,"INSERT INTO standard_sessions(token_hash,user_id,expires_at) SELECT ?,user_id,? FROM auth_email_accounts WHERE email_hash=? AND version=?",[sessionHash,Date.now()+604800000,account.email_hash,account.version]),stmt(db,"INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action) SELECT ?,?,'email_account',?,'signed_in' WHERE EXISTS(SELECT 1 FROM standard_sessions WHERE token_hash=?)",[crypto.randomUUID(),account.user_id,account.user_id,sessionHash])]);
   if(!await stmt(db,'SELECT 1 FROM standard_sessions WHERE token_hash=?',[await hash(token)]).first())throw failure('Tu contraseña cambió. Vuelve a entrar',409);return sessionResponse(token);

@@ -13,7 +13,7 @@ try{
   await page.waitForFunction(()=>!document.getElementById('openPrivateMarket').disabled);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   const manifest=await (await context.request.get(base+'/standard/manifest.webmanifest')).json();assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');
-  await page.locator('#createSession').click();await page.getByText('Acceso privado de desarrollo creado',{exact:true}).waitFor();
+  await page.locator('#createSession').click();await page.getByText('Acceso creado',{exact:true}).waitFor();
   await page.locator('#copyStandardAccess').click();
   const key=await page.evaluate(()=>navigator.clipboard.readText());
   assert.ok(await page.evaluate(key=>localStorage.getItem('rutasec-standard-session')===key,key),'Copied access matches private session');

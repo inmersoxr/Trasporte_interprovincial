@@ -52,7 +52,7 @@ export async function handlePremium(request,env,c) {
   await command(db,user,body,'premium_activation',[stmt(db,'INSERT OR IGNORE INTO premium_tenants(operator_id) VALUES(?)',[operatorId])],operatorId);
   return {id:operatorId,enabled:true,plan:'premium_dev',payments:'disabled'};
  }
- if(!entitlement?.active)throw failure('Activa Premium de desarrollo para esta operadora',403);
+ if(!entitlement?.active)throw failure('Activa Premium para esta operadora',403);
  if(teamPaths.includes(path))return handleTeam(path,body,user,operatorId,db,c);
  const id=crypto.randomUUID();
  if(path==='/api/premium/vehicle-profile'||path==='/api/premium/maintenance') {

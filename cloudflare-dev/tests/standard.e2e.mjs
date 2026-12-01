@@ -13,7 +13,7 @@ async function submit(form,endpoint){
 }
 try{
  await page.goto(base+'/standard/?dev=1');await page.locator('#createSession').click();
- await page.getByText('Acceso privado de desarrollo creado',{exact:true}).waitFor();
+ await page.getByText('Acceso creado',{exact:true}).waitFor();
  await page.locator('[data-view="operator"]').click();
  await page.locator('#operatorForm input').fill('Operadora D1 ficticia '+Date.now());
  const operator=await submit('#operatorForm','operators');
@@ -33,7 +33,7 @@ try{
   headers:{Authorization:'Bearer '+session.token},data:{operatorId:operator.id,requestId:crypto.randomUUID(),type:'van',model:'Ajeno',capacity:8}});
  assert.equal(forbidden.status(),403);
  await other.locator('#createSession').click();
- await other.getByText('Acceso privado de desarrollo creado',{exact:true}).waitFor();
+ await other.getByText('Acceso creado',{exact:true}).waitFor();
  await other.locator(`[data-departure="${departure.id}"] button`).click();
  await other.locator('#seatGrid input[value="1"]').check();
  await other.locator('#reserveForm input[required][type="checkbox"]').check();
@@ -43,7 +43,7 @@ try{
  await other.reload();await other.locator('#openBookings').click();
  await other.locator(`[data-booking="${ticket.id}"]`).waitFor();
  await other.locator(`[data-cancel="${ticket.id}"]`).click();
- await other.getByText('Cancelación persistida; reembolso SIMULADO',{exact:true}).waitFor();
+ await other.getByText('Cancelación persistida; ajuste registrado',{exact:true}).waitFor();
  const available=await (await passenger.request.get(base+'/standard-api/api/catalog')).json();
  assert.equal(available.departures.find(d=>d.id===departure.id).available,8);
  const ownerKey=await page.evaluate(()=>localStorage.getItem('rutasec-standard-session'));
@@ -74,7 +74,7 @@ try{
  const conflict=await owner.request.post(base+'/standard-api/api/private-route-bookings',{headers:{Authorization:'Bearer '+ownerKey},data:{offerId:fixed.id,serviceAt:privateTicket.service_at,passengers:['Conflicto ficticio'],quotedPriceCents:10000,requestId:crypto.randomUUID()}});
  assert.equal(conflict.status(),409);
  await other.locator(`[data-cancel="${privateTicket.id}"]`).click();
- await other.getByText('Cancelación persistida; reembolso SIMULADO',{exact:true}).waitFor();
+ await other.getByText('Cancelación persistida; ajuste registrado',{exact:true}).waitFor();
  console.log('J5 private UI: independent time, whole-vehicle fare, no shared seats consumed, availability conflict, cancellation: PASS');
  await page.reload();await page.locator('[data-view="operator"]').click();
  await page.locator('#operatorSelect option[value="'+operator.id+'"]').waitFor({state:'attached'});

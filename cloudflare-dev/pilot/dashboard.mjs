@@ -13,7 +13,7 @@ export function dashboardView({root,data,can,navigate,onError=()=>{}}){
    ['Viajes de hoy',summary.trips??0,(summary.completed??0)+' finalizados','operation','live','trips.read'],
    ['Vehículos en servicio',(summary.runningVehicles??0)+'/'+data.vehicles.length,'Unidades en viaje','fleet','fleet','fleet.read'],
    ['Reservas',summary.bookings??0,'Confirmadas para hoy','reservations','reservations','bookings.read'],
-   ['Ventas del día',money(summary.salesCents??0),'Ventas simuladas','sales','finance','sales.write']]){
+   ['Ventas del día',money(summary.salesCents??0),'Reservas confirmadas','sales','finance','sales.write']]){
    if(!can(permission))continue;const b=document.createElement('button');b.className='dashboard-metric';b.dataset.metric=destination;b.innerHTML=navIcon(icon)+'<span><span class="metric-label"></span><strong></strong><small></small></span><span aria-hidden="true">›</span>';b.querySelector('.metric-label').textContent=label;b.querySelector('strong').textContent=value;b.querySelector('small').textContent=note;b.onclick=()=>go(destination);metrics.append(b);
   }
   const departures=root.querySelector('[data-dashboard-departures]');departures.replaceChildren();const upcoming=data.trips.filter(t=>['published','boarding'].includes(t.status)).slice(0,3);
