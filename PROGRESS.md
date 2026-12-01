@@ -407,3 +407,22 @@ Commit remoto82f698716e1f237e74cd7afe91ecda823e0176e9. Actions45659303511: verif
 Main cambió externamente a c777895bc7a137b4b5d7647e0fe07dd754cb9105 (ci:retire legacy Pages deployment in favor of mockup V2). Pages ahora devuelve una redirección HTML a mockup-v2/dist;SHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17. No es regresión causada por estos commits: no se escribió main ni Pages. Conservar el cambio externo y no restaurarlo ni sobrescribirlo.
 
 04.01–04.18 cuentan con evidencia automatizada integrada y despliegue; aceptación física04.13/04.15 en teléfonos sigue pendiente. H2 completo no certificado. Siguiente trabajo: bloque1 demo nacional, con correspondencia de IDs en docs/NEXT_PHASE_MAPPING.md.
+
+
+## UX de transporte — orden directa2026-12-01
+
+Recibidas referencias gráficas en docs/UI_REFERENCES_2026-12-01.md. Ya no están pendientes para operadora desktop/móvil, pasajero móvil y Crear viaje. Prioridad02.02–02.07: navegación por cinco familias, Inicio como resumen operativo real y estructura de app ajustada al viewport; después completar transporte integral, sin reducirlo al piloto. Conservar V1 y V2; turismo/hospedajes/experiencias posteriores. La implementación no debe fingir los números ni GPS de las referencias.
+
+
+##02.02–02.06 — primera entrega de referencias UI (2026-12-01, EN PRUEBAS)
+
+Operadora: navegación Inicio/Operación/Flota/Equipo/Gestión según permisos; barra inferior móvil y lateral escritorio. Inicio separado de la lista completa: indicadores diarios consultados en D1, ventas simuladas, tres próximas salidas y mapa OpenStreetMap con posiciones recibidas. Sin porcentajes, alertas ni coordenadas del ejemplo. Operación conserva publicación, filtros, QR, programación y enlaces de reservas; Equipo agrupa fichas/accesos/empleados; Flota conserva vehículos/mantenimiento; Gestión conserva empresa/cuenta/clientes/finanzas. La antigua segmentación visual Standard/Premium no duplica menús; capacidades y URLs compatibles conservadas.
+
+Shell con altura100dvh, cabecera y navegación persistentes, desplazamiento interno del contenido. Polling de Inicio conserva mapa; menús abiertos y formularios no se desmontan. Publicar vuelve a la lista operativa y conserva la ruta al recargar. Enlaces legales accesibles desde Gestión.
+
+Pruebas locales: equipo/roles e invitación20sPASS; Ground14sPASS; creación/compra/QR/cámara emulada/GPS27sPASS; permisos API y circuitoPASS; métricas de reserva1/venta1500centavos confirmadas contra compra persistente, ventas ocultas al conductor. Recorrido cuatro unidades/empleados/viajes/GPS y viewport360/390/1280 se está ejecutando después del ajuste de logotipo y mapa. Desbordamiento general evitado; capturas reales revisadas, se corrigió solapamiento logo/nav en escritorio. No hay despliegue de esta entrega todavía.
+
+Pendientes del mismo sistema UX: aplicar las referencias a Inicio/resultados/modalidades y navegación del pasajero, armonizar navegación contextual de herramientas empresariales y completar Crear viaje con horarios/recurrencia. No declarar02 completa ni UI definitiva en todas las superficies por este incremento.
+
+
+Verificación local final de esta entrega: workspace70.7sPASS, cuatro vehículos/viajes/GPS; logo1280 sin solapamiento, viewport360/390/1280 y navegación fija. Snapshot2026-12-01-02-operator-workspace-ui.md. Pasar a CI/publicación antes de continuar con pasajero.

@@ -458,3 +458,8 @@ Commit remoto82f698716e1f237e74cd7afe91ecda823e0176e9. Actions45659303511: verif
 Main cambió externamente a c777895bc7a137b4b5d7647e0fe07dd754cb9105 (ci:retire legacy Pages deployment in favor of mockup V2). Pages ahora devuelve una redirección HTML a mockup-v2/dist;SHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17. No es regresión causada por estos commits: no se escribió main ni Pages. Conservar el cambio externo y no restaurarlo ni sobrescribirlo.
 
 04.01–04.18 cuentan con evidencia automatizada integrada y despliegue; aceptación física04.13/04.15 en teléfonos sigue pendiente. H2 completo no certificado. Siguiente trabajo: bloque1 demo nacional, con correspondencia de IDs en docs/NEXT_PHASE_MAPPING.md.
+
+
+## UX de transporte — orden directa2026-12-01
+
+Recibidas referencias gráficas en docs/UI_REFERENCES_2026-12-01.md. Ya no están pendientes para operadora desktop/móvil, pasajero móvil y Crear viaje. Prioridad02.02–02.07: navegación por cinco familias, Inicio como resumen operativo real y estructura de app ajustada al viewport; después completar transporte integral, sin reducirlo al piloto. Conservar V1 y V2; turismo/hospedajes/experiencias posteriores. La implementación no debe fingir los números ni GPS de las referencias.
