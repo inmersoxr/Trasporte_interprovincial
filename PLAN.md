@@ -365,3 +365,8 @@ UX-01–05 publicados y validados en su alcance, fuente d980e47/Actions455113837
 04.01 retomada2026-11-25: base aditiva0038 y contrato de permisos, aún sin activar roles nuevos. Continuar integración backend/SQL y UI de Equipo; no cerrar fase04 por esta base.
 
 04.01–04.18 EN PRUEBAS de publicación: miembros, funciones, alcance, invitaciones/WhatsApp, aceptación, vistas por función, vista previa y revocación. No cerrar fase por compilación; esperar CI/despliegue y conservar aceptación física pendiente. Próximo gap03 tema piloto/conductor, después fases05–13.
+
+
+## Orden reconciliado con NEXT_PHASE_SPEC — 2026-11-25
+
+Finalizar y verificar el despliegue del módulo de equipo en curso; después priorizar exclusivamente el bloque1 asignado: demo nacional funcional aislado. Correspondencia y auditoría inicial en docs/NEXT_PHASE_MAPPING.md. Conserva IDs y requisitos del plan maestro; esta nota sustituye la continuidad anterior que proponía avanzar directamente a otros bloques. No declara finalizado el bloque1 ni sus dependencias. Referencias gráficas definitivas pendientes.
