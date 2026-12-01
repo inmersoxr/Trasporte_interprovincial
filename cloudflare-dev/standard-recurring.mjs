@@ -1,5 +1,15 @@
 const DAY = 86400000;
 const invalid = message => Object.assign(new Error(message), {status:400});
+export async function validateScheduleDriver(db,operatorId,vehicleId,override,departures,excludeScheduleId=null){
+ const reject=(message,status=403)=>Object.assign(new Error(message),{status});
+ if(override!==undefined&&override!==null&&(typeof override!=='string'||!/^[0-9a-f-]{36}$/i.test(override)))throw reject('Selecciona un conductor de tu empresa');
+ const vehicle=await db.prepare('SELECT default_driver_id FROM vehicles WHERE id=? AND operator_id=?').bind(vehicleId,operatorId).first();if(!vehicle)throw reject('Vehículo de otra empresa');
+ const driverId=override===null?null:override||vehicle.default_driver_id;if(!driverId)return;
+ const last=departures.at(-1),lastDate=new Date(Date.parse(last.departAt)-18000000).toISOString().slice(0,10);
+ if(!await db.prepare("SELECT 1 FROM standard_drivers WHERE id=? AND operator_id=? AND status='active' AND license_expires_on>=?").bind(driverId,operatorId,lastDate).first())throw reject('Selecciona un conductor con licencia vigente hasta la última salida');
+ const occupied=(await db.prepare('SELECT s.starts_at,s.ends_at FROM standard_vehicle_slots s JOIN standard_departure_drivers d ON d.departure_id=s.departure_id WHERE d.driver_id=? AND s.active=1 AND s.starts_at<? AND s.ends_at>? AND (? IS NULL OR NOT EXISTS(SELECT 1 FROM departures own WHERE own.id=s.departure_id AND own.schedule_id=?))').bind(driverId,last.endsAt,departures[0].startsAt,excludeScheduleId,excludeScheduleId).all()).results;
+ if(departures.some(d=>occupied.some(s=>s.starts_at<d.endsAt&&s.ends_at>d.startsAt)))throw reject('El conductor ya tiene otro viaje en uno de esos horarios',409);
+}
 function calendarDate(value, label) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw invalid(label + ' no válida');
   const day = Date.parse(value + 'T00:00:00Z');
@@ -99,17 +109,18 @@ export async function handleRecurring(request, env, core) {
     WHERE r.id=? AND r.operator_id=? AND r.service_type='shared' AND r.active=1 AND v.status='active' AND o.status='approved'`,[typeof body.offerId==='string'?body.offerId:'',body.operatorId]).first();
   if (!offer) throw failure('Selecciona una ruta compartida activa de tu operadora',403);
   const plan = planSchedule(body), first = plan.departures[0], last = plan.departures.at(-1);
+  await validateScheduleDriver(db,body.operatorId,offer.vehicle_id,body.driverId,plan.departures);
   const occupied = await rows(db,'SELECT starts_at,ends_at FROM standard_vehicle_slots WHERE vehicle_id=? AND active=1 AND starts_at<? AND ends_at>?',[offer.vehicle_id,last.endsAt,first.startsAt]);
   if (plan.departures.some(d=>occupied.some(s=>s.starts_at<d.endsAt&&s.ends_at>d.startsAt))) throw failure('El vehículo ya tiene un viaje o mantenimiento en uno de esos horarios. No se publicó ninguna salida',409);
   if (item === 'preview') return {preview:{...plan,count:plan.departures.length,origin:offer.origin,destination:offer.destination,vehicle:offer.model,capacity:offer.capacity,priceCents:offer.price_cents}};
 
   const id = crypto.randomUUID();
-  const operations = [stmt(db,`INSERT INTO standard_recurring_schedules(id,operator_id,offer_id,vehicle_id,timezone,start_date,end_date,weekdays_json,times_json,duration_minutes,auto_renew,frequency,monthly_day)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`,[id,body.operatorId,offer.id,offer.vehicle_id,plan.timezone,plan.startDate,plan.endDate,JSON.stringify(plan.weekdays),JSON.stringify(plan.times),plan.durationMinutes,body.autoRenew===true?1:0,plan.frequency,plan.monthlyDay])];
+  const operations = [stmt(db,`INSERT INTO standard_recurring_schedules(id,operator_id,offer_id,vehicle_id,timezone,start_date,end_date,weekdays_json,times_json,duration_minutes,auto_renew,frequency,monthly_day,driver_override_id,suppress_default_driver)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,[id,body.operatorId,offer.id,offer.vehicle_id,plan.timezone,plan.startDate,plan.endDate,JSON.stringify(plan.weekdays),JSON.stringify(plan.times),plan.durationMinutes,body.autoRenew===true?1:0,plan.frequency,plan.monthlyDay,body.driverId||null,body.driverId===null?1:0])];
   // Bounded chunks stay below D1's parameter limit and use a single atomic batch.
   for (let offset=0; offset<plan.departures.length; offset+=12) {
     const chunk = plan.departures.slice(offset,offset+12).map(d=>({...d,id:crypto.randomUUID(),slotId:crypto.randomUUID()}));
-    operations.push(stmt(db,'INSERT INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(','),chunk.flatMap(d=>[d.id,offer.id,offer.vehicle_id,d.departAt,id])));
+    operations.push(stmt(db,'INSERT INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id,driver_override_id,suppress_default_driver) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,?)').join(','),chunk.flatMap(d=>[d.id,offer.id,offer.vehicle_id,d.departAt,id,body.driverId||null,body.driverId===null?1:0])));
     operations.push(stmt(db,'INSERT INTO standard_vehicle_slots(id,vehicle_id,starts_at,ends_at,departure_id) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(','),chunk.flatMap(d=>[d.slotId,offer.vehicle_id,d.startsAt,d.endsAt,d.id])));
   }
   try { return one(await command(db,user,body,'recurring_schedule',operations,id)); }
@@ -125,9 +136,10 @@ export async function renewSchedules(env,now=Date.now()){
  const schedules=(await db.prepare("SELECT * FROM standard_recurring_schedules WHERE auto_renew=1 AND status='active' AND end_date<? ORDER BY end_date,id LIMIT 1").bind(end).all()).results;let renewed=0,failed=0;
  for(const s of schedules){try{
   const tomorrow=new Date(now-5*3600000+86400000).toISOString().slice(0,10),plan=planSchedule({frequency:s.frequency,monthlyDay:s.monthly_day??Number(s.start_date.slice(8)),startDate:s.start_date>tomorrow?s.start_date:tomorrow,endDate:end,weekdays:JSON.parse(s.weekdays_json),times:JSON.parse(s.times_json),durationMinutes:s.duration_minutes},now),ops=[db.prepare("UPDATE standard_recurring_schedules SET end_date=?,renewal_error='' WHERE id=? AND status='active' AND auto_renew=1").bind(end,s.id)];
+  await validateScheduleDriver(db,s.operator_id,s.vehicle_id,s.suppress_default_driver?null:s.driver_override_id||undefined,plan.departures,s.id);
   for(let offset=0;offset<plan.departures.length;offset+=12){
    const chunk=plan.departures.slice(offset,offset+12).map(d=>({...d,id:crypto.randomUUID(),slotId:crypto.randomUUID()}));
-   ops.push(db.prepare('INSERT OR IGNORE INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(',')).bind(...chunk.flatMap(d=>[d.id,s.offer_id,s.vehicle_id,d.departAt,s.id])));
+   ops.push(db.prepare('INSERT OR IGNORE INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id,driver_override_id,suppress_default_driver) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,?)').join(',')).bind(...chunk.flatMap(d=>[d.id,s.offer_id,s.vehicle_id,d.departAt,s.id,s.driver_override_id||null,s.suppress_default_driver])));
    const slots=JSON.stringify(chunk.map(d=>({id:d.slotId,vehicleId:s.vehicle_id,startsAt:d.startsAt,endsAt:d.endsAt,departureId:d.id})));
    ops.push(db.prepare("INSERT INTO standard_vehicle_slots(id,vehicle_id,starts_at,ends_at,departure_id) SELECT json_extract(x.value,'$.id'),json_extract(x.value,'$.vehicleId'),json_extract(x.value,'$.startsAt'),json_extract(x.value,'$.endsAt'),json_extract(x.value,'$.departureId') FROM json_each(?) x JOIN departures d ON d.id=json_extract(x.value,'$.departureId')").bind(slots));
 

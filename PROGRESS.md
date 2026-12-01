@@ -106,27 +106,27 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 06.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.09 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.10 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 07.01 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 07.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.03 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.06 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 07.03 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 07.04 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 07.05 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 07.06 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 07.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 07.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.09 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.10 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 07.09 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 07.10 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 08.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.03 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 08.02 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 08.03 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 08.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 08.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 08.06 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.09 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.10 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 08.11 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 08.07 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 08.08 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 08.09 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 08.10 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 08.11 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 08.12 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 08.13 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 08.14 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
@@ -466,3 +466,14 @@ El usuario ordenó enseguida retomar el trabajo designado y no concentrarse en v
 
 
 Verificación del incremento de lenguaje:84/84 pruebas funcionalesPASS (353.6s en el entorno local); Alpha navegador56.1sPASS, gestión empresarial19.2sPASS y compra/QR/GPS30.6sPASS. No se retiraron aserciones de inventario, permisos, persistencia ni pagos; las expectativas de texto se ajustaron a los nombres de acciones. La limpieza queda cerrada y secundaria por instrucción del propietario. Continúa Crear viaje por pasos y programación; trip-wizard.mjs es un borrador todavía sin integrar, no una capacidad publicada.
+
+## Crear viaje progresivo y recurrencia vinculada — 2026-12-01
+
+Reutilizados formulario y servicios existentes. Tres pasos, hora de llegada, frecuencia optativa y revisión de fechas antes de publicar. Selección de vehículo recupera el conductor habitual; una elección distinta se conserva en plantilla, instancias y renovación sin modificar la ficha del vehículo. Migración0041 aditiva con validaciones SQL y aislamiento. La revisión/cancelación conserva campos y no crea salidas. Corregido bloqueo de navegación que se detectó después de confirmar la publicación. Opciones de ruta/paradas permanecen contextuales y su duración sigue la llegada elegida.
+
+Pruebas locales85/85PASS (467.3s compartiendo CPU con navegador). Cuatro recorridos ChromiumPASS: Ground23.9s, workspace89.1s, Equipo25.9s y presentación40.4s. Incluyen serie semanal de tres fechas, cancelar revisión sin escrituras, conductor alternativo preservado, renovación/idempotencia, licencia vencida/empresa ajena/conflictos rechazados, inventario web/ventanilla, bus70plazas, QR y cuatro emisores GPS emulados. Se encontró y corrigió menú deshabilitado después de publicar; se repitieron los cuatro recorridos completos. Ajuste visual final de espaciado y contraste móvil en revisión; no confundir pruebas con teléfonos o GPS físicos.
+
+Despliegue anterior comprobado a32b5e8a/Actions46712094840 verify+deploySUCCESS; health0040/D1/R2true/pagosdisabled. Este incremento0041 todavía pendiente de CI/publicación. Fases02/07/08 globales siguen abiertas. Continuar transporte; la retirada de vocabulario es secundaria. V1/V2/Pages y datos conservados.
+
+
+Cierre local:85/85 pruebas funcionalesPASS y4/4 recorridos navegadorPASS. Tras el ajuste visual, workspacePASS72.9s y repeticiónPASS75.5s con captura sin transiciones; colores activos móviles comprobados (texto amarillo sobre fondo oscuro). Un recorrido interrumpido alrededor de la reconexión del entorno agotó15s al segundo empleado; la instrumentación añadió trazas únicamente de comandos de empleados de fixtures y la repetición completa pasó. No se cambió lógica empresarial sin causa comprobada ni se presenta ese fallo como corrección de producto. CI debe repetir el recorrido. Capturas revisadas en docs/evidence/2026-12-01/trip-wizard-390.webp y trip-wizard-1280.webp. Publicación0041 todavía pendiente de Actions; siguiente tarea según dependencias del plan, sin volver a limpieza de etiquetas.

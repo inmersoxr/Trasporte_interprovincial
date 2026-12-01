@@ -375,3 +375,6 @@ Finalizar y verificar el despliegue del módulo de equipo en curso; después pri
 ## UX de transporte — orden directa2026-12-01
 
 Recibidas referencias gráficas en docs/UI_REFERENCES_2026-12-01.md. Ya no están pendientes para operadora desktop/móvil, pasajero móvil y Crear viaje. Prioridad02.02–02.07: navegación por cinco familias, Inicio como resumen operativo real y estructura de app ajustada al viewport; después completar transporte integral, sin reducirlo al piloto. Conservar V1 y V2; turismo/hospedajes/experiencias posteriores. La implementación no debe fingir los números ni GPS de las referencias.
+
+
+Crear viaje/programación2026-12-01: incremento0041 en pruebas de publicación. Alcance, dependencias y límites en docs/TRIP_PLANNING.md. No cierra retorno/múltiples recursos/calendario ni aceptación física; continuar transporte sin volver a limpieza de etiquetas.
