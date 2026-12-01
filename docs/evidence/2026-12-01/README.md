@@ -10,3 +10,5 @@ No son una declaración de finalización de todas las pantallas del plan. Ver sn
 Herramientas empresariales: business-390/business-1280 muestran mantenimiento con el mismo menú de familias. Prueba de interacción de clientes, cobros parciales, empleados, nómina, mantenimiento y cuentas por pagar; datos ficticios locales. El flujo Ground comprueba también que el boleto continúe visible al imprimir y que la navegación se oculte en impresión.
 
 Trip-wizard390/1280: formulario real en Chromium con Worker/D1 temporales; serie semanal elegida, sin escrituras hasta confirmación. Empresas/personas de fixtures, no datos reales de participantes. Capturas no acreditan sensores ni pruebas físicas.
+
+identity-workspace390/1280 y light1280, identity-driver390: dos Premium de identidades distintas, Standard y rol de conductor contra Worker/D1/R2 temporales. Logotipo de un solo color generado en fixture para comprobar recorte/carga/decodificación; no imagen real de una operadora. Mapas sin tiles en esta prueba por bloqueo externo, sin GPS ficticio.
