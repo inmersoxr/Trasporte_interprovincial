@@ -6,3 +6,5 @@ Viewport390×900 y1280×900 para operadora;390×844 y1280×844 para pasajero. Ca
 - Pasajero: modalidades independientes del vehículo, portada reutilizada, búsqueda y navegación inferior. Las fotografías conservan los créditos de los recursos existentes de RutasEC.
 
 No son una declaración de finalización de todas las pantallas del plan. Ver snapshots2026-12-01-02 y03.
+
+Herramientas empresariales: business-390/business-1280 muestran mantenimiento con el mismo menú de familias. Prueba de interacción de clientes, cobros parciales, empleados, nómina, mantenimiento y cuentas por pagar; datos ficticios locales. El flujo Ground comprueba también que el boleto continúe visible al imprimir y que la navegación se oculte en impresión.
