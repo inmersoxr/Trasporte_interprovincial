@@ -9,3 +9,5 @@ Validación local inicial:Company identityAPI+contraste/respuestas tardías3/3PA
 Regresión integrada de workspace y Ground en curso antes de commit/despliegue de esta tarea. No hay cambios DB ni cobros reales.03 global sigue EN PRUEBAS por validación transversal y dispositivos físicos; no se cierra el plan171tareas.
 
 Regresión final:Ground16.1sPASS,identidadextendida12.0sPASS,workspace71.9sPASS (3/3,102.5s). Se conservan creación de empleados, cuatro unidades/salidas, conductor limitado, publicación recurrente vinculada, compra/ventanilla/QR y cuatro GPS emulados. Próxima comprobaciónCI/deploy; no DB adicional.
+
+Identidad publicada:d0d0ff136438ffc43be05d91e1557b85f174959e / Actions46772022169 verify/deploySUCCESS. /company/workspace-identity.mjs público coincide exactamente con fuente (cmpPASS). Pruebas87 y11recorridos en CI; sin cambio de esquema (0041). Se mantiene pendiente aceptación física y revisión transversal de toda la aplicación.

@@ -84,17 +84,17 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 04.16 | EN PRUEBAS | Equipo/capacidades/multirrol/alcance/invitaciones implementados; evidencia en cierre04 y tests organization-*. Aceptación física se registra aparte. | Hito04 en publicación |
 | 04.17 | EN PRUEBAS | Equipo/capacidades/multirrol/alcance/invitaciones implementados; evidencia en cierre04 y tests organization-*. Aceptación física se registra aparte. | Hito04 en publicación |
 | 04.18 | EN PRUEBAS | Equipo/capacidades/multirrol/alcance/invitaciones implementados; evidencia en cierre04 y tests organization-*. Aceptación física se registra aparte. | Hito04 en publicación |
-| 05.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 05.01 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
 | 05.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 05.03 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 05.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 05.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 05.06 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 05.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.09 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.10 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.11 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 05.08 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
+| 05.09 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
+| 05.10 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
+| 05.11 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
 | 05.12 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
@@ -490,3 +490,19 @@ Validación local inicial:Company identityAPI+contraste/respuestas tardías3/3PA
 Regresión integrada de workspace y Ground en curso antes de commit/despliegue de esta tarea. No hay cambios DB ni cobros reales.03 global sigue EN PRUEBAS por validación transversal y dispositivos físicos; no se cierra el plan171tareas.
 
 Regresión final:Ground16.1sPASS,identidadextendida12.0sPASS,workspace71.9sPASS (3/3,102.5s). Se conservan creación de empleados, cuatro unidades/salidas, conductor limitado, publicación recurrente vinculada, compra/ventanilla/QR y cuatro GPS emulados. Próxima comprobaciónCI/deploy; no DB adicional.
+
+Identidad publicada:d0d0ff136438ffc43be05d91e1557b85f174959e / Actions46772022169 verify/deploySUCCESS. /company/workspace-identity.mjs público coincide exactamente con fuente (cmpPASS). Pruebas87 y11recorridos en CI; sin cambio de esquema (0041). Se mantiene pendiente aceptación física y revisión transversal de toda la aplicación.
+
+##05.01/05.08–05.11 — propietarios vinculados (EN PRUEBAS)
+
+Auditoría: existía rol vehicle_owner y sus permisos/vehículos concedidos, pero no una ficha independiente de propietario. Se añaden registros a la misma DB mediante0042, sin cambiar viajes, reservas, cuentas o asignaciones. Un propietario puede tener varias unidades; un vehículo admite varios propietarios. Si la persona ya es conductor, se enlaza driver_id y se leen nombre/identificación/teléfono de esa ficha, sin crear otra persona ni cuenta. El rol de acceso sigue concediéndose de forma explícita en Equipo.
+
+API existente pilot ampliada con POST /api/pilot/owner y GET /api/pilot/owner-history; requieren fleet.write, empresa activa y sesión. Dashboard entrega fichas completas solamente con fleet.write; conductor recibeowners[]. CAS, idempotencia, validación de empresa en API/SQL y permiso al confirmar escritura. Validación de hasta100vehículos en una consulta JSON, sin100consultas D1. Vínculos históricos se cierran con ends_at, no se borran; archivar preserva vehículos/viajes/reservas e historial, reactivar permite elegir nuevos vínculos. IDs de registros y empresa no son transferibles en SQL.
+
+Flota comparte navegación Vehículos/Conductores/Propietarios. Añadir es acción principal, editar/historial contextuales. Formulario reutiliza conductor o recoge persona nueva, permite seleccionar unidades, contactos adicionales progresivos y estado. Conserva datos ante503; historial muestra unidad/placa y periodos. Fichas de vehículos muestran propietarios actuales. No hay nueva app, suscripción ni acceso implícito.
+
+Primeras pruebas:backend+health4/4PASS9.4s (empresa ajena, múltiples vehículos, conductor sin datos duplicados, conflicto simultáneo200/409, reintento, archivo, historial, permiso de conductor rechazado, SQL y conservación exacta del viaje). Workspace UI77.5sPASS: dos propietarios creados por formularios, conductor reutilizado, recarga, historial, error503con campos conservados y continuación del circuito de cuatro viajes/GPS/compra/recurrencia. Capturas390/1280 revisadas. Suite completa y regresión Ground/Equipo en curso. No marcar05.12ni otras pruebas físicas completas; las cuentas y vehículos reales los incorporará su administración.
+
+Regresión adicionalPASS:Ground19.6s yEquipo16.9s, con bus70plazas, inventario web/ventanilla, QR, roles e invitación/revocación. Última pruebaAPI9.7sPASS, extendida con reactivación y preservación de tres periodos de propiedad. Pages público conservaSHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17 (cambio aV2 del propietario preservado); no se ha modificado. Capturas de propietarios390/1280 revisadas y guardadas.
+
+Cierre local0042:88/88pruebasPASS419.0s; workspace77.5sPASS y regresiónGround/Equipo2/2PASS. Incluye validación de referencias malformadas, restricción SQL que rechaza fichas sin persona ni conductor, archivo/reactivación, historial y preservación del viaje. No se requiere ampliar/repetir la suite tras este cierre salvo cambios o fallos nuevos. Commit y publicación pendientes de Actions; conservar aceptación física pendiente.

@@ -380,3 +380,5 @@ Recibidas referencias gráficas en docs/UI_REFERENCES_2026-12-01.md. Ya no está
 Crear viaje/programación2026-12-01: incremento0041 en pruebas de publicación. Alcance, dependencias y límites en docs/TRIP_PLANNING.md. No cierra retorno/múltiples recursos/calendario ni aceptación física; continuar transporte sin volver a limpieza de etiquetas.
 
 03.04/03.06: propagación de identidad existente a operadora/conductor en verificación. Reutiliza backend/R2 y añade adaptador visual, sin nueva DB, app ni despliegue por empresa. Estado y evidencia en snapshot2026-12-01-08.
+
+05.01/05.08–05.11: ficha de propietario y vínculos con unidades en0042, EN PRUEBAS. Reutiliza conductores y roles existentes. No cierra05.12real ni altas/documentación física. Alcance en docs/VEHICLE_OWNERS.md.

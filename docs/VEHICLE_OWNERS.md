@@ -1,0 +1,17 @@
+# Propietarios y vehículos
+
+##05.01/05.08–05.11 — propietarios vinculados (EN PRUEBAS)
+
+Auditoría: existía rol vehicle_owner y sus permisos/vehículos concedidos, pero no una ficha independiente de propietario. Se añaden registros a la misma DB mediante0042, sin cambiar viajes, reservas, cuentas o asignaciones. Un propietario puede tener varias unidades; un vehículo admite varios propietarios. Si la persona ya es conductor, se enlaza driver_id y se leen nombre/identificación/teléfono de esa ficha, sin crear otra persona ni cuenta. El rol de acceso sigue concediéndose de forma explícita en Equipo.
+
+API existente pilot ampliada con POST /api/pilot/owner y GET /api/pilot/owner-history; requieren fleet.write, empresa activa y sesión. Dashboard entrega fichas completas solamente con fleet.write; conductor recibeowners[]. CAS, idempotencia, validación de empresa en API/SQL y permiso al confirmar escritura. Validación de hasta100vehículos en una consulta JSON, sin100consultas D1. Vínculos históricos se cierran con ends_at, no se borran; archivar preserva vehículos/viajes/reservas e historial, reactivar permite elegir nuevos vínculos. IDs de registros y empresa no son transferibles en SQL.
+
+Flota comparte navegación Vehículos/Conductores/Propietarios. Añadir es acción principal, editar/historial contextuales. Formulario reutiliza conductor o recoge persona nueva, permite seleccionar unidades, contactos adicionales progresivos y estado. Conserva datos ante503; historial muestra unidad/placa y periodos. Fichas de vehículos muestran propietarios actuales. No hay nueva app, suscripción ni acceso implícito.
+
+Primeras pruebas:backend+health4/4PASS9.4s (empresa ajena, múltiples vehículos, conductor sin datos duplicados, conflicto simultáneo200/409, reintento, archivo, historial, permiso de conductor rechazado, SQL y conservación exacta del viaje). Workspace UI77.5sPASS: dos propietarios creados por formularios, conductor reutilizado, recarga, historial, error503con campos conservados y continuación del circuito de cuatro viajes/GPS/compra/recurrencia. Capturas390/1280 revisadas. Suite completa y regresión Ground/Equipo en curso. No marcar05.12ni otras pruebas físicas completas; las cuentas y vehículos reales los incorporará su administración.
+
+Estos registros son información empresarial declarada; no certifican titularidad documental. La edición requiere permisos de flota, no el simple rol de propietario. Invitaciones desde la ficha y vinculación segura con una cuenta existente siguen como diferencia explícita del bloque de cuentas relacionadas; no se enlaza automáticamente por un teléfono/correo declarado.
+
+Regresión adicionalPASS:Ground19.6s yEquipo16.9s, con bus70plazas, inventario web/ventanilla, QR, roles e invitación/revocación. Última pruebaAPI9.7sPASS, extendida con reactivación y preservación de tres periodos de propiedad. Pages público conservaSHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17 (cambio aV2 del propietario preservado); no se ha modificado. Capturas de propietarios390/1280 revisadas y guardadas.
+
+Cierre local0042:88/88pruebasPASS419.0s; workspace77.5sPASS y regresiónGround/Equipo2/2PASS. Incluye validación de referencias malformadas, restricción SQL que rechaza fichas sin persona ni conductor, archivo/reactivación, historial y preservación del viaje. No se requiere ampliar/repetir la suite tras este cierre salvo cambios o fallos nuevos. Commit y publicación pendientes de Actions; conservar aceptación física pendiente.
