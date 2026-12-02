@@ -1,3 +1,7 @@
+# Continuidad actual — 2026-12-02
+
+Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo (km/documentos/estado y editores con cabecera/Guardar persistentes) validada localmente; commit/CI pendientes. Siguiente tarea implementable:06asignaciones temporales, sin rehacer conductor habitual/override por salida ya existentes. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
+
 # R2 — Crear viaje también en Premium
 
 EN PRUEBAS. Añadir Crear viaje al menú inferior de Premium sin retirar los accesos actuales. Reutilizar formulario/backend/inventario de Standard y mantener Premium al publicar; regresar a En vivo con la salida pendiente. Prueba de la cuarta publicación en Premium dentro del recorrido existente y adaptación móvil360/390. No hay cambios de esquema.
@@ -84,17 +88,17 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 04.16 | EN PRUEBAS | Equipo/capacidades/multirrol/alcance/invitaciones implementados; evidencia en cierre04 y tests organization-*. Aceptación física se registra aparte. | Hito04 en publicación |
 | 04.17 | EN PRUEBAS | Equipo/capacidades/multirrol/alcance/invitaciones implementados; evidencia en cierre04 y tests organization-*. Aceptación física se registra aparte. | Hito04 en publicación |
 | 04.18 | EN PRUEBAS | Equipo/capacidades/multirrol/alcance/invitaciones implementados; evidencia en cierre04 y tests organization-*. Aceptación física se registra aparte. | Hito04 en publicación |
-| 05.01 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
+| 05.01 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
 | 05.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.03 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.06 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 05.08 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
-| 05.09 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
-| 05.10 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
-| 05.11 | EN PRUEBAS | Fichas de propietarios/vínculos históricos en0042. Ver docs/VEHICLE_OWNERS.md; no concede cuentas ni permisos. | Incremento0042 en verificación |
+| 05.03 | EN PRUEBAS | Reutilización y ficha integral en docs/VEHICLE_RECORDS.md; pruebas físicas no acreditadas. | Incremento de ficha en publicación |
+| 05.04 | EN PRUEBAS | Reutilización y ficha integral en docs/VEHICLE_RECORDS.md; pruebas físicas no acreditadas. | Incremento de ficha en publicación |
+| 05.05 | EN PRUEBAS | Reutilización y ficha integral en docs/VEHICLE_RECORDS.md; pruebas físicas no acreditadas. | Incremento de ficha en publicación |
+| 05.06 | EN PRUEBAS | Reutilización y ficha integral en docs/VEHICLE_RECORDS.md; pruebas físicas no acreditadas. | Incremento de ficha en publicación |
+| 05.07 | EN PRUEBAS | Reutilización y ficha integral en docs/VEHICLE_RECORDS.md; pruebas físicas no acreditadas. | Incremento de ficha en publicación |
+| 05.08 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
+| 05.09 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
+| 05.10 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
+| 05.11 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
 | 05.12 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
@@ -506,3 +510,19 @@ Primeras pruebas:backend+health4/4PASS9.4s (empresa ajena, múltiples vehículos
 Regresión adicionalPASS:Ground19.6s yEquipo16.9s, con bus70plazas, inventario web/ventanilla, QR, roles e invitación/revocación. Última pruebaAPI9.7sPASS, extendida con reactivación y preservación de tres periodos de propiedad. Pages público conservaSHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17 (cambio aV2 del propietario preservado); no se ha modificado. Capturas de propietarios390/1280 revisadas y guardadas.
 
 Cierre local0042:88/88pruebasPASS419.0s; workspace77.5sPASS y regresiónGround/Equipo2/2PASS. Incluye validación de referencias malformadas, restricción SQL que rechaza fichas sin persona ni conductor, archivo/reactivación, historial y preservación del viaje. No se requiere ampliar/repetir la suite tras este cierre salvo cambios o fallos nuevos. Commit y publicación pendientes de Actions; conservar aceptación física pendiente.
+
+Cierre de propietarios:e08c683f1d9eef8b0ada39bdce28071bdb4c4fbe,Actions46774329861 verify/deploySUCCESS. Health0042_vehicle_owners,revisionworkspace-vehicle-owners-v1,D1/R2true,pagosdisabled. /pilot/owners.mjs remoto coincide con el fuente publicado (comparado con gitHEAD, no con cambios nuevos sin publicar).88pruebas y11recorridos CI. No se insertaron propietarios ficticios en Cloudflare; pruebas contra Miniflare temporal.
+
+##05.03–05.07 — ficha de vehículo, kilometraje y documentos
+
+Auditoría/reutilización: premium_vehicle_profiles, premium_odometer_history, trigger de kilometraje creciente y documentos privados/R2 ya existían; faltaba conectarlos a la ficha principal de Flota. Se reutilizan sin crear tablas ni otra fuente de kilometraje. Campo opcional de kilómetros reales declarados: vacío no inventa0; actualización conserva el próximo mantenimiento e historial, y si el kilometraje disminuye se revierte toda la edición del vehículo. Dashboard y ficha leen el mismo registro que mantenimiento.
+
+Matrícula, cobertura/seguro y revisión se cargan desde su grupo contextual en la misma ficha, con reglas de tipo/tamaño/vencimiento existentes y enlaces privados a lo guardado. Foto existente se carga/decodifica en la lista. Error durante un documento posterior permite reintentar sin duplicar vehículo ni cargas ya completadas; cambiar un archivo genera una nueva clave de carga. Vencimientos nuevos solo aparecen cuando se selecciona reemplazo. La revisión documental sigue siendo distinta de la autorización de cuenta.
+
+Estado operativo reutiliza el backend existente. Disponible/mantenimiento/fuera de servicio/pendiente se gestionan en Datos adicionales; la ficha los muestra y Crear viaje solo ofrece vehículos activos. Se conserva la opción de alta en línea y no se añaden prerequisitos de cuentas de conductores.
+
+UX: frameResourceForm comparte cabecera y acciones persistentes entre fichas de vehículo, conductor y propietario; campos con scroll interior, sin perder Cerrar/Guardar. Capturas390/1280 revisadas en docs/evidence/2026-12-02. No cambia navegación general ni módulos de reservas/pagos/QR/GPS.
+
+Pruebas focalizadas5/5PASS34.4s: recursos, gestión empresarial, kilometraje creciente/calendario Premium y propietarios. Verificación atómica de rollback del modelo si disminuyen km, conservación del umbral de mantenimiento y secuencia12000/12500/14000 en el mismo historial. Navegador identidad+workspace2/2PASS89.0s; frame finalGround17.9s yworkspace75.6sPASS; corrección de camposhidden comprobada17.8sPASS. Recorrido finalGround20.4sPASS: año/km/foto+3documentos,503antes del alta y503posterior en seguro, reintento con un vehículo y cuatro archivos únicos, decodificación de foto, ficha recargada con km/enlaces, cabecera/Guardar visibles390/1280, mantenimiento excluido del selector y reactivación, compra/ventanilla/QR. El caso de filtro esperaba el montaje del selector antes de contar opciones; se conserva la aserción, sin cambiar producto por una lectura prematura del test.
+
+Sin migración nueva: esquema0042. Publicación de este incremento pendiente de Actions. No cerrar pruebas físicas ni fases05/11/13 por capturas o coordenadas emuladas. Próxima diferencia del plan: asignaciones temporales y prioridad de conductor por periodo/viaje, conservando todo el historial. La limpieza de etiquetas sigue siendo secundaria.

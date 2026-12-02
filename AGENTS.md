@@ -1,3 +1,7 @@
+# Continuidad — 2026-12-02
+
+El propietario ordena continuar el plan funcional/UX, con vocabulario secundario. Checkout /workspace/rutasec-active, rama codex/cloudflare-standard-junior; no publicar el checkout histórico. Leer encabezado de PROGRESS y último snapshot. Crear viaje/recurrencia, identidad y propietarios ya desplegados; ficha integral de vehículo en cierre. Continuar después con asignaciones temporales/prioridad del conductor, sin duplicar habitual/override existentes. Mantener V1/V2/Pages, pagos sin cobros, roles/aislamiento/datos. Registrar evidencias reales; las pruebas físicas siguen pendientes. No detenerse a pedir aprobación ordinaria.
+
 # Continuidad directa — 2026-12-01 (última corrección del propietario)
 
 Priorizar terminar el trabajo funcional y UX/UI designado. La retirada de etiquetas demo/simulación/prueba es secundaria; no detener el plan por una limpieza exhaustiva de vocabulario. Los cambios visibles realizados se conservan, sin cambiar flags de cobro ni afirmar pagos bancarios. Seguir con Crear viaje y programación según referencias y plan, después las tareas de transporte abiertas. Mantener V1/V2/Pages y los datos existentes.

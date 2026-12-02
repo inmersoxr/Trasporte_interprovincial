@@ -382,3 +382,5 @@ Crear viaje/programación2026-12-01: incremento0041 en pruebas de publicación. 
 03.04/03.06: propagación de identidad existente a operadora/conductor en verificación. Reutiliza backend/R2 y añade adaptador visual, sin nueva DB, app ni despliegue por empresa. Estado y evidencia en snapshot2026-12-01-08.
 
 05.01/05.08–05.11: ficha de propietario y vínculos con unidades en0042, EN PRUEBAS. Reutiliza conductores y roles existentes. No cierra05.12real ni altas/documentación física. Alcance en docs/VEHICLE_OWNERS.md.
+
+05.03–05.07: ficha integral reutiliza kilómetros/documentos/estado existentes, EN PRUEBAS de publicación. Ver docs/VEHICLE_RECORDS.md y snapshot2026-12-02-01. Siguiente diferencia06: asignaciones temporales y prioridad por periodo/viaje; no recrear habitual/override comprobados.
