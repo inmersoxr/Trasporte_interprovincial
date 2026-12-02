@@ -548,3 +548,9 @@ Inicio06.02: cierre0043 publicado y comprobado. Implementar periodos por unidad 
 0044 cierre local en curso:92/92suitePASS429.02s; después, guard de hash por identidad, revisión obsoleta y auditoría de configuración anterior/posterior, verificación final6/6PASS18.71s. Workspace con red interrumpida/503/cambio concurrentePASS84.22s; última revisión de historial en navegador en curso. Código congelado para publicación: no introducir más mejoras antes de cerrar esta entrega. Público continúa0043; no confundir estado local.
 
 Cierre local0044: fuente definitiva congelada. Último workspacePASS79.77s incluye red interrumpida/503, revisión obsoleta, nueva confirmación, guardado/cancelación y lectura del historial con configuraciones conservadas. Pruebas finales6/6PASS18.71s y suite previa92/92PASS429.02s. Listo para commit/CI; no declarar deploy hasta Actions y salud0044.
+
+0044fuente publicada740bd3dfc2b742061db8d7c50de3521e98b78a62. Actions46960058546(push) y46960075487(PR) en curso. Deploy pendiente; no cambiar estado a VALIDADA todavía. Checkout sincronizado con HEAD canónico, limpio.
+
+Actions46960058546:92/92backendPASS y10recorridos de navegadorPASS; Equipo se detuvo en una aserción antigua que esperaba el UUID en el selector y recibió auto. Deploy omitido; público continúa0043. Se corrige la expectativa y se añade comprobación del conductor real y overrideNULL enD1; se conservan aceptación de invitación, agenda independiente, roles y revocación. No se omite ninguna prueba. Revalidación focalizada y nueva publicación pendientes.
+
+Equipo corregido: recorrido completoPASS15.46s, invitación/aceptación/cuenta independiente, publicación automática con snapshot real, múltiples roles y revocación. Solo cambia la prueba y sus evidencias; código funcional0044 conserva la fuente740bd3d. Nueva ejecuciónCI necesaria para desplegar.

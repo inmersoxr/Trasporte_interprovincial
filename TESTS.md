@@ -429,3 +429,7 @@ Durante revisión de la suite0044 se reforzó el enlace de previewHash a operato
 0044historial definitivo:6/6focalizadosPASS18.71s(periodos2,health3,restore1), antes/después completos y guardSQLboarding incluidos. Último navegador recompilado para comprobar también la presentación del historial; aserción de Cancelada se limita a la fila del periodo porque el estado aparece también, correctamente, en el historial.
 
 Cierre local0044: fuente definitiva congelada. Último workspacePASS79.77s incluye red interrumpida/503, revisión obsoleta, nueva confirmación, guardado/cancelación y lectura del historial con configuraciones conservadas. Pruebas finales6/6PASS18.71s y suite previa92/92PASS429.02s. Listo para commit/CI; no declarar deploy hasta Actions y salud0044.
+
+Actions46960058546:92/92backendPASS y10recorridos de navegadorPASS; Equipo se detuvo en una aserción antigua que esperaba el UUID en el selector y recibió auto. Deploy omitido; público continúa0043. Se corrige la expectativa y se añade comprobación del conductor real y overrideNULL enD1; se conservan aceptación de invitación, agenda independiente, roles y revocación. No se omite ninguna prueba. Revalidación focalizada y nueva publicación pendientes.
+
+Equipo corregido: recorrido completoPASS15.46s, invitación/aceptación/cuenta independiente, publicación automática con snapshot real, múltiples roles y revocación. Solo cambia la prueba y sus evidencias; código funcional0044 conserva la fuente740bd3d. Nueva ejecuciónCI necesaria para desplegar.
