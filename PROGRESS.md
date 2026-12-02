@@ -1,6 +1,6 @@
 # Continuidad actual — 2026-12-02
 
-Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo(km/documentos/estado) publicada2f3fc6e/Actions46778028281 SUCCESS. Reasignación individual0043:90/90pruebas locales PASS415.0s y workspace85.9s; guard SQL adicional de capacidad2/2PASS16.9s. Fuente publicada d973af688dceb83739b6ccf89f964c5d4548150b; Actions46950868266(push:verify+deploy SUCCESS) y46950889857(PR SUCCESS). Salud pública0043/D1/R2true; cuatro módulos públicos coinciden con fuente. Siguiente tarea implementable:06asignaciones temporales, sin rehacer conductor habitual/override por salida ya existentes. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
+Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo(km/documentos/estado) publicada2f3fc6e/Actions46778028281 SUCCESS. Reasignación individual0043:90/90pruebas locales PASS415.0s y workspace85.9s; guard SQL adicional de capacidad2/2PASS16.9s. Fuente publicada d973af688dceb83739b6ccf89f964c5d4548150b; Actions46950868266(push:verify+deploy SUCCESS) y46950889857(PR SUCCESS). Salud pública0043/D1/R2true; cuatro módulos públicos coinciden con fuente. Tarea actual06.02/06.04/06.07: periodos0044locales en verificación final, ver snapshot2026-12-02-03; NO desplegados todavía. Después06.05/06.08. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
 
 # R2 — Crear viaje también en Premium
 
@@ -101,12 +101,12 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 05.11 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
 | 05.12 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.01 | VALIDADA | Conductor habitual de ficha reutilizado al publicar; recursos/recurrencia/roles y navegación de ficha comprobados. Validación software, no vehículos físicos. | d973af688dceb83739b6ccf89f964c5d4548150b |
-| 06.02 | AUDITADA | Periodos temporales todavía pendientes de implementar. Diagnóstico y aceptación en docs/DRIVER_PERIODS_PLAN.md; siguiente tarea. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.02 | EN PRUEBAS | Periodos temporales todavía pendientes de implementar. Diagnóstico y aceptación en docs/DRIVER_PERIODS_PLAN.md; siguiente tarea. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.03 | VALIDADA | Reasignación individual de salida publicada, permisos efectivos e historial;90tests+11navegadoresCI y deploy0043. Ver docs/DRIVER_REASSIGNMENT.md. | d973af688dceb83739b6ccf89f964c5d4548150b |
-| 06.04 | AUDITADA | Override/suppress/habitual existentes conservados; prioridad de periodos pendiente. Ver docs/DRIVER_PERIODS_PLAN.md. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.04 | EN PRUEBAS | Override/suppress/habitual existentes conservados; prioridad de periodos pendiente. Ver docs/DRIVER_PERIODS_PLAN.md. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.06 | EN PRUEBAS | Conflictos individuales y SQL UPDATE validados en0043; falta integración de futuros periodos06.02. | d973af688dceb83739b6ccf89f964c5d4548150b |
-| 06.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 06.07 | EN PRUEBAS | Crear/editar/cancelar periodos desde vehículo, revisión de futuras salidas automáticas, guards y QR conservados. CI/deploy0044 pendientes. | Incremento0044 sin publicar |
 | 06.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.09 | EN PRUEBAS | Edición contextual desde salida Standard/Premium validada; gestión por periodo desde vehículo pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.10 | EN PRUEBAS | QR/asientos/precios/historial conservados en reasignación individual y carrera de venta; futura aplicación por periodo pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
@@ -540,3 +540,11 @@ Ver docs/DRIVER_REASSIGNMENT.md y snapshot2026-12-02-02. Migración0043, permiso
 06.02/06.04/06.07: auditoría de dependencia documentada en docs/DRIVER_PERIODS_PLAN.md; diseño pendiente de implementación después del cierre0043. No se ha alterado la prioridad desplegada de conductores por esta documentación.
 
 Cierre remoto0043: d973af6/Actions46950868266 verify+deploy SUCCESS; PR46950889857 SUCCESS. Migración0043 aplicada y Workers API/web/admin publicados, sin nueva infraestructura. /standard-api/health responde0043/D1/R2true/pagosdisabled; trip-fields, departure-editor, pilot/app y standard/changes públicos idénticos a fuente. Pages336bytes/sha2566501902d…f5c17 conserva el valor anterior. Lectura Python urllib bloqueada por1010; curl conUser-Agent habitual200. No equivale a un fallo del login; comprobación Chromium pública registrada aparte en TESTS.
+
+Inicio06.02: cierre0043 publicado y comprobado. Implementar periodos por unidad con resolución explícito>temporal>habitual y vista previa de salidas automáticas afectadas, conservando boletos e historial. Reutilizar guard de slots/historial0043; no tocar viajes iniciados ni overrides históricos.
+
+06.02/06.04/06.07 en implementación local0044: periodos, vista SQL compartida, publicación automática por fecha, revisión y aplicación atómica a salidas futuras, permisos/historial y editor contextual. Tests de periodos2/2PASS19.85s(guard de embarque incluido); navegador en comprobación. No desplegado: público sigue0043/d973af6. Ver docs/DRIVER_PERIODS.md.
+
+0044 cierre local en curso:92/92suitePASS429.02s; después, guard de hash por identidad, revisión obsoleta y auditoría de configuración anterior/posterior, verificación final6/6PASS18.71s. Workspace con red interrumpida/503/cambio concurrentePASS84.22s; última revisión de historial en navegador en curso. Código congelado para publicación: no introducir más mejoras antes de cerrar esta entrega. Público continúa0043; no confundir estado local.
+
+Cierre local0044: fuente definitiva congelada. Último workspacePASS79.77s incluye red interrumpida/503, revisión obsoleta, nueva confirmación, guardado/cancelación y lectura del historial con configuraciones conservadas. Pruebas finales6/6PASS18.71s y suite previa92/92PASS429.02s. Listo para commit/CI; no declarar deploy hasta Actions y salud0044.

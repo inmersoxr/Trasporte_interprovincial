@@ -4,11 +4,14 @@ export async function validateScheduleDriver(db,operatorId,vehicleId,override,de
  const reject=(message,status=403)=>Object.assign(new Error(message),{status});
  if(override!==undefined&&override!==null&&(typeof override!=='string'||!/^[0-9a-f-]{36}$/i.test(override)))throw reject('Selecciona un conductor de tu empresa');
  const vehicle=await db.prepare('SELECT default_driver_id FROM vehicles WHERE id=? AND operator_id=?').bind(vehicleId,operatorId).first();if(!vehicle)throw reject('Vehículo de otra empresa');
- const driverId=override===null?null:override||vehicle.default_driver_id;if(!driverId)return;
- const last=departures.at(-1),lastDate=new Date(Date.parse(last.departAt)-18000000).toISOString().slice(0,10);
- if(!await db.prepare("SELECT 1 FROM standard_drivers WHERE id=? AND operator_id=? AND status='active' AND license_expires_on>=?").bind(driverId,operatorId,lastDate).first())throw reject('Selecciona un conductor con licencia vigente hasta la última salida');
- const occupied=(await db.prepare('SELECT s.starts_at,s.ends_at FROM standard_vehicle_slots s JOIN standard_departure_drivers d ON d.departure_id=s.departure_id WHERE d.driver_id=? AND s.active=1 AND s.starts_at<? AND s.ends_at>? AND (? IS NULL OR NOT EXISTS(SELECT 1 FROM departures own WHERE own.id=s.departure_id AND own.schedule_id=?))').bind(driverId,last.endsAt,departures[0].startsAt,excludeScheduleId,excludeScheduleId).all()).results;
- if(departures.some(d=>occupied.some(s=>s.starts_at<d.endsAt&&s.ends_at>d.startsAt)))throw reject('El conductor ya tiene otro viaje en uno de esos horarios',409);
+ const windows=(await db.prepare('SELECT driver_id,priority,starts_at,ends_at FROM standard_vehicle_driver_windows WHERE vehicle_id=? ORDER BY priority DESC').bind(vehicleId).all()).results;
+ const resolved=departures.map(d=>({...d,driverId:override===undefined?windows.find(w=>w.starts_at<=d.startsAt&&w.ends_at>d.startsAt)?.driver_id||null:override})),ids=JSON.stringify([...new Set(resolved.map(d=>d.driverId).filter(Boolean))]);
+ const profiles=(await db.prepare('SELECT id,full_name,status,license_expires_on FROM standard_drivers WHERE operator_id=? AND id IN(SELECT value FROM json_each(?))').bind(operatorId,ids).all()).results,byId=new Map(profiles.map(p=>[p.id,p]));
+ for(const d of resolved){const p=byId.get(d.driverId);if(d.driverId&&(!p||p.status!=='active'||p.license_expires_on<new Date(d.startsAt-18000000).toISOString().slice(0,10)))throw reject('Selecciona un conductor con licencia vigente para cada salida');}
+ const last=departures.at(-1),occupied=(await db.prepare('SELECT d.driver_id,s.starts_at,s.ends_at FROM standard_vehicle_slots s JOIN standard_departure_drivers d ON d.departure_id=s.departure_id WHERE d.driver_id IN(SELECT value FROM json_each(?)) AND s.active=1 AND s.starts_at<? AND s.ends_at>? AND (? IS NULL OR NOT EXISTS(SELECT 1 FROM departures own WHERE own.id=s.departure_id AND own.schedule_id=?))').bind(ids,last.endsAt,departures[0].startsAt,excludeScheduleId,excludeScheduleId).all()).results;
+ if(resolved.some(d=>d.driverId&&occupied.some(s=>s.driver_id===d.driverId&&s.starts_at<d.endsAt&&s.ends_at>d.startsAt)))throw reject('El conductor ya tiene otro viaje en uno de esos horarios',409);
+ return resolved.map(d=>({departAt:d.departAt,driverId:d.driverId,driverName:byId.get(d.driverId)?.full_name||null}));
+
 }
 function calendarDate(value, label) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw invalid(label + ' no válida');

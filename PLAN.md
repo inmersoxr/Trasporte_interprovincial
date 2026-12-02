@@ -389,3 +389,6 @@ Crear viaje/programación2026-12-01: incremento0041 en pruebas de publicación. 
 06.03 VALIDADA (software) y06.06/06.09/06.10 EN PRUEBAS globales: base de salida publicada validada: cambiar horario/vehículo/conductor, conservar inventario/QR/historial y permisos, rechazar conflictos atómicamente. Aceptación: pruebasAPI/concurrencia y UX móvil/escritorio, CI y deploy0043. No equivale a completar06.02/06.04/06.07(periodos), que continúan pendientes. Referencia docs/DRIVER_REASSIGNMENT.md.
 
 Cierre de dependencia0043: d973af6/Actions46950868266 verify+deploy SUCCESS;90backend+11navegadores. Continuar06.02 por docs/DRIVER_PERIODS_PLAN.md. La fase06 permanece abierta.
+
+##06.02/06.04/06.07 — periodos, EN PRUEBAS
+Implementación local0044: contexto de vehículo, fechas inclusivas y prioridad; revisión de futuras salidas automáticas, permisos y guardado atómico, renovación por fecha, historial y preservación deQR/inventario. Pruebas2/2yworkspacePASS; suite completa/CI/deploy pendientes. Ver docs/DRIVER_PERIODS.md. No cierra la fase06 ni extiende todavía perfiles de conductor a servicios privados sin departure.

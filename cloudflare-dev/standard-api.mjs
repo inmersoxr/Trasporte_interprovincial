@@ -1,3 +1,5 @@
+import {driverPeriods} from './standard-driver-periods.mjs';
+import {automaticDriver,validateDriver} from './standard-driver-resolution.mjs';
 import {organizationTeam} from './standard-organization-team.mjs';
 import {organizationAccessEndpoint,requireCapability,transactionCapability,commandCapability} from './standard-organization-access.mjs';
 import {routeOperations} from './standard-route-stops.mjs';
@@ -89,6 +91,7 @@ export async function command(db, user, body, kind, operations, entityId) {
 export async function handleStandard(request, env) {
   const path = new URL(request.url).pathname, method = request.method;
   const authenticate = request => verifiedIdentity(request, env);
+  if(path==='/api/driver-periods'){const actor=await authenticate(request);let body={};if(method==='POST'){const raw=await request.text();if(raw.length>10000)throw failure('Solicitud demasiado grande',413);try{body=JSON.parse(raw);}catch{throw failure('Solicitud no válida');}if(!body||typeof body!=='object'||Array.isArray(body))throw failure('Solicitud no válida');}return driverPeriods(request,env.DB,actor,body,{stmt,rows,failure,hash,command,text,integer});}
   if(path==='/api/team/access')return organizationAccessEndpoint(request,env,{identity:authenticate,failure});
   if(path==='/api/team'||path.startsWith('/api/team/'))return organizationTeam(request,env,{identity:authenticate,failure,stmt,rows,hash,command,text,integer});
   if(['/api/route-change','/api/departure-change','/api/booking-change','/api/private-service-change','/api/departure-driver-history'].includes(path))return serviceChanges(request,env,{identity:authenticate,stmt,rows,failure,integer,text,command});
@@ -168,9 +171,9 @@ export async function handleStandard(request, env) {
       if(body.employeeId&&!await stmt(env.DB,"SELECT 1 FROM premium_employees WHERE id=? AND operator_id=? AND status='active'",[body.employeeId,body.operatorId]).first())throw failure('Selecciona una persona activa de esta empresa',403);
       const at = Date.parse(body.departAt);
       if (!Number.isFinite(at) || at <= Date.now() || at > Date.now() + 366 * 86400000) throw failure('Fecha futura no válida');
-      const vehicleDefault=await stmt(env.DB,'SELECT default_driver_id FROM vehicles WHERE id=?',[offer.vehicle_id]).first(),driverId=body.driverId===null?null:body.driverId||vehicleDefault?.default_driver_id||null;if(driverId&&!await stmt(env.DB,"SELECT 1 FROM standard_drivers WHERE id=? AND operator_id=? AND status='active' AND license_expires_on>=?",[driverId,body.operatorId,new Date(at-18000000).toISOString().slice(0,10)]).first())throw failure('Selecciona un conductor de tu empresa con licencia vigente para la fecha del viaje',403);
+      if(body.driverId!==undefined&&body.driverId!==null&&!uuid(body.driverId))throw failure('Selecciona un conductor válido');const driverId=body.driverId===undefined?(await automaticDriver(env.DB,offer.vehicle_id,at))?.driver_id||null:body.driverId;if(driverId&&!await validateDriver(env.DB,body.operatorId,driverId,at))throw failure('Selecciona un conductor de tu empresa con licencia vigente para la fecha del viaje',403);
       const duration = integer(body.durationMinutes ?? 240, 1, 2880, 'Duración');
-      saved = await command(env.DB, user, body, 'departure', [stmt(env.DB, 'INSERT INTO departures(id,offer_id,vehicle_id,depart_at,driver_override_id,suppress_default_driver) VALUES(?,?,?,?,?,?)', [id, offer.id, offer.vehicle_id, new Date(at).toISOString(),driverId,body.driverId===null?1:0]),
+      saved = await command(env.DB, user, body, 'departure', [stmt(env.DB, 'INSERT INTO departures(id,offer_id,vehicle_id,depart_at,driver_override_id,suppress_default_driver) VALUES(?,?,?,?,?,?)', [id, offer.id, offer.vehicle_id, new Date(at).toISOString(),body.driverId||null,body.driverId===null?1:0]),
         stmt(env.DB, 'INSERT INTO standard_vehicle_slots(id,vehicle_id,starts_at,ends_at,departure_id) VALUES(?,?,?,?,?)', [crypto.randomUUID(), offer.vehicle_id, at, at + duration * 60000, id]),...(body.employeeId?[stmt(env.DB,`INSERT INTO standard_departure_staff(departure_id,operator_id,employee_id,responsible_name,assigned_by) VALUES(?,?,?,(SELECT full_name FROM premium_employees WHERE id=? AND operator_id=? AND status='active'),?)`,[id,body.operatorId,body.employeeId,body.employeeId,body.operatorId,user.id])]:[])], id);
     }
   }

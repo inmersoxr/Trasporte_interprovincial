@@ -558,3 +558,5 @@ Sin migración nueva: esquema0042. Publicación de este incremento pendiente de 
 2026-12-02: base de reasignación individual reutiliza service_changes con details_json y añade historial tipado del conductor0043. Mantener snapshot real del nuevo vehículo y claims existentes; no cambiar boleto/QR. Periodos automáticos siguientes, todavía pendientes. Ver docs/DRIVER_REASSIGNMENT.md.
 
 Cierre remoto2026-12-02: d973af6/Actions46950868266 verify+deploy SUCCESS,90pruebas backend y11navegadores; PR46950889857 SUCCESS. Salud0043/D1/R2true/pagosdisabled; módulos públicos exactos y Pages intacto. Continuar06.02/06.04/06.07 por docs/DRIVER_PERIODS_PLAN.md, aún no implementadas.
+
+2026-12-02: periodos0044 locales por docs/DRIVER_PERIODS.md/snapshot03. Prioridad SQL compartida explícito>temporal>habitual; nuevas publicaciones automáticas dejan overrideNULL, los registros históricos explícitos se preservan. Revisión aplica cambios a salidas automáticas futuras en lote, con guard de revisiones/conjunto completo/embarque concurrente. Aún sin deploy al registrar. No duplicar perfiles ni reescribir boletos.
