@@ -1,6 +1,6 @@
 #06.02/06.04/06.07 — diseño pendiente de asignaciones por periodo
 
-Estado EN DESARROLLO / EN PRUEBAS. Dependencia0043/d973af6 cerrada y publicada. Implementación local por docs/DRIVER_PERIODS.md, todavía sin deploy0044. El diseño siguiente se conserva como referencia de aceptación.
+Estado VALIDADA(software de salidas/series) y publicada0044/e561e7b. Dependencia0043/d973af6 cerrada y publicada. Implementación por docs/DRIVER_PERIODS.md. El diseño siguiente se conserva como referencia de aceptación.
 
 ## Reutilización y prioridad
 Usar vehicles.default_driver_id, standard_drivers, override/suppress de departures y plantillas0041; snapshot standard_departure_drivers y historial0043. Selección explícita(incluida sin asignar) > periodo aplicable a unidad/fecha > habitual. No reinterpretar overrides históricos como automáticos. No crear usuarios, roles o fichas duplicadas.

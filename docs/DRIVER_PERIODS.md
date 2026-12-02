@@ -1,6 +1,6 @@
 # Asignaciones temporales de conductor
 
-Estado: validación local completada; EN PRUEBAS de CI/publicación. Fuente base desplegada09dd21d/documentación, funcional d973af6/esquema0043. Este incremento0044 todavía no está publicado.
+Estado: VALIDADA en software de salidas/series y publicada en Cloudflare por e561e7b/Actions46961760192. Schema0044. Pruebas físicas y alcance privado sin departure pendientes.
 
 ## Alcance06.02/06.04/06.07
 Desde Flota → más opciones de una unidad → Gestionar periodos, seleccionar conductor existente y fechas inclusivas. La revisión indica qué salidas automáticas futuras cambiarán; guardar aplica el periodo y las reasignaciones en una sola transacción. Editar o cancelar conserva el historial y vuelve a resolver la asignación correspondiente. No crea vehículos, perfiles ni cuentas duplicadas, ni concede roles.
@@ -36,3 +36,5 @@ No representa validación de conductores/vehículos físicos ni Android/GPS de f
 La respuesta de viajes ya distingue assigned_driver_name de la persona responsable laboral. La lista actual todavía puede mostrar solamente al responsable sin indicar la ausencia de conductor: resolverlo desde esa información existente, sin hacer obligatoria una cuenta/invitación ni bloquear el piloto. Añadir identificación contextual de salidas pendientes y acceso al editor de salida reutilizado; una ficha de conductor sin cuenta sigue siendo una asignación válida.
 
 El habitual se puede editar desde la ficha y aplica a nuevas publicaciones; validar explícitamente ese cambio con salidas existentes. No cambiar silenciosamente snapshots históricos ni sobrescribir elecciones explícitas. Si se ofrece aplicar el habitual a futuras salidas automáticas, exigir una revisión como la de periodos, reutilizando guards/historial y conservandoQR. No declarar este alcance completado por la entrega0044.
+
+Cierre remoto0044: e561e7bc19d6af883170c47ffa51e71ae8fb7809(funcional740bd3d), Actions46961760192 verify+deploy SUCCESS;92/92backend y11/11recorridos de navegador. D1 migrada0044_driver_periods; salud pública workspace-driver-periods-v1/D1true/R2true/pagosdisabled. Cinco archivos públicos(driver-periods/resources/app/trip-fields/pilot.css) idénticos byte a byte a fuente. Pages200/sha2566501902d…f5c17 sin cambios. No se crearon datos públicos ni infraestructura duplicada. Pruebas físicas y resto de fase06 permanecen pendientes.
