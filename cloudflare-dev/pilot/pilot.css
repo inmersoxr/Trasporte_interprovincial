@@ -20,3 +20,5 @@ body.operator-workspace[data-company-theme=true] button{background:var(--company
 .resource-dialog .resource-error:not(:empty){color:#ffc5be;background:#372425;border-left:3px solid #e65e52;padding:10px 12px;border-radius:6px;margin:8px 0}
 
 .resource-row>.trip-edit-menu{position:relative;border:0;margin:0}.resource-row>.trip-edit-menu>summary{list-style:none;min-width:44px;min-height:44px;text-align:center;padding:8px;font-size:24px}.resource-row>.trip-edit-menu[open]{min-width:44px}.resource-row>.trip-edit-menu>button{position:absolute;right:0;top:44px;z-index:5;width:180px;margin:0;background:var(--operator-surface,#1b2631);box-shadow:0 8px 22px #0008}.driver-period-editor{width:620px}
+
+.trip-crew{line-height:1.6}.trip-crew .assignment-pending{color:var(--operator-accent);font-weight:700}.trip-filters{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}.trip-filters>button{white-space:nowrap;flex:0 0 auto}
