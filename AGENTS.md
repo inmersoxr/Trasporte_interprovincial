@@ -1,3 +1,7 @@
+# Continuidad de trabajo — 2026-12-02
+
+06.05 y06.08 comprobadas localmente, aún sin deploy. Publicar sus dos commits en cadena, en una sola actualización CAS desde c3798b8; export inmutable06.05 en /tmp/assignment-status-export.json. Seguir PROGRESS y snapshot2026-12-02-05. No reimplementar periodos0044 ya publicados e561e7b. Tras verificar CI/deploy y registrar cierre, continuar diferencias07.07/07.08 y resto del plan;09.03-PAG y pruebas físicas siguen pendientes. Mantener Pages/V1/V2, datos y pagos deshabilitados.
+
 # Continuidad — 2026-12-02
 
 El propietario ordena continuar el plan funcional/UX, con vocabulario secundario. Checkout /workspace/rutasec-active, rama codex/cloudflare-standard-junior; no publicar el checkout histórico. Leer encabezado de PROGRESS y último snapshot. Crear viaje/recurrencia, identidad y propietarios ya desplegados; ficha integral de vehículo publicada2f3fc6e(verify/deploy46778028281 SUCCESS). Reasignación individual0043 publicada d973af6/Actions46950868266 SUCCESS: ver docs/DRIVER_REASSIGNMENT.md y snapshot2026-12-02-02. Periodos temporales0044 publicados e561e7b/Actions46961760192 verify+deploy SUCCESS,92tests+11navegadores y salud/archivos públicos exactos; consultar docs/DRIVER_PERIODS.md y snapshot2026-12-02-03. Después, seguir diferencias06.05/06.08 sin duplicar habitual/override existentes. Mantener V1/V2/Pages, pagos sin cobros, roles/aislamiento/datos. Registrar evidencias reales; las pruebas físicas siguen pendientes. No detenerse a pedir aprobación ordinaria.

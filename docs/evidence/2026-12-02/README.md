@@ -7,3 +7,5 @@ Reasignación individual: driver-editor-390.webp y1280.webp, Chromium local, int
 Periodos temporales: driver-period-preview-390.webp y1280.webp, revisión real de formulario con salida automática de fixture, reasignación/cancelación y503reintentado. Inspección de cabecera/acciones visibles en móvil/escritorio. No prueba de vehículos/teléfonos físicos.
 
 Asignaciones pendientes: assignment-pending-390.webp y1280.webp, salida con responsable laboral y sin conductor, filtro en Operación; fixture aislado, después se asigna conductor y se valida persistencia/visibilidad.
+
+Conductor habitual: habitual-driver-390.webp y1280.webp, edición de ficha y ayuda de alcance, guardar nuevo habitual; publicación posterior usa el nuevo y mantiene conductor de la salida previa. Capturas de fixtures aislados, no personas/vehículos físicos.
