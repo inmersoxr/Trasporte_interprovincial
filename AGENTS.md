@@ -1,6 +1,6 @@
 # Continuidad de trabajo — 2026-12-02
 
-06.05 y06.08 comprobadas localmente, aún sin deploy. Publicar sus dos commits en cadena, en una sola actualización CAS desde c3798b8; export inmutable06.05 en /tmp/assignment-status-export.json. Seguir PROGRESS y snapshot2026-12-02-05. No reimplementar periodos0044 ya publicados e561e7b. Tras verificar CI/deploy y registrar cierre, continuar diferencias07.07/07.08 y resto del plan;09.03-PAG y pruebas físicas siguen pendientes. Mantener Pages/V1/V2, datos y pagos deshabilitados.
+06.05 y06.08 publicadas cda82c5/7150342, Actions46967753420 verify+deploy SUCCESS(93backend+11navegadores) y salud/assets exactos. Seguir PROGRESS y snapshot2026-12-02-05. Siguiente diferencia07.07/07.08 ida/retorno: diagnóstico en docs/ROUND_TRIPS_PLAN.md; reutilizar publicación/slots/driver windows e inventario. Mantener pendientes09.03-PAG, integración de perfiles con privados sin departure y pruebas físicas; no afirmar fase06 global completa. Pages/V1/V2/datos y pagos deshabilitados intactos.
 
 # Continuidad — 2026-12-02
 

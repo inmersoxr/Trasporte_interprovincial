@@ -1,6 +1,6 @@
 #06.05 — identificación de asignaciones pendientes
 
-Estado EN PRUEBAS de publicación. Parte de la aplicación actual, esquema0044 sin migración nueva. La revisión del Worker de este incremento es workspace-assignment-status-v1; no está publicada al registrar este documento.
+Estado VALIDADA(software de lista) y publicada cda82c5/7150342. Parte de la aplicación actual, esquema0044 sin migración nueva. La revisión del Worker de este incremento es workspace-assignment-status-v1; no está publicada al registrar este documento.
 
 ## Auditoría y reutilización
 La API ya distinguía assigned_driver_name del responsable laboral mediante COALESCE, pero la lista solo mostraba driver_name como Responsable, pudiendo ocultar que faltaba conductor. Se añade employee_name a la misma lectura autorizada de viajes; no se crean personas ni asociaciones nuevas. Mismas vistas de acceso por organización/salida y permisos existentes.
@@ -20,3 +20,5 @@ La lectura de viajes de la operadora sigue limitada a300registros, como antes de
 
 ## Siguiente tarea
 06.08: validar cambio del habitual con reservas/salidas existentes, selección explícita, periodos y nueva publicación; reutilizar campo y endpoint existentes. No sustituir snapshots ni construir otro sistema de asignaciones.
+
+Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150342c53a00ff866cf5599f3fcfe3e6d166295 publicados; Actions46967753420 verify+deploy SUCCESS,93/93backend y11/11navegadores. Salud0044_driver_periods/revisionworkspace-assignment-status-v1/D1true/R2true/pagosdisabled. App/resources/departure-editor/CSS públicos idénticos a fuente. Pages conserva sha2566501902d…f5c17. Sin nueva migración ni infraestructura. Preservar límites09.03-PAG, servicios privados sin departure y pruebas físicas; no cerrar fase06 global por este incremento.
