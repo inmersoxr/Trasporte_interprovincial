@@ -1,6 +1,6 @@
 # Continuidad actual — 2026-12-02
 
-Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo (km/documentos/estado y editores con cabecera/Guardar persistentes) validada localmente; commit/CI pendientes. Siguiente tarea implementable:06asignaciones temporales, sin rehacer conductor habitual/override por salida ya existentes. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
+Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo(km/documentos/estado) publicada2f3fc6e/Actions46778028281 SUCCESS. Reasignación individual0043:90/90pruebas locales PASS415.0s y workspace85.9s; guard SQL adicional de capacidad2/2PASS16.9s. Commit/CI/deploy0043 pendientes. Siguiente tarea implementable:06asignaciones temporales, sin rehacer conductor habitual/override por salida ya existentes. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
 
 # R2 — Crear viaje también en Premium
 
@@ -530,3 +530,9 @@ Sin migración nueva: esquema0042. Publicación de este incremento pendiente de 
 ##Corrección de verificaciónCI — fichas de vehículo
 
 Actions46776527339:88/88tests de backendPASS, comprobación de navegador detenida en workspace porque esperaba texto exacto Conductor1 y la ficha ahora presenta Conductor1·Disponible. Deploy se omitió, por lo que la publicación funcional sigue en e08c683 con0042. Se actualiza la aserción en la fila del vehículo para comprobar nombre+estado y se añade lectura D1 del default_driver_id; no se omite ninguna validación. Regresión focalizada3/3PASS122.9s (workspace76.8s,Equipo16.8s,presentación26.9s). Nuevo commit/re-ejecuciónCI pendientes.
+
+## Cierre de publicación de ficha de vehículo
+2f3fc6e42ecfa0b905ef38d3fc554eaa6198d3f9 publicado: Actions46778028281 y46778035716 SUCCESS;88 pruebas de backend y11 recorridos de navegador. Se ejecutó deploy de API/web; salud pública0042 con D1/R2true y resources.mjs coincide con el commit. La incidencia del selector exacto queda resuelta sin omitir comprobaciones.
+
+##06 — Reasignación individual EN PRUEBAS
+Ver docs/DRIVER_REASSIGNMENT.md y snapshot2026-12-02-02. Migración0043, permisos, historial, conflictos y snapshot de asientos reutilizados; validación final y publicación pendientes. Asignación temporal por periodo permanece PENDIENTE.

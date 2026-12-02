@@ -91,7 +91,7 @@ export async function handleStandard(request, env) {
   const authenticate = request => verifiedIdentity(request, env);
   if(path==='/api/team/access')return organizationAccessEndpoint(request,env,{identity:authenticate,failure});
   if(path==='/api/team'||path.startsWith('/api/team/'))return organizationTeam(request,env,{identity:authenticate,failure,stmt,rows,hash,command,text,integer});
-  if(['/api/route-change','/api/departure-change','/api/booking-change','/api/private-service-change'].includes(path))return serviceChanges(request,env,{identity:authenticate,stmt,rows,failure,integer,text,command});
+  if(['/api/route-change','/api/departure-change','/api/booking-change','/api/private-service-change','/api/departure-driver-history'].includes(path))return serviceChanges(request,env,{identity:authenticate,stmt,rows,failure,integer,text,command});
   if(path.startsWith('/api/notifications'))return notifications(request,env,{identity:authenticate,stmt,rows,failure});
   if(path==='/api/custom-settings')return customSettings(request,env,{identity:authenticate,stmt,rows,failure,command});
   if(path.startsWith('/api/reviews')||path.startsWith('/api/operator-reviews/'))return handleReviews(request,env,{identity:authenticate,stmt,rows,failure,command,integer,text,hash});
@@ -123,8 +123,9 @@ export async function handleStandard(request, env) {
     const owned = `SELECT operator_id FROM memberships WHERE user_id=?`;
     const vehicleScope=` AND id IN(SELECT vehicle_id FROM organization_vehicle_access WHERE user_id=?)`;
     const dashboard={ operators, vehicles: await rows(env.DB, `SELECT * FROM vehicles WHERE operator_id IN (${owned})${vehicleScope}`, [user.id,user.id]),
-      routeOffers: await rows(env.DB, `SELECT r.*,rv.vehicle_id FROM route_offers r JOIN standard_route_vehicles rv ON rv.offer_id=r.id WHERE r.operator_id IN (${owned})`, [user.id]),
-      departures: await rows(env.DB, `SELECT d.* FROM departures d JOIN route_offers r ON r.id=d.offer_id WHERE r.operator_id IN (${owned}) AND d.id IN(SELECT departure_id FROM organization_departure_access WHERE user_id=?) ORDER BY depart_at`, [user.id,user.id]) };
+      routeOffers: await rows(env.DB, `SELECT r.*,rv.vehicle_id,rv.duration_minutes FROM route_offers r JOIN standard_route_vehicles rv ON rv.offer_id=r.id WHERE r.operator_id IN (${owned})`, [user.id]),
+      departures: await rows(env.DB, `SELECT d.*,td.driver_id,td.driver_name,CASE WHEN sl.ends_at>sl.starts_at THEN (sl.ends_at-sl.starts_at)/60000 ELSE NULL END AS duration_minutes FROM departures d JOIN route_offers r ON r.id=d.offer_id LEFT JOIN standard_departure_drivers td ON td.departure_id=d.id LEFT JOIN standard_vehicle_slots sl ON sl.departure_id=d.id WHERE r.operator_id IN (${owned}) AND d.id IN(SELECT departure_id FROM organization_departure_access WHERE user_id=?) ORDER BY depart_at`, [user.id,user.id]) };
+    dashboard.drivers=await rows(env.DB,"SELECT dr.id,dr.operator_id,dr.full_name,dr.status,dr.license_expires_on FROM standard_drivers dr WHERE dr.operator_id IN(SELECT operator_id FROM organization_capabilities WHERE user_id=? AND capability IN('*','trips.write')) ORDER BY dr.full_name",[user.id]);
     const vehicleIds=new Set(dashboard.vehicles.map(v=>v.id));dashboard.routeOffers=dashboard.routeOffers.filter(r=>vehicleIds.has(r.vehicle_id));dashboard.departures=dashboard.departures.filter(d=>vehicleIds.has(d.vehicle_id));return dashboard;
   }
   if (method !== 'POST') throw failure('Método no permitido', 405);
@@ -161,7 +162,7 @@ export async function handleStandard(request, env) {
         stmt(env.DB, 'INSERT INTO standard_route_vehicles(offer_id,vehicle_id,duration_minutes) VALUES(?,?,?)', [id, vehicle.id,integer(body.durationMinutes??240,1,2880,'Duración')]),...routeOperations(env.DB,id,body,{stmt,failure})], id);
     }
     if (path === '/api/departures') {
-      const offer = await stmt(env.DB, `SELECT r.*,rv.vehicle_id FROM route_offers r JOIN standard_route_vehicles rv ON rv.offer_id=r.id
+      const offer = await stmt(env.DB, `SELECT r.*,rv.vehicle_id,rv.duration_minutes FROM route_offers r JOIN standard_route_vehicles rv ON rv.offer_id=r.id
         WHERE r.id=? AND r.operator_id=? AND r.service_type='shared' AND r.active=1`, [body.offerId, body.operatorId]).first();
       if (!offer) throw failure('Oferta compartida ajena o inexistente', 403);
       if(body.employeeId&&!await stmt(env.DB,"SELECT 1 FROM premium_employees WHERE id=? AND operator_id=? AND status='active'",[body.employeeId,body.operatorId]).first())throw failure('Selecciona una persona activa de esta empresa',403);

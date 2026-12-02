@@ -404,3 +404,10 @@ Sin migración nueva: esquema0042. Publicación de este incremento pendiente de 
 ##Corrección de verificaciónCI — fichas de vehículo
 
 Actions46776527339:88/88tests de backendPASS, comprobación de navegador detenida en workspace porque esperaba texto exacto Conductor1 y la ficha ahora presenta Conductor1·Disponible. Deploy se omitió, por lo que la publicación funcional sigue en e08c683 con0042. Se actualiza la aserción en la fila del vehículo para comprobar nombre+estado y se añade lectura D1 del default_driver_id; no se omite ninguna validación. Regresión focalizada3/3PASS122.9s (workspace76.8s,Equipo16.8s,presentación26.9s). Nuevo commit/re-ejecuciónCI pendientes.
+
+##06 — Reasignación individual0043 (2026-12-02)
+- Diagnóstico aislado: una reprogramación en QA produjo200 y un solapamiento de conductor; guard histórico de piloto devolvía409 indebidamente. Corregidos UPDATE SQL y elegibilidad coherente con0031.
+- Focalizados anteriores:10/10PASS73.0s; concurrencia venta de asiento7 frente a cambio8→4 y fecha duplicada de programación PASS8.9s.
+- Navegador final de workspace PASS85.9s: editar salida, conflicto sin pérdida de campos, guardar, historial/agenda/permisos y pantalla Standard con503/reintento. Capturas390/1280 revisadas y guardadas en docs/evidence/2026-12-02.
+- La validación nativa de precio oculto impedía enviar el formulario antiguo; se deshabilitan campos fuera del contexto, conservando las aserciones de envío/guardado.
+- Suite completa90/90PASS414.97s. Después de esta suite se añadió guard SQL contra reducción concurrente de capacidad de ficha: verificación focalizada de recursos/asientos2/2PASS16.9s, incluido rechazo directoSQL; CI validará de nuevo todo el commit. Deploy0043 pendiente. GPS/cámara de fixtures, pruebas físicas pendientes.
