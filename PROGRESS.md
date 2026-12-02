@@ -1,6 +1,6 @@
 # Continuidad actual — 2026-12-02
 
-Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo(km/documentos/estado) publicada2f3fc6e/Actions46778028281 SUCCESS. Reasignación individual0043:90/90pruebas locales PASS415.0s y workspace85.9s; guard SQL adicional de capacidad2/2PASS16.9s. Commit/CI/deploy0043 pendientes. Siguiente tarea implementable:06asignaciones temporales, sin rehacer conductor habitual/override por salida ya existentes. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
+Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0042/D1/R2true/pagosdisabled. Ficha de vehículo(km/documentos/estado) publicada2f3fc6e/Actions46778028281 SUCCESS. Reasignación individual0043:90/90pruebas locales PASS415.0s y workspace85.9s; guard SQL adicional de capacidad2/2PASS16.9s. Fuente publicada d973af688dceb83739b6ccf89f964c5d4548150b; Actions46950868266(push:verify+deploy SUCCESS) y46950889857(PR SUCCESS). Salud pública0043/D1/R2true; cuatro módulos públicos coinciden con fuente. Siguiente tarea implementable:06asignaciones temporales, sin rehacer conductor habitual/override por salida ya existentes. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
 
 # R2 — Crear viaje también en Premium
 
@@ -100,16 +100,16 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 05.10 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
 | 05.11 | VALIDADA | Software: fichas y vínculos históricos0042,88tests/11recorridos CI/deploy. Sin permisos implícitos. Aceptación física aparte. | e08c683 / Actions46774329861 |
 | 05.12 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.03 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 06.01 | VALIDADA | Conductor habitual de ficha reutilizado al publicar; recursos/recurrencia/roles y navegación de ficha comprobados. Validación software, no vehículos físicos. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.02 | AUDITADA | Periodos temporales todavía pendientes de implementar. Diagnóstico y aceptación en docs/DRIVER_PERIODS_PLAN.md; siguiente tarea. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.03 | VALIDADA | Reasignación individual de salida publicada, permisos efectivos e historial;90tests+11navegadoresCI y deploy0043. Ver docs/DRIVER_REASSIGNMENT.md. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.04 | AUDITADA | Override/suppress/habitual existentes conservados; prioridad de periodos pendiente. Ver docs/DRIVER_PERIODS_PLAN.md. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.06 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 06.06 | EN PRUEBAS | Conflictos individuales y SQL UPDATE validados en0043; falta integración de futuros periodos06.02. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 06.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.09 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 06.10 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 06.09 | EN PRUEBAS | Edición contextual desde salida Standard/Premium validada; gestión por periodo desde vehículo pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.10 | EN PRUEBAS | QR/asientos/precios/historial conservados en reasignación individual y carrera de venta; futura aplicación por periodo pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 07.01 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 07.03 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
@@ -534,5 +534,9 @@ Actions46776527339:88/88tests de backendPASS, comprobación de navegador detenid
 ## Cierre de publicación de ficha de vehículo
 2f3fc6e42ecfa0b905ef38d3fc554eaa6198d3f9 publicado: Actions46778028281 y46778035716 SUCCESS;88 pruebas de backend y11 recorridos de navegador. Se ejecutó deploy de API/web; salud pública0042 con D1/R2true y resources.mjs coincide con el commit. La incidencia del selector exacto queda resuelta sin omitir comprobaciones.
 
-##06 — Reasignación individual EN PRUEBAS
-Ver docs/DRIVER_REASSIGNMENT.md y snapshot2026-12-02-02. Migración0043, permisos, historial, conflictos y snapshot de asientos reutilizados; validación final y publicación pendientes. Asignación temporal por periodo permanece PENDIENTE.
+##06 — Reasignación individual VALIDADA (software/despliegue; fase abierta)
+Ver docs/DRIVER_REASSIGNMENT.md y snapshot2026-12-02-02. Migración0043, permisos, historial, conflictos y snapshot de asientos reutilizados; 90/90backend+11/11navegadoresCI PASS, deploy0043 SUCCESS y assets públicos exactos. Asignación temporal por periodo permanece PENDIENTE.
+
+06.02/06.04/06.07: auditoría de dependencia documentada en docs/DRIVER_PERIODS_PLAN.md; diseño pendiente de implementación después del cierre0043. No se ha alterado la prioridad desplegada de conductores por esta documentación.
+
+Cierre remoto0043: d973af6/Actions46950868266 verify+deploy SUCCESS; PR46950889857 SUCCESS. Migración0043 aplicada y Workers API/web/admin publicados, sin nueva infraestructura. /standard-api/health responde0043/D1/R2true/pagosdisabled; trip-fields, departure-editor, pilot/app y standard/changes públicos idénticos a fuente. Pages336bytes/sha2566501902d…f5c17 conserva el valor anterior. Lectura Python urllib bloqueada por1010; curl conUser-Agent habitual200. No equivale a un fallo del login; comprobación Chromium pública registrada aparte en TESTS.

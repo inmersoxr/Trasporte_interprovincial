@@ -556,3 +556,5 @@ Sin migración nueva: esquema0042. Publicación de este incremento pendiente de 
 2f3fc6e42ecfa0b905ef38d3fc554eaa6198d3f9 publicado: Actions46778028281 y46778035716 SUCCESS;88 pruebas de backend y11 recorridos de navegador. Se ejecutó deploy de API/web; salud pública0042 con D1/R2true y resources.mjs coincide con el commit. La incidencia del selector exacto queda resuelta sin omitir comprobaciones.
 
 2026-12-02: base de reasignación individual reutiliza service_changes con details_json y añade historial tipado del conductor0043. Mantener snapshot real del nuevo vehículo y claims existentes; no cambiar boleto/QR. Periodos automáticos siguientes, todavía pendientes. Ver docs/DRIVER_REASSIGNMENT.md.
+
+Cierre remoto2026-12-02: d973af6/Actions46950868266 verify+deploy SUCCESS,90pruebas backend y11navegadores; PR46950889857 SUCCESS. Salud0043/D1/R2true/pagosdisabled; módulos públicos exactos y Pages intacto. Continuar06.02/06.04/06.07 por docs/DRIVER_PERIODS_PLAN.md, aún no implementadas.

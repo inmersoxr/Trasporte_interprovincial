@@ -386,4 +386,6 @@ Crear viaje/programación2026-12-01: incremento0041 en pruebas de publicación. 
 05.03–05.07: ficha integral reutiliza kilómetros/documentos/estado existentes, EN PRUEBAS de publicación. Ver docs/VEHICLE_RECORDS.md y snapshot2026-12-02-01. Siguiente diferencia06: asignaciones temporales y prioridad por periodo/viaje; no recrear habitual/override comprobados.
 
 ## Dependencia06 — Reasignación individual
-06.03/06.06/06.09/06.10 EN PRUEBAS para salida publicada: cambiar horario/vehículo/conductor, conservar inventario/QR/historial y permisos, rechazar conflictos atómicamente. Aceptación: pruebasAPI/concurrencia y UX móvil/escritorio, CI y deploy0043. No equivale a completar06.02/06.04/06.07(periodos), que continúan pendientes. Referencia docs/DRIVER_REASSIGNMENT.md.
+06.03 VALIDADA (software) y06.06/06.09/06.10 EN PRUEBAS globales: base de salida publicada validada: cambiar horario/vehículo/conductor, conservar inventario/QR/historial y permisos, rechazar conflictos atómicamente. Aceptación: pruebasAPI/concurrencia y UX móvil/escritorio, CI y deploy0043. No equivale a completar06.02/06.04/06.07(periodos), que continúan pendientes. Referencia docs/DRIVER_REASSIGNMENT.md.
+
+Cierre de dependencia0043: d973af6/Actions46950868266 verify+deploy SUCCESS;90backend+11navegadores. Continuar06.02 por docs/DRIVER_PERIODS_PLAN.md. La fase06 permanece abierta.

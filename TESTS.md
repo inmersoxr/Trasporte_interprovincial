@@ -411,3 +411,9 @@ Actions46776527339:88/88tests de backendPASS, comprobación de navegador detenid
 - Navegador final de workspace PASS85.9s: editar salida, conflicto sin pérdida de campos, guardar, historial/agenda/permisos y pantalla Standard con503/reintento. Capturas390/1280 revisadas y guardadas en docs/evidence/2026-12-02.
 - La validación nativa de precio oculto impedía enviar el formulario antiguo; se deshabilitan campos fuera del contexto, conservando las aserciones de envío/guardado.
 - Suite completa90/90PASS414.97s. Después de esta suite se añadió guard SQL contra reducción concurrente de capacidad de ficha: verificación focalizada de recursos/asientos2/2PASS16.9s, incluido rechazo directoSQL; CI validará de nuevo todo el commit. Deploy0043 pendiente. GPS/cámara de fixtures, pruebas físicas pendientes.
+
+CI de fuente d973af6: verify(push46950868266, job143711376594) SUCCESS,90/90backend y11/11recorridos Chromium; workspace69.96s. PR46950889857 SUCCESS. Deploy job143716397372 en curso al registrar; no marcar publicación completada todavía.
+
+Publicación0043: Actions46950868266 verify+deploy SUCCESS. Logs verifican migración0043 y deploy de API/web/admin; salud pública por proxy yAPI0043/D1/R2true/pagosdisabled. Cuatro módulos públicos idénticos byte a byte a fuente. Pages200/336bytes/sha2566501902d…f5c17 sin cambios. Cliente Python urllib recibió1010; curl/UA habitual200.
+
+Chromium público390/1280: Standard y entrada de operadora responden200, cuenta/inicio visibles. El certificado del proxy del entorno(emisor OpenAI) no es confiable en Chromium: la comprobación anónima de render usó ignoreHTTPSErrors únicamente en ese contexto local, sin cambiar aplicación/TLS. curl sí verifica cadena yHTTP200. Por esa limitación, no validar instalación/offline(PWA mostró fallo de modo sin conexión), ni acceso autenticado/operación remota por este recorrido. La validación funcional autenticada corresponde a los11recorridos aisladosCI.
