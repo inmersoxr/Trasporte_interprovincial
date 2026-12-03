@@ -1,18 +1,15 @@
 # Estado operativo — RutasEC
 
-Ficha reemplazable, no historial. Base documental al integrar instrucciones: `04902e21e51c8f29ac68f942735b8972f409277d`. Verificar HEAD y cambios posteriores antes de actuar.
+Base sincronizada:69c18ad (2026-12-03). Nuevos AGENTS.md/CURRENT_STATE.md aplicados; cambios07.02 conservados sin conflictos. No releer archivos históricos por rutina.
 
-## Tarea activa 07.02 — Rutas reutilizables
-Estado: siguiente diferencia registrada en el cierre de ida/retorno. Auditar solo reutilización de rutas y UX en el creador actual, no el repositorio completo.
-- Criterio PLAN 07.02: recorrido completo con permisos, persistencia y evidencia verificable; conservar lo existente. Dependencia 07.01: formulario Crear viaje.
-- Entradas a inspeccionar selectivamente: cloudflare-dev/pilot/trip-wizard.mjs, pilot/route-editor.mjs, standard-route-offers.mjs, standard-pilot.mjs y standard-route-stops.mjs; confirmar símbolos y dependencias reales antes de editar. No reconstruir programación ni ofertas existentes.
-- Próximo paso: determinar diferencia concreta de reutilización/selección de rutas en el formulario, implementar solo lo pendiente, conservar pruebas actuales y registrar evidencia. Continuar siguiente ID según PLAN al cerrar. 08.06 recurrencia pareada sigue pendiente.
+## Tarea activa07.02 — Rutas reutilizables
+EN PRUEBAS. Dependencia07.01 validada. Criterio: recuperar una ruta existente desde el creador con permisos, persistencia, UX comprensible y evidencia; conservar viajes/reservas.
+Diferencia ya identificada: route_offers y editor existen; el creador actual no permite seleccionar una ruta anterior. No repetir auditoría.
+Cambios en curso: standard-reusable-routes.mjs (búsqueda propia/dedupe/paginación y comparación estricta), standard-route-offers.mjs (reutilizar ID si coincide), standard-pilot.mjs / standard-pilot-roundtrip.mjs (fuente opcional), pilot/route-library.mjs y route-editor.mjs (recuperar campos/paradas), pilot/app.mjs y pilot.css. Sin migración nueva. No reimplementar programación ni ida/regreso.
+Contexto/evidencia específicos: docs/REUSABLE_ROUTES.md. Evidencia nueva:7/7 pruebas dirigidasPASS52.025s (dos nuevas de reutilización/aislamiento/paginación + cinco regresiones de ida/regreso); workspace Chromium finalPASS111.636s con error503/reintento y campos conservados, GroundPASS26.405s. Capturas390/1280 inspeccionadas. El recorrido selecciona ruta real, recupera paradas, publica con mismo ID y permite tarifa nueva sin alterar la anterior. Siguiente: recoger suite completa100casos en curso y11recorridos CI; publicar y comprobar health/assets. Ninguna prueba eliminada o debilitada.
 
-## Último hito cerrado: 07.07 / 07.08
-VALIDADA (software), ad70600; Actions47021697508 verify/deploy SUCCESS, 98 pruebas backend y 11 recorridos navegador; salud0045_return_pairs/workspace-roundtrip-publish-v1, D1/R2 true, pagos disabled, seis assets exactos y Pages intacto según cierre de Codex 04902e2. Fuente docs/ROUND_TRIPS.md y snapshot2026-12-03-01. **No reimplementar ni reauditar ida/regreso individual**; solo inspeccionar si una dependencia o regresión concreta lo requiere. No confundir cierre software con aceptación física ni fase07/08 completa.
+## Último cierre
+07.07/07.08 software VALIDADA, ad70600; Actions47021697508 verify+deploySUCCESS,98backend+11navegadores. Salud0045_return_pairs/workspace-roundtrip-publish-v1, D1/R2true, pagosdisabled; seis assets exactos y Pages intacto. Evidencia docs/ROUND_TRIPS.md; cierre04902e2. No repetir implementación.
 
-## Pendientes y límites
-08.06 recurrencia pareada; 09.03-PAG (>300 salidas); perfiles de conductor en privados sin departure; pruebas físicas con teléfonos/cámaras/GPS/vehículos. Google/correo/SRI externos, pagos simulados. Mantener 171 tareas y GROUND; transporte integral y UX antes de turismo. V1/V2/Pages protegidos y fuera de lectura habitual.
-
-## Reanudación
-Actualizar esta ficha al iniciar/cambiar tarea, avance significativo, interrupción y cierre. Si HEAD avanzó, consultar únicamente evidencia posterior relacionada y encabezado de PROGRESS. Reemplazar ficha; no añadir historia. Mantener código, documentos, pruebas y sus ejecuciones íntegros.
+## Límites
+171tareas/plan e historia intactos.08.06 pareado recurrente,09.03-PAG, conductores en privados sin departure y aceptación física pendientes. No tocar V1/V2/Pages/datos/infraestructura; pagos reales deshabilitados. Google/correo/SRI externos y Android/GPS nativo pendientes según plan.

@@ -1,3 +1,5 @@
+import {reusableRoutes} from './standard-reusable-routes.mjs';
+import {prepareRouteOffer} from './standard-route-offers.mjs';
 import {publishRoundTrip} from './standard-pilot-roundtrip.mjs';
 import {vehicleOwners,ownerHistory,saveVehicleOwner} from './standard-vehicle-owners.mjs';
 import {organizationAccess,hasCapability,requireCapability} from './standard-organization-access.mjs';
@@ -19,6 +21,7 @@ export async function handlePilot(request,env,c){
  const user=await c.identity(request),op=request.method==='GET'?url.searchParams.get('operatorId'):b.operatorId;
  const member=await stmt(db,'SELECT m.role,o.* FROM memberships m JOIN operators o ON o.id=m.operator_id WHERE m.user_id=? AND m.operator_id=?',[user.id,op]).first();if(!member)throw failure('Sin acceso a esta operadora',403);
  const access=await organizationAccess(db,user.id,op,failure),can=cap=>hasCapability(access,cap),admin=['owner','admin'].includes(member.role),driverOnly=access.roles.every(r=>r.role==='driver'),setting=await stmt(db,'SELECT * FROM pilot_operators WHERE operator_id=?',[op]).first();
+ if(path==='/routes'&&request.method==='GET'){await requireCapability(db,user.id,op,'trips.write',failure);return reusableRoutes(db,op,url,c);}
  if(path==='/owner-history'&&request.method==='GET'){await requireCapability(db,user.id,op,'fleet.write',failure);return ownerHistory(db,op,url.searchParams.get('ownerId'),c);}
  if(path==='/dashboard'&&request.method==='GET'){
   const today=new Date(Date.now()-18000000).toISOString().slice(0,10),start=url.searchParams.get('from')||today,end=url.searchParams.get('to')||new Date(Date.now()-18000000+6*86400000).toISOString().slice(0,10);
@@ -82,8 +85,9 @@ export async function handlePilot(request,env,c){
   const plan=frequency==='once'?{departures:[{departAt:new Date(b.departLocal+':00-05:00').toISOString(),startsAt:Date.parse(b.departLocal+':00-05:00'),endsAt:Date.parse(b.departLocal+':00-05:00')+duration*60000}]}:planSchedule(schedule);if(plan.departures[0].startsAt<=Date.now())throw failure('Selecciona una salida futura');
   const driverAssignments=await validateScheduleDriver(db,op,v.id,b.driverId,plan.departures);
   const occupied=await rows(db,'SELECT starts_at,ends_at FROM standard_vehicle_slots WHERE vehicle_id=? AND active=1 AND starts_at<? AND ends_at>?',[v.id,plan.departures.at(-1).endsAt,plan.departures[0].startsAt]);if(plan.departures.some(d=>occupied.some(o=>o.starts_at<d.endsAt&&o.ends_at>d.startsAt)))throw failure('El vehículo tiene un viaje o mantenimiento en ese horario; no se publicó nada',409);
+  const source=b.sourceOfferId?await prepareRouteOffer(db,env,{...b,operatorId:op,serviceType:'shared',pickupPoint:b.pickup,dropoffPoint:b.dropoff},c,crypto.randomUUID(),b.sourceOfferId):null;
   if(path==='/preview')return{count:plan.departures.length,departures:plan.departures.map(d=>d.departAt),vehicle:v.model,plate:v.plate,frequency,driverAssignments};
-  const offer=await legacy('/route-offers',{requestId:await stable('offer'),operatorId:op,vehicleId:v.id,origin:b.origin,destination:b.destination,serviceType:'shared',priceCents:price,pickupPoint:text(b.pickup,'Punto de encuentro',250),dropoffPoint:text(b.dropoff,'Punto de llegada',250),durationMinutes:duration,stops:b.stops,authorizationNumber:b.authorizationNumber,frequencyReference:b.frequencyReference,features:b.features});
+  const offer=source||await legacy('/route-offers',{requestId:await stable('offer'),operatorId:op,vehicleId:v.id,origin:b.origin,destination:b.destination,serviceType:'shared',priceCents:price,pickupPoint:text(b.pickup,'Punto de encuentro',250),dropoffPoint:text(b.dropoff,'Punto de llegada',250),durationMinutes:duration,stops:b.stops,authorizationNumber:b.authorizationNumber,frequencyReference:b.frequencyReference,features:b.features});
   if(frequency!=='once'){const r=await legacy('/recurring-schedules',{...schedule,driverId:b.driverId,requestId:await stable('schedule'),operatorId:op,offerId:offer.id});const id=r.schedule.id;await command(db,user,b,'pilot_publish',[],id);return{scheduleId:id,count:r.schedule.departureCount};}
   const departure=await legacy('/departures',{requestId:await stable('departure'),operatorId:op,offerId:offer.id,departAt:new Date(b.departLocal+':00-05:00').toISOString(),durationMinutes:duration,...(b.employeeId?{employeeId:b.employeeId}:{}),...(b.driverId!==undefined?{driverId:b.driverId}:{})});await command(db,user,b,'pilot_publish',[],departure.id);return{departureId:departure.id,count:1};
  }

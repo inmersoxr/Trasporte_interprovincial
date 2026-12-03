@@ -455,3 +455,5 @@ Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150
 Suite general final98/98PASS490.208s. Commit canónico ad70600efed1459b21e3cd2d8b47439ab6775f7b; Actions47021697508 en ejecución. Checkout limpio sincronizado mediante rebase sin reset.
 
 Cierre comprobado: ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+11navegadores. Salud pública0045_return_pairs/workspace-roundtrip-publish-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. Verifyjob143964731568; deployjob143967751979. No se ejecutó restauración. Siguiente diferencia07.02 sin declarar fase global completa.
+
+07.02 en pruebas: evidencias y fallos/correcciones registrados una sola vez en docs/REUSABLE_ROUTES.md; nuevas pruebas en tests/reusable-routes.test.mjs, recorrido workspace ampliado sin retirar ningún caso.

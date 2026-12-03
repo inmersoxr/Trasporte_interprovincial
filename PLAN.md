@@ -404,3 +404,5 @@ Cierre06.05/06.08 software: cda82c5/7150342, Actions46967753420 verify+deploy SU
 07.07/07.08: ejecución individual documentada en docs/ROUND_TRIPS.md, EN PRUEBAS local;08.06 sigue pendiente. Conservar criterios globales y pruebas físicas.
 
 Cierre comprobado: ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+11navegadores. Salud pública0045_return_pairs/workspace-roundtrip-publish-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. Verifyjob143964731568; deployjob143967751979. No se ejecutó restauración. Siguiente diferencia07.02 sin declarar fase global completa.
+
+07.02: integración del creador con rutas persistentes existentes; criterio/dependencia original conservados. Ejecución/evidencia única docs/REUSABLE_ROUTES.md.

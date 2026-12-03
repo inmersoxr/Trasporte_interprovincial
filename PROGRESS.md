@@ -1,3 +1,7 @@
+# Tarea actual — 07.02
+
+EN PRUEBAS: conectar las rutas existentes al creador actual, sin duplicar entidades ni cambiar viajes anteriores. Dependencias07.01/07.03–07.08 software desplegadas. Recuperar unidad/precio/terminales/paradas, validar permisos y contenido en backend, conservar datos ante fallos. Reutilizar route_offers y editor; sin migración nueva.
+
 # Cierre de despliegue — 2026-12-03
 
 07.07/07.08 VALIDADA(software): ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+11navegadores. Salud pública0045_return_pairs/workspace-roundtrip-publish-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. No cierra toda fase07:07.02 rutas reutilizables requiere auditoría/UX en creador actual; siguiente diferencia a atender antes de08. Las pruebas físicas siguen pendientes.
@@ -119,7 +123,7 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 06.09 | EN PRUEBAS | Edición contextual Standard/Premium0043 y gestión/revisión de periodos desde vehículo0044 comprobadas; alcance privado sin departure pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.10 | EN PRUEBAS | QR/asientos/precios/historial conservados en reasignación individual0043 y revisión de periodos0044; ampliar prueba a perfiles de servicios privados sin departure. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 07.01 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
-| 07.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 07.02 | EN PRUEBAS | Selector del creador/reutilización de ID; evidencia y límites docs/REUSABLE_ROUTES.md. | Fuente local; publicación pendiente |
 | 07.03 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.04 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.05 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
