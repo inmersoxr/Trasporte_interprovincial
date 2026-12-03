@@ -1,3 +1,7 @@
+# Tarea activa — 08.11
+
+08.10 VALIDADA(software): idempotencia/PK de comandos, índice único de ocurrencias, slots y renovación conjunta existentes comprobados con122backend+11navegadores de Actions47219873356 (faecc73), ya publicados. No cambio de producto ni pruebas repetidas sin causa; evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md.
+
 # Tarea activa — 08.10
 
 Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f / Actions47219873356 verify+deploySUCCESS;122backend+11navegadores. Local122/122PASS664.677s; CI122/122PASS169.706s. Health0048/workspace-scheduling-diagnostics-v1/D1/R2true/paymentsdisabled; siete assets exactos y Pages intacto. Evidencia única docs/SCHEDULING_DIAGNOSTICS.md. Continúa08.10, sin cerrar fase08 ni aceptación física.
