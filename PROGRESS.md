@@ -1,6 +1,6 @@
-# Tarea siguiente — 08.01
+# Tarea activa — 08.01
 
-07.02 VALIDADA(software) y desplegada: Fuente4c1bc5f; Actions47025470821 verify+deploy SUCCESS,100backend+11navegadores; health0045_return_pairs/workspace-reusable-routes-v1/D1/R2true/pagosdisabled; cuatro assets públicos exactos y Pages intacto. Evidencia única docs/REUSABLE_ROUTES.md. Continuar08.01 desde CURRENT_STATE.md; no repetir tareas cerradas.
+EN PRUEBAS: plantillas sobre la programación persistente existente; evidencia y fallos/correcciones en docs/SCHEDULE_TEMPLATES.md. Estado operativo en CURRENT_STATE.md. Conservar los cierres anteriores.
 
 # Cierre de despliegue — 2026-12-03
 
@@ -132,7 +132,7 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 07.08 | VALIDADA | Software: dos trayectos atómicos, conductor por fecha, asientos/QR independientes;98tests+11navegadores/deploy y activos públicos comprobados. Aceptación física aparte. | ad70600 / Actions47021697508 |
 | 07.09 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.10 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
-| 08.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 08.01 | EN PRUEBAS | Reutilización contextual de programación existente, revisión/publicación; evidencia docs/SCHEDULE_TEMPLATES.md. | Fuente local; CI/deploy pendientes |
 | 08.02 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 08.03 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 08.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |

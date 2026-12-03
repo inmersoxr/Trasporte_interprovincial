@@ -2,10 +2,10 @@
 
 Base sincronizada:4c1bc5f (incorpora instrucciones69c18ad). Ficha reemplazable; no cargar historia por rutina.
 
-## Siguiente tarea08.01 — Plantillas reutilizables
-PENDIENTE de validación específica. Dependencia: Fase07 software;07.02 y07.07/07.08 ya cerradas. Criterio PLAN08.01: recorrido completo con permisos, persistencia y evidencia verificable; conservar lo existente.
-Reutilizar standard_recurring_schedules, standard-recurring.mjs (planSchedule/handleRecurring/renewSchedules), standard/recurring.mjs y el creador pilot/trip-wizard.mjs. Antes de programar, determinar únicamente la diferencia entre programación persistida ya operativa y plantilla reutilizable en el flujo actual. No reconstruir recurrencia ni repetir auditoría general. Consultar solo la evidencia específica de programación si la dependencia lo requiere.
-Próximo paso: verificar recuperación/reutilización de configuración y UX, implementar solo la diferencia y mantener todas las pruebas/11recorridos CI.08.02 ya figura validada;08.03 intervalos y08.04–08.06 conservan pendientes según PLAN/PROGRESS. No saltar dependencias ni cerrar fases globales por incrementos parciales.
+## Tarea activa08.01 — Plantillas reutilizables
+EN PRUEBAS. Dependencia Fase07 software; cierres previos conservados. Diferencia concreta ya identificada: standard_recurring_schedules conserva configuración/horarios/conductor, pero la interfaz actual no permite recuperarla como plantilla en su propia sección de Operación. No repetir auditoría.
+Reutilizar handleRecurring/planSchedule y tablas existentes. Implementar sección contextual Programación con reutilización explícita, elección de nuevo periodo, horarios/semana/mes/conductor, revisión sin escrituras y publicación idempotente. Paginar/buscar la lista existente sin romper clientes. Sin nueva base ni migración.
+Archivos: standard-recurring.mjs, pilot/schedule-templates.mjs(nuevo), pilot/app.mjs, pilot/pilot.css. Pruebas nuevas dirigidas y extensión workspace conservando todo lo anterior; suite completa y11recorridos CI, despliegue/health/assets después. Evidencia específica única: docs/SCHEDULE_TEMPLATES.md. Dirigidas9/9PASS42.106s; Unicode de cursor corregido y CSS restaurada tras fallo de viewport. Workspace finalPASS110.800s y GroundPASS30.387s; capturas390/1280 inspeccionadas, CTA visible y formulario interno desplazable. Suite102 en ejecución; faltan CI11ydeploy/health/assets. No cerrar sin esos resultados.
 
 ## Último cierre07.02 — VALIDADA(software)
 Fuente4c1bc5f; Actions47025470821 verify+deploy SUCCESS,100backend+11navegadores; health0045_return_pairs/workspace-reusable-routes-v1/D1/R2true/pagosdisabled; cuatro assets públicos exactos y Pages intacto.

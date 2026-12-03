@@ -1,4 +1,6 @@
 const DAY = 86400000;
+const encodeCursor=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))));
+const decodeCursor=value=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(value),c=>c.charCodeAt(0))));
 const invalid = message => Object.assign(new Error(message), {status:400});
 export async function validateScheduleDriver(db,operatorId,vehicleId,override,departures,excludeScheduleId=null){
  const reject=(message,status=403)=>Object.assign(new Error(message),{status});
@@ -71,7 +73,10 @@ export async function handleRecurring(request, env, core) {
     if (item) throw failure('Método no permitido',405);
     const op = url.searchParams.get('operatorId'); await owner(db,user.id,op);
     const now = new Date().toISOString();
-    return {schedules:(await rows(db,select+' WHERE s.operator_id=? ORDER BY s.created_at DESC,s.id LIMIT 100',[now,now,op])).map(present)};
+    const limit=Number(url.searchParams.get('limit')||100),q=(url.searchParams.get('q')||'').trim();if(!Number.isInteger(limit)||limit<1||limit>100||q.length>100)throw failure('Revisa la búsqueda de programaciones');
+    let cursor=null;try{if(url.searchParams.get('cursor')){cursor=decodeCursor(url.searchParams.get('cursor'));if(!Array.isArray(cursor)||cursor.length!==4||cursor[0]!==op||cursor[3]!==q||typeof cursor[1]!=='string'||cursor[1].length>40||!Number.isFinite(Date.parse(cursor[1]))||!/^[0-9a-f-]{36}$/i.test(cursor[2]))throw Error();}}catch{throw failure('Actualiza la lista de programaciones');}
+    const found=await rows(db,select+" WHERE s.operator_id=? AND (?='' OR instr(lower(r.origin||' '||r.destination||' '||v.model),lower(?))>0)"+(cursor?' AND (s.created_at<? OR (s.created_at=? AND s.id>?))':'')+' ORDER BY s.created_at DESC,s.id LIMIT ?',[now,now,op,q,q,...(cursor?[cursor[1],cursor[1],cursor[2]]:[]),limit+1]),page=found.slice(0,limit),last=page.at(-1);
+    return {schedules:page.map(present),nextCursor:found.length>limit?encodeCursor([op,last.created_at,last.id,q]):null};
   }
   if (request.method !== 'POST') throw failure('Método no permitido',405);
   const raw = await request.text(); if (raw.length > 8192) throw failure('Solicitud demasiado grande',413);

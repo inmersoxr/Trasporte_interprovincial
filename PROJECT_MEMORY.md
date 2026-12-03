@@ -572,3 +572,5 @@ Cierre remoto0044: e561e7bc19d6af883170c47ffa51e71ae8fb7809(funcional740bd3d), A
 Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150342c53a00ff866cf5599f3fcfe3e6d166295 publicados; Actions46967753420 verify+deploy SUCCESS,93/93backend y11/11navegadores. Salud0044_driver_periods/revisionworkspace-assignment-status-v1/D1true/R2true/pagosdisabled. App/resources/departure-editor/CSS públicos idénticos a fuente. Pages conserva sha2566501902d…f5c17. Sin nueva migración ni infraestructura. Preservar límites09.03-PAG, servicios privados sin departure y pruebas físicas; no cerrar fase06 global por este incremento.
 
 07.02: tarea activa y siguiente paso en CURRENT_STATE.md; evidencia específica docs/REUSABLE_ROUTES.md. Sin reconstruir rutas, recurrencia ni viajes ya validados.
+
+08.01: contexto específico docs/SCHEDULE_TEMPLATES.md, ficha operativa CURRENT_STATE.md; no repetir auditoría ni reconstruir programación.

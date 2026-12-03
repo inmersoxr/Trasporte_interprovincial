@@ -459,3 +459,5 @@ Cierre comprobado: ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+
 07.02 en pruebas: evidencias y fallos/correcciones registrados una sola vez en docs/REUSABLE_ROUTES.md; nuevas pruebas en tests/reusable-routes.test.mjs, recorrido workspace ampliado sin retirar ningún caso.
 
 Cierre07.02: Fuente4c1bc5f; Actions47025470821 verify+deploy SUCCESS,100backend+11navegadores; health0045_return_pairs/workspace-reusable-routes-v1/D1/R2true/pagosdisabled; cuatro assets públicos exactos y Pages intacto. Evidencia detallada en docs/REUSABLE_ROUTES.md; siguiente08.01 en CURRENT_STATE.md. Sin cierre global de fases ni aceptación física inventada.
+
+08.01: pruebas, fallos y correcciones en docs/SCHEDULE_TEMPLATES.md; se conservan todos los casos y se añaden tests/schedule-templates.test.mjs y flujo workspace.

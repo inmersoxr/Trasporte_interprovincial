@@ -27,3 +27,5 @@ AGENTS.md es estable. CURRENT_STATE.md es el único resumen breve de continuidad
 Las instrucciones previas de AGENTS se conservan íntegramente en el archivo histórico; las restantes fuentes históricas permanecen en sus rutas originales para no romper referencias ni trabajo paralelo.
 
 - **07.02** rutas reutilizables del creador: [contexto y evidencia únicos](../REUSABLE_ROUTES.md). Estado/siguiente paso en [CURRENT_STATE.md](../../CURRENT_STATE.md); no volver a auditar rutas existentes.
+
+- **08.01** plantillas de programación: [contexto y evidencia únicos](../SCHEDULE_TEMPLATES.md). Estado operativo en [CURRENT_STATE.md](../../CURRENT_STATE.md).
