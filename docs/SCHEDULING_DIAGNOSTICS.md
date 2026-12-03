@@ -1,6 +1,6 @@
 # 08.09 — Conflictos y asignaciones pendientes
 
-Estado: EN PRUEBAS; CI/despliegue pendientes. Base001563c692bb99f79ec1aad9ec843c198f893c30. Sin migración, nuevas APIs ni cambios de autorización o atomicidad.
+Estado: VALIDADA(software). Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f / Actions47219873356 verify+deploySUCCESS;122backend+11navegadores. Local122/122PASS664.677s; CI122/122PASS169.706s. Health0048/workspace-scheduling-diagnostics-v1/D1/R2true/paymentsdisabled; siete assets exactos y Pages intacto. Evidencia única docs/SCHEDULING_DIAGNOSTICS.md. Base001563c692bb99f79ec1aad9ec843c198f893c30. Sin migración ni APIs nuevas; permisos/atomicidad conservados.
 
 ## Diferencia y solución
 
@@ -20,4 +20,4 @@ La detección ya impedía cruces y publicaciones parciales, pero los errores de 
 
 Workspace ampliado primera ejecuciónPASS106.492s: conflicto real persistido, formulario conservado, error visible360/390/1280, revisión sin conductor con confirmación habilitada, grupo parcialmente asignado con conteo correcto y retirada del aviso al completar. Primera captura mostró error duplicado (estado global y formulario); se corrigió solo en creador y se añadió aserción de estado global vacío. Segunda ejecución completaPASS123.624s; capturas360/390/1280 de conflicto y pendientes revisadas y preservadas en docs/evidence/2026-12-03/scheduling-*.png. Un solo error en su contexto, sin duplicarlo en estado global. GROUND navegadorPASS25.100s.
 
-Suite completa122casos en ejecución; CI/despliegue/comprobación pública pendientes. Worker preparado workspace-scheduling-diagnostics-v1, esquema0048 sin cambios. No certifica vehículos, conductores ni GPS físicos. V1/V2/Pages, datos y pagos deshabilitados conservados.
+Suite completa local122/122PASS664.677s; CI122/122PASS169.706s y11recorridos navegadorPASS. Verifyjob144658969931 y deployjob144663449243SUCCESS; restore-check144663451073omitido al no solicitar restauración. Publicación comprobada:0048/workspace-scheduling-diagnostics-v1/D1/R2true/paymentsdisabled, siete assets byteexactos y Pages SHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17sin cambios. Worker preparado workspace-scheduling-diagnostics-v1, esquema0048 sin cambios. No certifica vehículos, conductores ni GPS físicos. V1/V2/Pages, datos y pagos deshabilitados conservados.
