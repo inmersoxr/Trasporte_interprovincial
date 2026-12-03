@@ -1,3 +1,7 @@
+# Continuidad — 08.13 en pruebas
+
+Copia de programaciones completas sobre el sistema actual. Evidencia única: docs/GROUP_SCHEDULE_TEMPLATES.md; estado operativo: CURRENT_STATE.md. Sin migración ni infraestructura nueva.
+
 # Continuidad — 2026-12-03
 
 Fuente07.07/07.08 ad70600 publicada en rama activa. Suite local98/98PASS490.208s; workspacePASS92.394s y groundPASS18.647s. Actions47021697508 verify+deploy SUCCESS; salud0045/workspace-roundtrip-publish-v1 y seis assets exactos comprobados; Pages intacto. Ver docs/ROUND_TRIPS.md y snapshot2026-12-03-01.08.06 pareado recurrente pendiente; no duplicar sistemas ni cerrar pruebas físicas.

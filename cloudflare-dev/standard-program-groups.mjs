@@ -1,3 +1,4 @@
+import {programTemplate} from './standard-program-template.mjs';
 import {returnSchedulePlan} from './standard-schedule-return-plan.mjs';
 import {schedulePairDefinitions,pairBatchMarker,departurePairOperations} from './standard-schedule-return-operations.mjs';
 import {planSchedule} from './standard-recurring.mjs';
@@ -16,10 +17,13 @@ export async function handleProgramGroups(request,env,c){
   const group=await stmt(db,'SELECT * FROM standard_program_groups WHERE id=?',[id]).first();
   if(!group)throw failure('Programación no encontrada',404);
   await owner(db,user.id,group.operator_id);
-  const schedules=await rows(db,`SELECT s.*,m.position,m.leg,v.model AS vehicle,v.capacity,r.origin,r.destination,r.price_cents AS priceCents,
+  const schedules=await rows(db,`SELECT s.*,m.position,m.leg,v.model AS vehicle,v.capacity,r.origin,r.destination,r.price_cents AS priceCents,r.pickup_point AS pickupPoint,r.dropoff_point AS dropoffPoint,t.authorization_number AS authorizationNumber,t.frequency_reference AS frequencyReference,t.features,
+   (SELECT json_group_array(json_object('city',city,'terminal',terminal,'offsetMinutes',offset_minutes,'fareCents',fare_cents)) FROM(SELECT * FROM standard_route_stops WHERE offer_id=r.id ORDER BY position)) AS stops_json,
    (SELECT COUNT(*) FROM departures WHERE schedule_id=s.id) AS departureCount
-   FROM standard_program_members m JOIN standard_recurring_schedules s ON s.id=m.schedule_id JOIN vehicles v ON v.id=s.vehicle_id JOIN route_offers r ON r.id=s.offer_id WHERE m.group_id=? ORDER BY m.position,m.leg`,[id]);
-  return{group:{...group,schedules:schedules.map(s=>({...s,times:JSON.parse(s.times_json),weekdays:JSON.parse(s.weekdays_json)})),count:schedules.reduce((n,s)=>n+s.departureCount,0)}};
+   FROM standard_program_members m JOIN standard_recurring_schedules s ON s.id=m.schedule_id JOIN vehicles v ON v.id=s.vehicle_id JOIN route_offers r ON r.id=s.offer_id LEFT JOIN standard_route_transport t ON t.offer_id=r.id WHERE m.group_id=? AND s.operator_id=? AND r.operator_id=? AND v.operator_id=? ORDER BY m.position,m.leg`,[id,group.operator_id,group.operator_id,group.operator_id]);
+  const presented=schedules.map(s=>({...s,times:JSON.parse(s.times_json),weekdays:JSON.parse(s.weekdays_json),stops:JSON.parse(s.stops_json||'[]')})),pairs=await rows(db,'SELECT p.* FROM standard_schedule_return_pairs p JOIN standard_program_members m ON m.schedule_id=p.outbound_schedule_id WHERE m.group_id=?',[id]);
+  let template=null,templateNotice=null;try{template=programTemplate(group,presented,pairs);}catch(error){if(error.status!==409)throw error;templateNotice=error.message;}
+  return{group:{...group,schedules:presented,count:schedules.reduce((n,s)=>n+s.departureCount,0),template,templateNotice}};
  }
  if(request.method==='GET'){
   if(!item||item==='preview')throw failure('Selecciona una programación',400);

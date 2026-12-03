@@ -60,3 +60,5 @@ body.operator-workspace[data-company-theme=true] button{background:var(--company
 .preview-pending{margin:0;font-size:14px;line-height:1.5;flex-shrink:0}.preview-pending strong{font-weight:600}
 
 #marketRideForm>[data-form-error]{margin:0;font-size:14px;line-height:1.5;color:#ffc5be;border-left:3px solid #e65e52;padding:10px 14px;background:#372425;border-radius:8px}
+
+.group-schedule-fields>h3{font-size:17px}.group-schedule-row{border-top:1px solid var(--operator-line);padding:8px 0}.group-schedule-row>summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600;line-height:1.5}.group-schedule-row>div{padding:4px 0 12px}.group-template-review{list-style:none;padding:0;margin:0}.group-template-review>li{border-top:1px solid var(--operator-line);padding:14px 0}.group-template-review p{font-size:13px;line-height:1.5;color:var(--operator-muted)}

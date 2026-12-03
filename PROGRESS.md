@@ -1,3 +1,7 @@
+# Tarea activa — 08.13 · EN PRUEBAS
+
+Copia de grupos completos implementada sobre endpoints existentes, sin migración. Evidencia y resultados: [GROUP_SCHEDULE_TEMPLATES](docs/GROUP_SCHEDULE_TEMPLATES.md). Pendiente aceptación ampliada y publicación efectiva.
+
 # Tarea activa — 08.13
 
 08.12 VALIDADA(software): fuente2072257c5c49c5ab622dca373ab58d678e51fbc3 / Actions47223606703 verify+deploySUCCESS;122backend+11navegadores. Local122/122PASS624.827s; CI122/122PASS130.187s.0048/workspace-scheduling-diagnostics-v1/D1/R2true/paymentsdisabled/siete assets exactos/Pages intacto. Evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md, sección08.12.
