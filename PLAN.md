@@ -430,3 +430,5 @@ Cierre08.06 VALIDADA(software): Fuente0a398034210820cc1508bbb34e81cccf6edfa6b8 /
 Cierre08.07 VALIDADA(software): Fuente c58bead3443bbdfd100f3cd991e6c0f31a3d48c0 / Actions47168982679 verify+deploySUCCESS;120backend+11navegadores. Local120/120PASS589.312s; CI120/120PASS172.866s. Health0048/workspace-recurring-returns-v1/D1/R2true/paymentsdisabled; seis assets exactos y Pages intacto. Evidencia única docs/SCHEDULE_DRIVER_RECOVERY.md. Continúa08.08, sin cerrar fase08 ni aceptación física.
 
 08.08 EN PRUEBAS: revisión completa de fechas/llegada/conductor mediante detalle nativo desplegable y compartido; confirmación fija.9dirigidasPASS45.227s, UI ampliada en ejecución. Evidencia única docs/GENERATION_PREVIEW.md; no migraciones ni nuevas APIs.
+
+Cierre08.08 VALIDADA(software): Fuente c4908a54989236d93fe88420d0a18999d6f9c3f1 / Actions47173746427 verify+deploySUCCESS;121backend+11navegadores. Local121/121PASS658.338s; CI121/121PASS163.733s. Health0048/workspace-generation-preview-v1/D1/R2true/paymentsdisabled; siete assets exactos y Pages intacto. Evidencia única docs/GENERATION_PREVIEW.md. Continúa08.09, sin cierre global de fase ni certificación física.
