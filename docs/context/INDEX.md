@@ -25,3 +25,5 @@ Este índice es una ruta de lectura excepcional, no una lista de documentos obli
 AGENTS.md es estable. CURRENT_STATE.md es el único resumen breve de continuidad; reemplazar su estado, no anexar páginas. PROGRESS, TESTS, PROJECT_MEMORY y snapshots se preservan como historial consultable y evidencias. Actualizar encabezado de PROGRESS por compatibilidad, no copiarlo repetidamente en AGENTS. No crear otro plan ni marcar tareas completadas sin prueba. Usar enlaces a evidencias en vez de duplicar su contenido.
 
 Las instrucciones previas de AGENTS se conservan íntegramente en el archivo histórico; las restantes fuentes históricas permanecen en sus rutas originales para no romper referencias ni trabajo paralelo.
+
+- **07.02** rutas reutilizables del creador: [contexto y evidencia únicos](../REUSABLE_ROUTES.md). Estado/siguiente paso en [CURRENT_STATE.md](../../CURRENT_STATE.md); no volver a auditar rutas existentes.
