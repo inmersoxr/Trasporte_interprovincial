@@ -1,6 +1,6 @@
 # 08.01 — Plantillas reutilizables de programación
 
-Estado: EN PRUEBAS. Base6ed1314. Dependencias: creación/publicación y rutas reutilizables ya verificadas. Sin cierre global de Fase08.
+Estado: VALIDADA(software). Fuente03b2c56 / Actions47034581288 verify+deploy SUCCESS;102backend+11navegadores, health0045_return_pairs/workspace-schedule-templates-v1/D1/R2true/pagosdisabled; tres assets exactos y Pages intacto. Base6ed1314. Dependencias: creación/publicación y rutas reutilizables ya verificadas. Sin cierre global de Fase08.
 
 ## Diferencia y reutilización
 La configuración ya persiste en standard_recurring_schedules y sus viajes son departures ordinarias. Se reutilizan handleRecurring, planSchedule, validación de conductores, slots, comandos idempotentes y la base existente. Faltaba recuperar la programación desde el espacio actual de la operadora.
@@ -20,4 +20,6 @@ Archivos: standard-recurring.mjs; pilot/schedule-templates.mjs, app.mjs y pilot.
 - Fallo local de escritura: la hoja CSS se sobrescribió con contenido JS al guardar el módulo; el control de viewport existente falló a390 antes de publicar. Restaurada íntegramente desde HEAD y añadidos solo estilos nuevos(2líneas); workspace finalPASS110.800s, todos los casos anteriores y flujo nuevo. No se retiró ni debilitó la aserción, se añadieron diagnósticos de desbordamiento.
 - Workspace conserva todos los casos anteriores y añade selección de plantilla, periodo elegido, horarios/conductor recuperados,503/reintento con campos conservados, revisión/edición sin escrituras y publicación de4salidas sin cambiar la fuente.
 
-Capturas finales390/1280 inspeccionadas y archivadas en docs/evidence/2026-12-03/schedule-template-*.webp. Acción principal siempre visible, campos con scroll interno. GroundPASS30.387s. Pendientes: suite completa102casos en ejecución, CI11recorridos, despliegue real y comprobación pública. Pruebas físicas no realizadas. Rollback por versión anterior de Workers; sin restauración/migración de datos. Pagos reales deshabilitados.
+Capturas finales390/1280 inspeccionadas y archivadas en docs/evidence/2026-12-03/schedule-template-*.webp. Acción principal siempre visible, campos con scroll interno. GroundPASS30.387s. Suite local102/102PASS533.355s; CI102/102y11/11 y despliegue/publicación comprobados. Verifyjob144007459893; deployjob144010229939; restauración no ejecutada. Pruebas físicas no realizadas. Rollback por versión anterior de Workers; sin restauración/migración de datos. Pagos reales deshabilitados.
+
+Integridad verificada frente a6ed1314: AGENTS/comandos/workflow y todos los IDs del plan intactos; todos los casos workspace previos se conservan literalmente, añadiendo solo08.01 y diagnósticos de fallo.

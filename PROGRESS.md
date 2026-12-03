@@ -1,6 +1,6 @@
-# Tarea activa — 08.01
+# Tarea activa — 08.03
 
-EN PRUEBAS: plantillas sobre la programación persistente existente; evidencia y fallos/correcciones en docs/SCHEDULE_TEMPLATES.md. Estado operativo en CURRENT_STATE.md. Conservar los cierres anteriores.
+08.01 VALIDADA(software) y desplegada: Fuente03b2c56 / Actions47034581288 verify+deploy SUCCESS;102backend+11navegadores, health0045_return_pairs/workspace-schedule-templates-v1/D1/R2true/pagosdisabled; tres assets exactos y Pages intacto. Evidencia única docs/SCHEDULE_TEMPLATES.md.08.02 ya validada; continuar intervalos08.03 desde CURRENT_STATE.md sin reauditar los cierres.
 
 # Cierre de despliegue — 2026-12-03
 
@@ -132,7 +132,7 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 07.08 | VALIDADA | Software: dos trayectos atómicos, conductor por fecha, asientos/QR independientes;98tests+11navegadores/deploy y activos públicos comprobados. Aceptación física aparte. | ad70600 / Actions47021697508 |
 | 07.09 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.10 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
-| 08.01 | EN PRUEBAS | Reutilización contextual de programación existente, revisión/publicación; evidencia docs/SCHEDULE_TEMPLATES.md. | Fuente local; CI/deploy pendientes |
+| 08.01 | VALIDADA | Plantillas persistentes integradas en Operación; permisos, paginación, revisión, publicación y UX comprobados. Evidencia docs/SCHEDULE_TEMPLATES.md. | 03b2c56 / Actions47034581288 |
 | 08.02 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 08.03 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
 | 08.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
