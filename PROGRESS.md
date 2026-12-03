@@ -1,3 +1,7 @@
+# Tarea activa — 08.14 · PENDIENTE
+
+08.13 VALIDADA(software): fuente4b020d64ad1431c20cb50d25a18ebc2999fa7353 / Actions47229976715 verify144694180187 y deploy144698392294 SUCCESS;124backend+11navegadores. Local124/124PASS761.308s; CI124/124PASS182.550s.0048/workspace-group-templates-v1/D1/R2true/paymentsdisabled/ocho assets exactos/Pages intacto. Evidencia única docs/GROUP_SCHEDULE_TEMPLATES.md.
+
 # Tarea activa — 08.13 · EN PRUEBAS
 
 Copia de grupos completos implementada sobre endpoints existentes, sin migración. Evidencia y resultados: [GROUP_SCHEDULE_TEMPLATES](docs/GROUP_SCHEDULE_TEMPLATES.md). Pendiente aceptación ampliada y publicación efectiva.

@@ -608,3 +608,6 @@ Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f 
 08.12 EN PRUEBAS: publicación masiva existente reutilizada; prueba de rollback ajustada para fallar después de todas las operaciones de dominio, con comprobación del error D1 exacto y ocho contadores.7dirigidasPASS47.762s +3casos finalesPASS24.938s. Sin cambio de producto/UI/esquema; evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md (sección08.12).
 
 08.12 VALIDADA(software): fuente2072257c5c49c5ab622dca373ab58d678e51fbc3 / Actions47223606703 verify+deploySUCCESS;122backend+11navegadores. Local122/122PASS624.827s; CI122/122PASS130.187s.0048/workspace-scheduling-diagnostics-v1/D1/R2true/paymentsdisabled/siete assets exactos/Pages intacto. Evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md, sección08.12.
+
+
+08.13 VALIDADA(software): fuente4b020d64ad1431c20cb50d25a18ebc2999fa7353 / Actions47229976715 verify144694180187 y deploy144698392294 SUCCESS;124backend+11navegadores. Local124/124PASS761.308s; CI124/124PASS182.550s.0048/workspace-group-templates-v1/D1/R2true/paymentsdisabled/ocho assets exactos/Pages intacto. Evidencia única docs/GROUP_SCHEDULE_TEMPLATES.md.
