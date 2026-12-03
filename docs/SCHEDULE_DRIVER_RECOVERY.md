@@ -1,6 +1,6 @@
 # 08.07 — Recuperación automática de conductores
 
-Estado: EN PRUEBAS. Base160a4258f5b763594c0655b9d67c31e3cf87ada9; no cambio de código de producto, esquema, interfaz ni configuración. Se reutiliza la implementación publicada0048 antes de proponer reconstrucciones.
+Estado: VALIDADA(software). Fuente c58bead3443bbdfd100f3cd991e6c0f31a3d48c0 / Actions47168982679 verify+deploySUCCESS;120backend+11navegadores. Local120/120PASS589.312s; CI120/120PASS172.866s. Health0048/workspace-recurring-returns-v1/D1/R2true/paymentsdisabled; seis assets exactos y Pages intacto. Evidencia única docs/SCHEDULE_DRIVER_RECOVERY.md. Base160a4258f5b763594c0655b9d67c31e3cf87ada9. Sin cambio de producto, esquema, interfaz ni configuración; implementación0048 reutilizada.
 
 ## Implementación comprobada
 
@@ -16,4 +16,4 @@ Estado: EN PRUEBAS. Base160a4258f5b763594c0655b9d67c31e3cf87ada9; no cambio de c
 
 Cinco pruebas dirigidas5/5PASS41.826s: driver-periods (dos casos), habitual-driver, recurring-driver y caso nuevo de recuperación nocturna. Las cuatro existentes también verifican licencias, cambio de habitual, concurrencia, reservas/QR preservados, perfiles ajenos, revocación, periodos y renovación. No se han reducido suites ni aserciones ni sustituido pruebas por capturas.
 
-Suite completa, CI y comprobación de publicación pendientes. La versión de producto permanece0048/workspace-recurring-returns-v1. No se han registrado conductores ni vehículos físicos ni se certifica GPS real mediante fixtures. La aceptación física conserva su estado pendiente.
+Suite completa local120/120PASS589.312s; CI120/120PASS172.866s y11recorridos navegadorPASS. Verifyjob144476800303 y deployjob144482038386SUCCESS; restore-check144482041247omitido por no solicitar restauración. Publicación comprobada con schema0048/revisión/D1/R2/pagosdisabled y seis assets byteexactos. Pages SHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17sin cambios. La versión de producto permanece0048/workspace-recurring-returns-v1. No se han registrado conductores ni vehículos físicos ni se certifica GPS real mediante fixtures. La aceptación física conserva su estado pendiente.
