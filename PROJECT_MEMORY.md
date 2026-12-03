@@ -582,3 +582,5 @@ Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150
 Cierre08.04/08.05 VALIDADA(software): Fuente dd355befe782a97ec759309eac8c539f726b55a8 / Actions47159133881 verify+deploySUCCESS;113backend+11navegadores. Health0047_program_groups/workspace-program-groups-v1/D1/R2true/paymentsdisabled; cinco assets exactos y Pages intacto. Evidencia única docs/PROGRAM_GROUPS.md. Continúa08.06; no cierre de fase08 ni certificación física.
 
 08.06 EN DESARROLLO: regreso recurrente derivado de cada ida, pares0045/grupos0047 reutilizados,0048compatible y renovación conjunta. Evidencia única docs/RECURRING_RETURNS.md; pruebas dirigidas pasan, UI/regresión completa/CI/despliegue pendientes. No cierre de fase ni certificación física.
+
+Cierre08.06 VALIDADA(software): Fuente0a398034210820cc1508bbb34e81cccf6edfa6b8 / Actions47166330185 verify+deploySUCCESS;119backend+11navegadores. Health0048_recurring_returns/workspace-recurring-returns-v1/D1/R2true/paymentsdisabled; seis assets exactos y Pages intacto. Evidencia única docs/RECURRING_RETURNS.md. Continúa08.07, sin cierre global ni certificación física.
