@@ -1,3 +1,5 @@
+import {returnSchedulePlan} from './standard-schedule-return-plan.mjs';
+import {schedulePairDefinitions,pairBatchMarker,departurePairOperations} from './standard-schedule-return-operations.mjs';
 import {planSchedule} from './standard-recurring.mjs';
 import {scheduleOperations} from './standard-schedule-operations.mjs';
 import {validateScheduleDrivers} from './standard-schedule-drivers.mjs';
@@ -39,26 +41,37 @@ export async function handleProgramGroups(request,env,c){
  if(ids.some(id=>typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))||new Set(ids).size!==ids.length)throw failure('Selecciona vehículos distintos');
  const vehicles=await rows(db,`SELECT v.* FROM vehicles v JOIN operators o ON o.id=v.operator_id WHERE v.operator_id=? AND v.id IN(SELECT value FROM json_each(?)) AND v.status='active' AND o.status='approved' AND ${operatorReady()} AND ${vehicleReady()}`,[body.operatorId,JSON.stringify(ids)]);
  if(vehicles.length!==ids.length)throw failure('Una unidad no está disponible en tu empresa',403);
- const byId=new Map(vehicles.map(v=>[v.id,v])),prepared=[];let count=0;
- for(const resource of body.resources){
+ const byId=new Map(vehicles.map(v=>[v.id,v])),prepared=[],pairs=[];let count=0;
+ for(const [position,resource]of body.resources.entries()){
   if(!resource||typeof resource!=='object'||Array.isArray(resource))throw failure('Revisa las unidades');
   const plan=planSchedule({...body,times:resource.times});count+=plan.departures.length;
   if(count>2000)throw failure('Publica hasta 2000 salidas por grupo; reduce el periodo');
   const offer=await prepareRouteOffer(db,env,{...body,vehicleId:resource.vehicleId},c,crypto.randomUUID(),null,{vehicle:byId.get(resource.vehicleId),bulk:true});
-  prepared.push({id:crypto.randomUUID(),operatorId:body.operatorId,offerId:offer.id,vehicleId:resource.vehicleId,driverId:resource.driverId,autoRenew:body.autoRenew,plan,offer});
+  const out={id:crypto.randomUUID(),operatorId:body.operatorId,offerId:offer.id,vehicleId:resource.vehicleId,driverId:resource.driverId,autoRenew:body.autoRenew,plan,offer,position,leg:'outbound'};prepared.push(out);
+  if(body.returnTrip!==undefined){
+   const returnPlan=returnSchedulePlan(plan,{...resource.returnTrip,durationMinutes:body.returnTrip?.durationMinutes});count+=returnPlan.departures.length;if(count>2000)throw failure('Publica hasta 2000 salidas por grupo; reduce el periodo');
+   const back=body.returnTrip;if(!back||typeof back!=='object'||Array.isArray(back))throw failure('Completa los datos del regreso');
+   const returnOffer=await prepareRouteOffer(db,env,{...back,operatorId:body.operatorId,vehicleId:resource.vehicleId,serviceType:'shared',origin:body.destination,destination:body.origin,pickupPoint:back.pickupPoint||body.dropoffPoint,dropoffPoint:back.dropoffPoint||body.pickupPoint,authorizationNumber:back.authorizationNumber??body.authorizationNumber,frequencyReference:back.frequencyReference??body.frequencyReference,features:back.features??body.features},c,crypto.randomUUID(),null,{vehicle:byId.get(resource.vehicleId),bulk:true});
+   const returning={id:crypto.randomUUID(),operatorId:body.operatorId,offerId:returnOffer.id,vehicleId:resource.vehicleId,driverId:resource.returnTrip?.driverId===undefined?resource.driverId:resource.returnTrip.driverId,autoRenew:false,plan:returnPlan,offer:returnOffer,position,leg:'return'};
+   out.returnScheduleId=returning.id;out.returnDelayMinutes=returnPlan.delayMinutes;prepared.push(returning);pairs.push({outboundId:out.id,returnId:returning.id,delayMinutes:returnPlan.delayMinutes});
+  }else if(resource.returnTrip!==undefined)throw failure('Completa también el recorrido y tarifa del regreso');
  }
  const drivers=await validateScheduleDrivers(db,body.operatorId,prepared.map(s=>({...s,departures:s.plan.departures})));
  const first=Math.min(...prepared.map(s=>s.plan.departures[0].startsAt)),last=Math.max(...prepared.map(s=>s.plan.departures.at(-1).endsAt));
  const occupied=await rows(db,'SELECT vehicle_id,starts_at,ends_at FROM standard_vehicle_slots WHERE active=1 AND vehicle_id IN(SELECT value FROM json_each(?)) AND starts_at<? AND ends_at>?',[JSON.stringify(ids),last,first]);
  if(prepared.some(s=>s.plan.departures.some(d=>occupied.some(o=>o.vehicle_id===s.vehicleId&&o.starts_at<d.endsAt&&o.ends_at>d.startsAt))))throw failure('Una unidad tiene horarios ocupados. No se publicó ninguna salida',409);
- if(item==='preview')return{preview:{count,units:prepared.map((s,i)=>({vehicleId:s.vehicleId,vehicle:s.offer.vehicle.model,capacity:s.offer.vehicle.capacity,plan:s.plan,drivers:drivers[i]})),origin:prepared[0].offer.origin,destination:prepared[0].offer.destination,priceCents:prepared[0].offer.priceCents}};
+ if(item==='preview')return{preview:{count,units:prepared.map((s,i)=>({vehicleId:s.vehicleId,vehicle:s.offer.vehicle.model,capacity:s.offer.vehicle.capacity,leg:s.leg,position:s.position,origin:s.offer.origin,destination:s.offer.destination,priceCents:s.offer.priceCents,plan:s.plan,drivers:drivers[i]})),origin:prepared[0].offer.origin,destination:prepared[0].offer.destination,priceCents:prepared[0].offer.priceCents}};
  const id=crypto.randomUUID(),definitions=prepared.map(s=>s.offer.definition),extract=names=>names.map(n=>`json_extract(x.value,'$.${n}')`).join(','),json=JSON.stringify(definitions);
+ const built=scheduleOperations(db,prepared,stmt),memberRows=prepared.map(s=>({id:s.id,position:s.position,leg:s.leg})),pairIds=pairs.map(p=>p.outboundId);
  const operations=[stmt(db,'INSERT INTO standard_program_groups(id,operator_id,created_by) VALUES(?,?,?)',[id,body.operatorId,user.id]),
   stmt(db,`INSERT INTO route_offers(id,operator_id,origin,destination,service_type,vehicle_type,price_cents,pickup_point,dropoff_point) SELECT ${extract(['id','operatorId','origin','destination','serviceType','vehicleType','priceCents','pickup','dropoff'])} FROM json_each(?) x`,[json]),
   stmt(db,`INSERT INTO standard_route_vehicles(offer_id,vehicle_id,duration_minutes) SELECT ${extract(['id','vehicleId','durationMinutes'])} FROM json_each(?) x`,[json]),
   stmt(db,`INSERT INTO standard_route_transport(offer_id,authorization_number,frequency_reference,features) SELECT ${extract(['id','authorizationNumber','frequencyReference','features'])} FROM json_each(?) x`,[json]),
   stmt(db,`INSERT INTO standard_route_stops(offer_id,position,city,terminal,offset_minutes,fare_cents) SELECT json_extract(x.value,'$.id'),json_extract(s.value,'$.position'),json_extract(s.value,'$.city'),json_extract(s.value,'$.terminal'),json_extract(s.value,'$.offsetMinutes'),json_extract(s.value,'$.fareCents') FROM json_each(?) x,json_each(json_extract(x.value,'$.stops')) s`,[json]),
-  ...scheduleOperations(db,prepared,stmt).operations,
-  stmt(db,`INSERT INTO standard_program_members(group_id,schedule_id,position,leg) SELECT ?,json_extract(x.value,'$.id'),CAST(x.key AS INTEGER),'outbound' FROM json_each(?) x`,[id,JSON.stringify(prepared.map(s=>({id:s.id})))])];
+  built.operations[0],
+  stmt(db,`INSERT INTO standard_program_members(group_id,schedule_id,position,leg) SELECT ?,json_extract(x.value,'$.id'),json_extract(x.value,'$.position'),json_extract(x.value,'$.leg') FROM json_each(?) x`,[id,JSON.stringify(memberRows)]),
+  ...(pairs.length?[schedulePairDefinitions(db,pairs,user.id,stmt),pairBatchMarker(db,pairIds,stmt)]:[]),
+  ...built.operations.slice(1),
+  ...(pairs.length?[departurePairOperations(db,prepared,built.departures,user.id,stmt),pairBatchMarker(db,pairIds,stmt,true)]:[])];
  return one(await command(db,user,body,'program_group',operations,id));
 }

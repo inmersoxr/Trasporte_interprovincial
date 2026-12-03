@@ -590,3 +590,5 @@ Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150
 Inicio07.07/07.08: ida/regreso individual voluntario, publicación conjunta atómica y registros independientes. Helper de ofertas extraído/reutilizado sin cambiar políticas; agrupación mínima0045 en desarrollo. Recurrencia pareada08.06 permanece pendiente, sin declarar implementación por el nuevo plan. Base desplegada7150342, docs e9aced8.
 
 08.04/08.05 EN PRUEBAS: selección múltiple y horario por unidad, API atómica/0047aditiva, evidencia única docs/PROGRAM_GROUPS.md.3pruebas nuevas y workspace ampliado pasan; regresión completa/CI/publicación pendientes.171tareas/GROUND intactos.
+
+08.06 EN DESARROLLO: regreso recurrente derivado de cada ida, pares0045/grupos0047 reutilizados,0048compatible y renovación conjunta. Evidencia única docs/RECURRING_RETURNS.md; pruebas dirigidas pasan, UI/regresión completa/CI/despliegue pendientes. No cierre de fase ni certificación física.

@@ -21,7 +21,7 @@ export function scheduleOperations(db,schedules,stmt){
     stmt(db,`INSERT INTO standard_recurring_schedules(id,operator_id,offer_id,vehicle_id,timezone,start_date,end_date,weekdays_json,times_json,duration_minutes,auto_renew,frequency,monthly_day,driver_override_id,suppress_default_driver,interval_count,anchor_date)
       SELECT ${extract(['id','operatorId','offerId','vehicleId','timezone','startDate','endDate','weekdays','times','durationMinutes','autoRenew','frequency','monthlyDay','driverId','suppress','intervalCount','anchorDate'])} FROM json_each(?) x`,[JSON.stringify(definitions)]),
     stmt(db,`INSERT INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id,driver_override_id,suppress_default_driver)
-      SELECT ${extract(['id','offerId','vehicleId','departAt','scheduleId','driverId','suppress'])} FROM json_each(?) x`,[JSON.stringify(departures)]),
+      SELECT ${extract(['id','offerId','vehicleId','departAt','scheduleId','driverId','suppress'])} FROM json_each(?) x ORDER BY CAST(x.key AS INTEGER)`,[JSON.stringify(departures)]),
     stmt(db,`INSERT INTO standard_vehicle_slots(id,vehicle_id,starts_at,ends_at,departure_id)
       SELECT ${extract(['id','vehicleId','startsAt','endsAt','departureId'])} FROM json_each(?) x`,[JSON.stringify(slots)])
   ];

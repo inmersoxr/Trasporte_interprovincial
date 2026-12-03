@@ -1,3 +1,4 @@
+import {renewScheduleReturnPair} from './standard-schedule-return-renewal.mjs';
 import {validateScheduleDrivers} from './standard-schedule-drivers.mjs';
 import {scheduleOperations} from './standard-schedule-operations.mjs';
 const DAY = 86400000;
@@ -136,6 +137,7 @@ export async function renewSchedules(env,now=Date.now()){
  const schedules=(await db.prepare("SELECT * FROM standard_recurring_schedules WHERE auto_renew=1 AND status='active' AND end_date<? ORDER BY renewal_attempted_at,end_date,id LIMIT 1").bind(end).all()).results;let renewed=0,failed=0;
  for(const s of schedules){try{
   const tomorrow=new Date(now-5*3600000+86400000).toISOString().slice(0,10),plan=planSchedule({frequency:s.frequency,monthlyDay:s.monthly_day??Number(s.start_date.slice(8)),startDate:s.start_date>tomorrow?s.start_date:tomorrow,endDate:end,weekdays:JSON.parse(s.weekdays_json),times:JSON.parse(s.times_json),durationMinutes:s.duration_minutes,intervalCount:s.interval_count||1},now,{anchorDate:s.anchor_date||s.start_date,allowEmpty:true}),ops=[db.prepare("UPDATE standard_recurring_schedules SET end_date=MAX(end_date,?),renewal_error='',renewal_attempted_at=MAX(renewal_attempted_at,?) WHERE id=? AND status='active' AND auto_renew=1").bind(end,now,s.id)];
+  const paired=await db.prepare('SELECT b.*,p.delay_minutes,p.created_by FROM standard_schedule_return_pairs p JOIN standard_recurring_schedules b ON b.id=p.return_schedule_id WHERE p.outbound_schedule_id=?').bind(s.id).first();if(paired){renewed+=await renewScheduleReturnPair(db,s,paired,plan,now);continue;}
   if(plan.departures.length)await validateScheduleDriver(db,s.operator_id,s.vehicle_id,s.suppress_default_driver?null:s.driver_override_id||undefined,plan.departures,s.id);
   else if(!await db.prepare("SELECT 1 FROM operators o JOIN vehicles v ON v.operator_id=o.id JOIN route_offers r ON r.operator_id=o.id WHERE o.id=? AND v.id=? AND r.id=? AND o.status='approved' AND v.status='active' AND r.active=1").bind(s.operator_id,s.vehicle_id,s.offer_id).first())throw invalid('La ruta o la unidad no está disponible');
   for(let offset=0;offset<plan.departures.length;offset+=12){
