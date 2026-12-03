@@ -117,10 +117,10 @@ export async function handleRecurring(request, env, core) {
     WHERE r.id=? AND r.operator_id=? AND r.service_type='shared' AND r.active=1 AND v.status='active' AND o.status='approved'`,[typeof body.offerId==='string'?body.offerId:'',body.operatorId]).first();
   if (!offer) throw failure('Selecciona una ruta compartida activa de tu operadora',403);
   const plan = planSchedule(body), first = plan.departures[0], last = plan.departures.at(-1);
-  await validateScheduleDriver(db,body.operatorId,offer.vehicle_id,body.driverId,plan.departures);
+  const driverAssignments=await validateScheduleDriver(db,body.operatorId,offer.vehicle_id,body.driverId,plan.departures);
   const occupied = await rows(db,'SELECT starts_at,ends_at FROM standard_vehicle_slots WHERE vehicle_id=? AND active=1 AND starts_at<? AND ends_at>?',[offer.vehicle_id,last.endsAt,first.startsAt]);
   if (plan.departures.some(d=>occupied.some(s=>s.starts_at<d.endsAt&&s.ends_at>d.startsAt))) throw failure('El vehículo ya tiene un viaje o mantenimiento en uno de esos horarios. No se publicó ninguna salida',409);
-  if (item === 'preview') return {preview:{...plan,count:plan.departures.length,origin:offer.origin,destination:offer.destination,vehicle:offer.model,capacity:offer.capacity,priceCents:offer.price_cents}};
+  if (item === 'preview') return {preview:{...plan,driverAssignments,count:plan.departures.length,origin:offer.origin,destination:offer.destination,vehicle:offer.model,capacity:offer.capacity,priceCents:offer.price_cents}};
 
   const id = crypto.randomUUID();
   const {operations}=scheduleOperations(db,[{id,operatorId:body.operatorId,offerId:offer.id,vehicleId:offer.vehicle_id,plan,driverId:body.driverId,autoRenew:body.autoRenew}],stmt);

@@ -48,3 +48,11 @@ body.operator-workspace[data-company-theme=true] button{background:var(--company
 #publishDialog.program-publication h2,#publishDialog.program-publication #publishSummary{margin:0;flex-shrink:0}
 #publishDialog.program-publication #publishDates{overflow-y:auto;min-height:0;max-height:52dvh;margin:0;padding-right:8px}
 #publishDialog.program-publication .actions{flex-shrink:0;margin:0;padding-top:12px;border-top:1px solid var(--operator-line)}
+
+.occurrence-details{margin-top:8px;min-width:0}.occurrence-details>summary{min-height:44px;align-content:center;cursor:pointer;font-size:14px;font-weight:600}.occurrence-details ol{margin:0;padding-left:20px}.occurrence-details li{font-size:13px;line-height:1.6;padding:8px 0;overflow-wrap:anywhere;border-top:1px solid var(--operator-line)}
+
+/* Keep review and confirmation in view while generated dates scroll. */
+#publishDialog[open]{width:min(720px,calc(100vw - 24px));display:flex;flex-direction:column;overflow:hidden;gap:12px}
+#publishDialog h2,#publishDialog #publishSummary{margin:0;flex-shrink:0}#publishDialog #publishDates{overflow-y:auto;min-height:0;max-height:52dvh;margin:0;padding-right:8px}#publishDialog .actions{flex-shrink:0;margin:0;padding-top:12px;border-top:1px solid var(--operator-line)}
+
+#publishDates:not(.paired-trip-review)>li{padding:8px 0;line-height:1.5;font-size:14px;border-bottom:1px solid var(--operator-line)}#publishDates>li.occurrence-remainder{list-style:none;border:0}
