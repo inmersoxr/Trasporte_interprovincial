@@ -1,3 +1,5 @@
+import worker from '../worker.mjs';
+import {APP_ORIGIN} from '../identity.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runtime} from './runtime.mjs';
@@ -28,11 +30,12 @@ test('A hundred units publish seven hundred departures with a bounded batch; con
  const base={operatorId:op,serviceType:'shared',origin:'Cuenca',destination:'Guayaquil',pickupPoint:'Terminal Cuenca',dropoffPoint:'Terminal Guayaquil',priceCents:1500,durationMinutes:240,startDate:day(1),endDate:day(7),frequency:'daily',weekdays:[0,1,2,3,4,5,6],resources:ids.map(vehicleId=>({vehicleId,times:['08:00']})),requestId:crypto.randomUUID()};
  const results=await Promise.all([owner.call('/program-groups',base),owner.call('/program-groups',{...base,requestId:crypto.randomUUID()})]);assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);assert.equal(results.find(r=>r.status===200).data.group.count,700);
  assert.equal((await r.db.prepare('SELECT COUNT(*) n FROM standard_program_groups').first()).n,1);assert.equal((await r.db.prepare('SELECT COUNT(*) n FROM departures').first()).n,700);
- // Fail after ordinary schedules/departures/slots have been inserted: batch must roll everything back.
- await r.db.prepare("CREATE TRIGGER reject_program_member BEFORE INSERT ON standard_program_members BEGIN SELECT RAISE(ABORT,'forced_late_failure'); END;").run();
- const before=await r.db.prepare('SELECT (SELECT COUNT(*) FROM route_offers) offers,(SELECT COUNT(*) FROM departures) departures,(SELECT COUNT(*) FROM standard_vehicle_slots) slots,(SELECT COUNT(*) FROM standard_recurring_schedules) schedules').first();
- const rejected=await owner.call('/program-groups',{...base,startDate:day(10),endDate:day(16),requestId:crypto.randomUUID()});assert.equal(rejected.status,503);assert.equal(rejected.data.error,'No se pudo completar la operación');
- assert.deepEqual(await r.db.prepare('SELECT (SELECT COUNT(*) FROM route_offers) offers,(SELECT COUNT(*) FROM departures) departures,(SELECT COUNT(*) FROM standard_vehicle_slots) slots,(SELECT COUNT(*) FROM standard_recurring_schedules) schedules').first(),before);
+ // Fail at command insertion, after every domain operation (including all departures and slots).
+ await r.db.prepare("CREATE TRIGGER reject_program_commit BEFORE INSERT ON standard_commands WHEN NEW.kind='program_group' BEGIN SELECT RAISE(ABORT,'forced_late_failure'); END;").run();
+ const before=await r.db.prepare('SELECT (SELECT COUNT(*) FROM route_offers) offers,(SELECT COUNT(*) FROM departures) departures,(SELECT COUNT(*) FROM standard_vehicle_slots) slots,(SELECT COUNT(*) FROM standard_recurring_schedules) schedules,(SELECT COUNT(*) FROM standard_program_groups) groups,(SELECT COUNT(*) FROM standard_program_members) members,(SELECT COUNT(*) FROM standard_commands) commands,(SELECT COUNT(*) FROM audit_events) audit').first();
+ let failedAtCommit=null;const observedDB={prepare:(...args)=>r.db.prepare(...args),batch:async operations=>{try{return await r.db.batch(operations);}catch(error){failedAtCommit=error;throw error;}}};
+ const response=await worker.fetch(new Request(APP_ORIGIN+'/api/program-groups',{method:'POST',headers:{Cookie:owner.cookie,Origin:APP_ORIGIN,'Content-Type':'application/json'},body:JSON.stringify({...base,startDate:day(10),endDate:day(16),requestId:crypto.randomUUID()})}),{DB:observedDB,ALLOW_DEVELOPMENT_AUTH:'false',PILOT_REGISTRATION_ENABLED:'true',PILOT_PREMIUM_ENABLED:'true',PILOT_OPERATIONS_ENABLED:'true'}),rejected={status:response.status,data:await response.json()};assert.match(failedAtCommit?.message||'',/forced_late_failure/);assert.equal(rejected.status,503);assert.equal(rejected.data.error,'No se pudo completar la operación');
+ assert.deepEqual(await r.db.prepare('SELECT (SELECT COUNT(*) FROM route_offers) offers,(SELECT COUNT(*) FROM departures) departures,(SELECT COUNT(*) FROM standard_vehicle_slots) slots,(SELECT COUNT(*) FROM standard_recurring_schedules) schedules,(SELECT COUNT(*) FROM standard_program_groups) groups,(SELECT COUNT(*) FROM standard_program_members) members,(SELECT COUNT(*) FROM standard_commands) commands,(SELECT COUNT(*) FROM audit_events) audit').first(),before);
  }finally{await r.mf.dispose();}
 });
 test('Group resources require own active licensed drivers and cannot overlap a driver across units',async()=>{

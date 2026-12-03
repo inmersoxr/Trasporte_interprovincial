@@ -622,3 +622,5 @@ Inicio07.07/07.08: ida/regreso individual voluntario, publicación conjunta ató
 08.08 EN PRUEBAS: revisión completa de fechas/llegada/conductor mediante detalle nativo desplegable y compartido; confirmación fija.9dirigidasPASS45.227s, UI ampliada en ejecución. Evidencia única docs/GENERATION_PREVIEW.md; no migraciones ni nuevas APIs.
 
 08.09 EN PRUEBAS: contexto de unidad/conductor/fecha para cruces, pendientes informados sin bloquear publicación y errores del creador conservando campos.10dirigidasPASS88.708s; UI primera106.492s; ajuste visual de error duplicado en comprobación final. Evidencia única docs/SCHEDULING_DIAGNOSTICS.md; sin migración/API nueva.
+
+08.12 EN PRUEBAS: publicación masiva existente reutilizada; prueba de rollback ajustada para fallar después de todas las operaciones de dominio, con comprobación del error D1 exacto y ocho contadores.7dirigidasPASS47.762s +3casos finalesPASS24.938s. Sin cambio de producto/UI/esquema; evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md (sección08.12).

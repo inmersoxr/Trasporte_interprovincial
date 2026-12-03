@@ -1,4 +1,4 @@
-# Integridad de generación — 08.10
+# Integridad de generación — 08.10–08.12
 
 Estado08.10: VALIDADA(software). Verificación sobre código de producto faecc73eaf4ab982fc9be8869f7c9e7486d6985f, ya publicado y probado. No cambios de producto, UI, esquema, configuración ni infraestructura.
 
@@ -43,3 +43,13 @@ Evidencia específica ya ejecutada:
 -Workspace/Alpha/GROUND incluidos en los once recorridos de CI verifican publicación, lectura desde sesiones separadas, compra, QR y estados sobre esos servicios ordinarios. No se interpreta el número de la tarjeta de programación como sustituto de viajes.
 
 No nuevo módulo de viajes, tabla, mockup, interfaz ni despliegue. Permisos y restricciones existentes preservados. Aceptación física y fase08 completa siguen pendientes.
+
+## 08.12 — Publicación masiva — EN PRUEBAS
+
+Base2d4312d7efb9b6f70d04be577c3e146b1b1f5c6a. El producto ya usa una sola confirmación de grupo para viajes reales:4unidades/56salidas con ida/regreso y100unidades/700salidas, permisos trips.write y SQL JSON acotado. No nuevo sistema de lotes, esquema, UI ni configuración.1–100unidades,90salidas por programación,2000por grupo; los límites preceden a las escrituras. Cada salida conserva su vehículo, fecha, precio e inventario ordinarios. La revisión se publica explícitamente con clave de reintento.
+
+Verificación acotada encontró una mejora necesaria de la prueba: el trigger de fallo en members, que originalmente sucedía después de los viajes, quedó antes de departures al reordenar operaciones en08.06 para soportar pares. Se movió a INSERT de standard_commands: ocurre después de todas las operaciones de dominio. Ahora compara además grupos, miembros, comandos y auditoría, y un adaptador que delega al D1 real captura el error de batch para exigir que haya llegado exactamente a forced_late_failure. Se ejercita el fetch real del Worker con cookie/origen del actor; la respuesta HTTP sigue503genérico y no revela detalles SQL. No se debilitaron las demás aserciones ni las pruebas de concurrencia.
+
+Evidencia dirigida actualizada:7/7PASS47.762s (grupos+retornos) y3/3PASS24.938s con la aserción final de punto de fallo.100unidades/700salidas concurrentes200/409 y un solo grupo, sin residuos tras el fallo al final del segundo lote. Persistencia y compra de ambos trayectos, renovación conjunta y fallo tardío de renovación conservan sus pruebas existentes.
+
+Suite completa122casos y CI pendientes de ejecución final. Producto publicado permanece faecc73/0048/workspace-scheduling-diagnostics-v1, sin cambios de frontend/backend en esta tarea. No nuevas capturas porque la interfaz no cambió; se conservan las de la entrega vigente. No se certifican operadores/vehículos/dispositivos físicos.
