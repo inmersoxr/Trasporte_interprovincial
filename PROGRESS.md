@@ -1,3 +1,7 @@
+# Tarea activa — 08.12
+
+08.11 VALIDADA(software): plantilla/grupo genera departures y slots ordinarios por fecha; catálogo, inventario, cancelación y QR independientes comprobados con la entrega faecc73/Actions47219873356 (122+11PASS). Sin cambios de producto ni repetición de pruebas; evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md#0811.
+
 # Tarea activa — 08.11
 
 08.10 VALIDADA(software): idempotencia/PK de comandos, índice único de ocurrencias, slots y renovación conjunta existentes comprobados con122backend+11navegadores de Actions47219873356 (faecc73), ya publicados. No cambio de producto ni pruebas repetidas sin causa; evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md.

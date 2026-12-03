@@ -28,3 +28,18 @@ Casos verificables incluidos en esa ejecución:
 El reintento tras un commit se valida desde el servidor; no equivale a certificar una interrupción física de red en teléfonos. Esa aceptación conserva estado pendiente. No se marca completa la fase08 ni se certifica producción.
 
 Solo documentación nueva para08.10. No hay una nueva compilación/despliegue que verificar por este commit: se conserva la entrega funcional validada indicada arriba. Todas las suites/fixtures/CI se mantienen íntegramente.
+
+## 08.11 — Viajes individuales desde plantilla — VALIDADA(software)
+
+Verificación acotada sobre la misma entrega faecc73/Actions47219873356 (122backend+11navegadores, publicación ya comprobada), sin cambios ni nueva ejecución injustificada.
+
+`standard-schedule-operations.mjs` asigna UUID propio a cada fecha, inserta una fila ordinary en departures con offer_id/vehicle_id/schedule_id y su slot independiente. Grupos y retornos usan ese constructor; la relación con plantilla/grupo no reemplaza el viaje ni su inventario. `standard-schedule-return-operations.mjs` relaciona pares de IDs ordinarios después de crearlos; cron conserva ese esquema. Catálogo, reservas, boletos, QR y operación siguen leyendo las mismas entidades persistentes existentes.
+
+Evidencia específica ya ejecutada:
+
+-`tests/recurring.test.mjs`: catálogo de siete departures, cada una con dos plazas; reservar asiento1en una reduce solo esa salida a una plaza. Las otras seis conservan dos. Cancelar otra reduce el catálogo a seis y reintentar publicación no recrea la cancelada. Permisos ajenos403 y persistencia por ID de schedule.
+-`tests/schedule-templates.test.mjs`: configuración persistida se recupera para nuevas fechas con la misma ruta/vehículo/conductor, publicación independiente y original conservado; dos confirmaciones concurrentes no duplican nuevas fechas.
+-`tests/recurring-returns.test.mjs`: cuatro unidades producen56departures y28pares; compra de asiento1en ambos trayectos conserva inventarios distintos, importes15/18USD y QR diferentes; consulta posterior conserva boletos.
+-Workspace/Alpha/GROUND incluidos en los once recorridos de CI verifican publicación, lectura desde sesiones separadas, compra, QR y estados sobre esos servicios ordinarios. No se interpreta el número de la tarjeta de programación como sustituto de viajes.
+
+No nuevo módulo de viajes, tabla, mockup, interfaz ni despliegue. Permisos y restricciones existentes preservados. Aceptación física y fase08 completa siguen pendientes.
