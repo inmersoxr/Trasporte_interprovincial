@@ -451,3 +451,7 @@ Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150
 - Workspace Chromium finalPASS92.394s, incluido cuatro vehículos reales del fixture simultáneos, periodo/habitual, edición, publicación de dos trayectos, retorno entre pasos y tarifa/embarque diferentes. Ground final con guardPASS18.647s; CI repetirá todos. Capturas390/1280 inspeccionadas y archivadas docs/evidence/2026-12-03.
 - Fallo reproducido: dos operaciones de inicio para una unidad daban200/200 y dos tracking activos. Guard SQL0045 produce un solo200 y otro409; terminar libera la unidad para siguiente servicio, incluido privado. No se modifican filas históricas.
 - Suite general final en ejecución; la anterior interrumpida no se cuenta como validada. Sin pruebas físicas ni posiciones GPS de producción generadas.
+
+Suite general final98/98PASS490.208s. Commit canónico ad70600efed1459b21e3cd2d8b47439ab6775f7b; Actions47021697508 en ejecución. Checkout limpio sincronizado mediante rebase sin reset.
+
+Cierre comprobado: ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+11navegadores. Salud pública0045_return_pairs/workspace-roundtrip-publish-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. Verifyjob143964731568; deployjob143967751979. No se ejecutó restauración. Siguiente diferencia07.02 sin declarar fase global completa.

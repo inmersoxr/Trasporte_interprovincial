@@ -1,6 +1,10 @@
+# Cierre de despliegue — 2026-12-03
+
+07.07/07.08 VALIDADA(software): ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+11navegadores. Salud pública0045_return_pairs/workspace-roundtrip-publish-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. No cierra toda fase07:07.02 rutas reutilizables requiere auditoría/UX en creador actual; siguiente diferencia a atender antes de08. Las pruebas físicas siguen pendientes.
+
 # Continuidad — 2026-12-03
 
-07.07/07.08 EN PRUEBAS: ida/regreso individual implementado, documentación docs/ROUND_TRIPS.md. Cinco pruebas nuevas y tres dirigidas PASS; suite general final en ejecución. Migración0045 pendiente de despliegue. Guard atómico de un viaje real activo por vehículo comprobado. 08.06 recurrencia pareada sigue pendiente. No confundir fuente local con despliegue actual0044.
+07.07/07.08 EN PRUEBAS: ida/regreso individual implementado, documentación docs/ROUND_TRIPS.md. Cinco pruebas nuevas y tres dirigidas PASS; suite general final98/98PASS490.208s; fuente ad70600 publicada, Actions47021697508 en ejecución. Migración0045 pendiente de despliegue. Guard atómico de un viaje real activo por vehículo comprobado. 08.06 recurrencia pareada sigue pendiente. No confundir fuente local con despliegue actual0044.
 
 # Continuidad actual — 2026-12-02
 
@@ -109,19 +113,19 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 06.03 | VALIDADA | Reasignación individual de salida publicada, permisos efectivos e historial;90tests+11navegadoresCI y deploy0043. Ver docs/DRIVER_REASSIGNMENT.md. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.04 | VALIDADA | Software de salidas/recurrencia/renovación: explícito o sin asignar > periodo temporal > habitual; preserva overrides históricos. Casos de fechas y concurrencia comprobados. | e561e7bc19d6af883170c47ffa51e71ae8fb7809 |
 | 06.05 | VALIDADA | Software de lista: conductor pendiente distinto de responsable, filtro contextual y asignación en editor existente.93tests+11navegadores/deploy; lista limitada300,09.03-PAG sigue pendiente. | cda82c587e7d43b28a38513c513a1c73d84fe930 |
-| 06.06 | EN PRUEBAS | Conflictos individuales y SQL UPDATE validados en0043; falta integración de futuros periodos06.02. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.06 | EN PRUEBAS | Conflictos individuales0043 y periodos0044 comprobados; resta alcance de perfiles para servicios privados sin departure y validación física. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 06.07 | VALIDADA | Software: crear/editar/cancelar intervalos diarios/semanales/mensuales por fechas inclusivas, revisar salidas automáticas, conservarQR e historial. No modifica viajes iniciados/finalizados. | e561e7bc19d6af883170c47ffa51e71ae8fb7809 |
 | 06.08 | VALIDADA | Software: habitual editable en ficha, nuevas salidas automáticas y prioridad temporal; instantáneas/QR previos conservados. Cuentas independientes, idempotencia y GUI comprobadas. | 7150342c53a00ff866cf5599f3fcfe3e6d166295 |
-| 06.09 | EN PRUEBAS | Edición contextual desde salida Standard/Premium validada; gestión por periodo desde vehículo pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
-| 06.10 | EN PRUEBAS | QR/asientos/precios/historial conservados en reasignación individual y carrera de venta; futura aplicación por periodo pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.09 | EN PRUEBAS | Edición contextual Standard/Premium0043 y gestión/revisión de periodos desde vehículo0044 comprobadas; alcance privado sin departure pendiente. | d973af688dceb83739b6ccf89f964c5d4548150b |
+| 06.10 | EN PRUEBAS | QR/asientos/precios/historial conservados en reasignación individual0043 y revisión de periodos0044; ampliar prueba a perfiles de servicios privados sin departure. | d973af688dceb83739b6ccf89f964c5d4548150b |
 | 07.01 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.02 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 07.03 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.04 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.05 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.06 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
-| 07.07 | EN PRUEBAS | Publicación atómica individual, inventario/QR independientes; docs/ROUND_TRIPS.md. Despliegue y suite final pendientes. | Commit pendiente |
-| 07.08 | EN PRUEBAS | Publicación atómica individual, inventario/QR independientes; docs/ROUND_TRIPS.md. Despliegue y suite final pendientes. | Commit pendiente |
+| 07.07 | VALIDADA | Software: dos trayectos atómicos, conductor por fecha, asientos/QR independientes;98tests+11navegadores/deploy y activos públicos comprobados. Aceptación física aparte. | ad70600 / Actions47021697508 |
+| 07.08 | VALIDADA | Software: dos trayectos atómicos, conductor por fecha, asientos/QR independientes;98tests+11navegadores/deploy y activos públicos comprobados. Aceptación física aparte. | ad70600 / Actions47021697508 |
 | 07.09 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.10 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 08.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |

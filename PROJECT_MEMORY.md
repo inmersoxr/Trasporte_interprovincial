@@ -1,3 +1,7 @@
+# Continuidad — 2026-12-03
+
+Fuente07.07/07.08 ad70600 publicada en rama activa. Suite local98/98PASS490.208s; workspacePASS92.394s y groundPASS18.647s. Actions47021697508 verify+deploy SUCCESS; salud0045/workspace-roundtrip-publish-v1 y seis assets exactos comprobados; Pages intacto. Ver docs/ROUND_TRIPS.md y snapshot2026-12-03-01.08.06 pareado recurrente pendiente; no duplicar sistemas ni cerrar pruebas físicas.
+
 # Instrucción vigente del propietario — 2026-11-25
 
 La especificación consolidada de las nueve tareas está en [docs/NEXT_PHASE_SPEC.md](docs/NEXT_PHASE_SPEC.md). Leerla obligatoriamente. El propietario solo ha asignado el bloque 1 a Codex; finalizarlo antes de iniciar los siguientes bloques. No reiniciar ni duplicar el plan maestro: al finalizar el bloque actual, mapear las nueve tareas a los IDs existentes y completar diferencias. Para la siguiente fase prevalece dicha especificación sobre instrucciones históricas incompatibles, en particular conservar la interfaz anterior o prohibir datos ficticios: se exige demo funcional con datos nuevos aislados y rediseño de tres interfaces, sin tocar Pages. Las referencias gráficas definitivas están pendientes del propietario. No marcar tareas como implementadas por esta actualización documental.

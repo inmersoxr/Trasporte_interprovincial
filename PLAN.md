@@ -402,3 +402,5 @@ Cierre006periodos:06.02/06.04/06.07 VALIDADA(software de salidas compartidas/ser
 Cierre06.05/06.08 software: cda82c5/7150342, Actions46967753420 verify+deploy SUCCESS,93backend+11navegadores, salud/assets exactos. Continuar07.07/07.08 por docs/ROUND_TRIPS_PLAN.md. Permanecen pendientes09.03-PAG, perfiles de servicios privados sin departure y aceptación física; no cerrar fase global por validar una superficie.
 
 07.07/07.08: ejecución individual documentada en docs/ROUND_TRIPS.md, EN PRUEBAS local;08.06 sigue pendiente. Conservar criterios globales y pruebas físicas.
+
+Cierre comprobado: ad70600 / Actions47021697508 verify+deploy SUCCESS;98backend+11navegadores. Salud pública0045_return_pairs/workspace-roundtrip-publish-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. Verifyjob143964731568; deployjob143967751979. No se ejecutó restauración. Siguiente diferencia07.02 sin declarar fase global completa.
