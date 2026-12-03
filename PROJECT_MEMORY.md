@@ -574,3 +574,5 @@ Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150
 07.02: tarea activa y siguiente paso en CURRENT_STATE.md; evidencia específica docs/REUSABLE_ROUTES.md. Sin reconstruir rutas, recurrencia ni viajes ya validados.
 
 08.01: contexto específico docs/SCHEDULE_TEMPLATES.md, ficha operativa CURRENT_STATE.md; no repetir auditoría ni reconstruir programación.
+
+08.03: continuación y fuentes específicas en CURRENT_STATE.md y docs/RECURRENCE_INTERVALS.md; no reiniciar ni reauditar cierres anteriores.

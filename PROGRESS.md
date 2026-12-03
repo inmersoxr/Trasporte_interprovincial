@@ -134,7 +134,7 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 07.10 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 08.01 | VALIDADA | Plantillas persistentes integradas en Operación; permisos, paginación, revisión, publicación y UX comprobados. Evidencia docs/SCHEDULE_TEMPLATES.md. | 03b2c56 / Actions47034581288 |
 | 08.02 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
-| 08.03 | EN PRUEBAS | Crear viaje por pasos y programación vinculada; alcance y límites en docs/TRIP_PLANNING.md. | Incremento0041 en verificación |
+| 08.03 | EN PRUEBAS | Intervalos1–12, ancla, renovación y regresiones de medianoche; evidencia docs/RECURRENCE_INTERVALS.md. | WIP0046; publicación pendiente |
 | 08.04 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 08.05 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
 | 08.06 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |

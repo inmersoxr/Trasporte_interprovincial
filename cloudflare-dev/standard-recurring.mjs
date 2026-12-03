@@ -22,7 +22,7 @@ function calendarDate(value, label) {
   return day;
 }
 
-export function planSchedule(body, now = Date.now()) {
+export function planSchedule(body, now = Date.now(), options = {}) {
   const start = calendarDate(body.startDate, 'Fecha inicial'), end = calendarDate(body.endDate, 'Fecha final');
   const today = calendarDate(new Date(now - 5 * 3600000).toISOString().slice(0,10), 'Fecha actual');
   if (body.timezone && body.timezone !== 'America/Guayaquil') throw invalid('Usa la hora de Ecuador continental');
@@ -32,8 +32,14 @@ export function planSchedule(body, now = Date.now()) {
   if (!Array.isArray(body.times) || !body.times.length || body.times.length > 12 || body.times.some(t=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) || new Set(body.times).size !== body.times.length) throw invalid('Indica horarios válidos y distintos');
   if (!Number.isSafeInteger(body.durationMinutes) || body.durationMinutes < 1 || body.durationMinutes > 2880) throw invalid('Duración no válida');
   const frequency=body.frequency||'weekly';if(!['daily','weekly','monthly'].includes(frequency))throw invalid('Frecuencia no válida');const monthlyDay=body.monthlyDay??Number(body.startDate.slice(8));if(frequency==='monthly'&&(!Number.isInteger(monthlyDay)||monthlyDay<1||monthlyDay>31))throw invalid('Día mensual no válido');
+  const intervalCount=body.intervalCount??1;if(!Number.isInteger(intervalCount)||intervalCount<1||intervalCount>12)throw invalid('El intervalo debe ser un número entero entre1y12');
+  const anchorDate=options.anchorDate||body.startDate,anchor=calendarDate(anchorDate,'Fecha de referencia');if(anchor>start)throw invalid('La fecha de referencia debe preceder al periodo');
+  const anchorWeek=anchor-((new Date(anchor).getUTCDay()+6)%7)*DAY,anchorMonth=new Date(anchor).getUTCFullYear()*12+new Date(anchor).getUTCMonth();
   const weekdays = [...body.weekdays].sort(), times = [...body.times].sort(), departures = [];
   for (let day = start; day <= end; day += DAY) {
+    if(frequency==='daily'&&((day-anchor)/DAY)%intervalCount!==0)continue;
+    if(frequency==='weekly'&&Math.floor((day-anchorWeek)/(7*DAY))%intervalCount!==0)continue;
+    if(frequency==='monthly'&&(new Date(day).getUTCFullYear()*12+new Date(day).getUTCMonth()-anchorMonth)%intervalCount!==0)continue;
     if(frequency==='monthly'&&new Date(day).getUTCDate()!==monthlyDay)continue;
     if(frequency==='weekly'&&!weekdays.includes(new Date(day).getUTCDay()))continue;
     const date = new Date(day).toISOString().slice(0,10);
@@ -43,10 +49,10 @@ export function planSchedule(body, now = Date.now()) {
       departures.push({departAt:new Date(at).toISOString(),startsAt:at,endsAt:at+body.durationMinutes*60000});
     }
   }
-  if (!departures.length) throw invalid('No hay salidas futuras en los días y horarios elegidos');
+  if (!departures.length&&!options.allowEmpty) throw invalid('No hay salidas futuras en los días y horarios elegidos');
   if (departures.length > 90) throw invalid('Una programación admite hasta 90 salidas. Reduce el periodo o los horarios');
   if (departures.some((d,i)=>i>0&&d.startsAt<departures[i-1].endsAt)) throw invalid('Los horarios se cruzan para el mismo vehículo. Usa otro vehículo u otros horarios');
-  return {frequency,monthlyDay:frequency==='monthly'?monthlyDay:null,timezone:'America/Guayaquil',startDate:body.startDate,endDate:body.endDate,weekdays,times,durationMinutes:body.durationMinutes,departures};
+  return {frequency,intervalCount,anchorDate,monthlyDay:frequency==='monthly'?monthlyDay:null,timezone:'America/Guayaquil',startDate:body.startDate,endDate:body.endDate,weekdays,times,durationMinutes:body.durationMinutes,departures};
 }
 
 export async function handleRecurring(request, env, core) {
@@ -123,8 +129,8 @@ export async function handleRecurring(request, env, core) {
   if (item === 'preview') return {preview:{...plan,count:plan.departures.length,origin:offer.origin,destination:offer.destination,vehicle:offer.model,capacity:offer.capacity,priceCents:offer.price_cents}};
 
   const id = crypto.randomUUID();
-  const operations = [stmt(db,`INSERT INTO standard_recurring_schedules(id,operator_id,offer_id,vehicle_id,timezone,start_date,end_date,weekdays_json,times_json,duration_minutes,auto_renew,frequency,monthly_day,driver_override_id,suppress_default_driver)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,[id,body.operatorId,offer.id,offer.vehicle_id,plan.timezone,plan.startDate,plan.endDate,JSON.stringify(plan.weekdays),JSON.stringify(plan.times),plan.durationMinutes,body.autoRenew===true?1:0,plan.frequency,plan.monthlyDay,body.driverId||null,body.driverId===null?1:0])];
+  const operations = [stmt(db,`INSERT INTO standard_recurring_schedules(id,operator_id,offer_id,vehicle_id,timezone,start_date,end_date,weekdays_json,times_json,duration_minutes,auto_renew,frequency,monthly_day,driver_override_id,suppress_default_driver,interval_count,anchor_date)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,[id,body.operatorId,offer.id,offer.vehicle_id,plan.timezone,plan.startDate,plan.endDate,JSON.stringify(plan.weekdays),JSON.stringify(plan.times),plan.durationMinutes,body.autoRenew===true?1:0,plan.frequency,plan.monthlyDay,body.driverId||null,body.driverId===null?1:0,plan.intervalCount,plan.anchorDate])];
   // Bounded chunks stay below D1's parameter limit and use a single atomic batch.
   for (let offset=0; offset<plan.departures.length; offset+=12) {
     const chunk = plan.departures.slice(offset,offset+12).map(d=>({...d,id:crypto.randomUUID(),slotId:crypto.randomUUID()}));
@@ -133,7 +139,7 @@ export async function handleRecurring(request, env, core) {
   }
   try { return one(await command(db,user,body,'recurring_schedule',operations,id)); }
   catch (error) {
-    if (/schedule_unavailable|idx_standard_recurring_occurrence/.test(error.message)) throw failure('La programación cambió; actualiza y vuelve a intentarlo',409);
+    if (/schedule_unavailable|idx_standard_recurring_occurrence|recurrence_interval_invalid/.test(error.message)) throw failure('La programación cambió; actualiza y vuelve a intentarlo',409);
     throw error;
   }
 }
@@ -141,10 +147,11 @@ export async function handleRecurring(request, env, core) {
 // Rolling schedules are opt-in. Keep seven future days, never remove reservations.
 export async function renewSchedules(env,now=Date.now()){
  const db=env.DB,today=new Date(now-5*3600000).toISOString().slice(0,10),end=new Date(now-5*3600000+7*86400000).toISOString().slice(0,10);
- const schedules=(await db.prepare("SELECT * FROM standard_recurring_schedules WHERE auto_renew=1 AND status='active' AND end_date<? ORDER BY end_date,id LIMIT 1").bind(end).all()).results;let renewed=0,failed=0;
+ const schedules=(await db.prepare("SELECT * FROM standard_recurring_schedules WHERE auto_renew=1 AND status='active' AND end_date<? ORDER BY renewal_attempted_at,end_date,id LIMIT 1").bind(end).all()).results;let renewed=0,failed=0;
  for(const s of schedules){try{
-  const tomorrow=new Date(now-5*3600000+86400000).toISOString().slice(0,10),plan=planSchedule({frequency:s.frequency,monthlyDay:s.monthly_day??Number(s.start_date.slice(8)),startDate:s.start_date>tomorrow?s.start_date:tomorrow,endDate:end,weekdays:JSON.parse(s.weekdays_json),times:JSON.parse(s.times_json),durationMinutes:s.duration_minutes},now),ops=[db.prepare("UPDATE standard_recurring_schedules SET end_date=?,renewal_error='' WHERE id=? AND status='active' AND auto_renew=1").bind(end,s.id)];
-  await validateScheduleDriver(db,s.operator_id,s.vehicle_id,s.suppress_default_driver?null:s.driver_override_id||undefined,plan.departures,s.id);
+  const tomorrow=new Date(now-5*3600000+86400000).toISOString().slice(0,10),plan=planSchedule({frequency:s.frequency,monthlyDay:s.monthly_day??Number(s.start_date.slice(8)),startDate:s.start_date>tomorrow?s.start_date:tomorrow,endDate:end,weekdays:JSON.parse(s.weekdays_json),times:JSON.parse(s.times_json),durationMinutes:s.duration_minutes,intervalCount:s.interval_count||1},now,{anchorDate:s.anchor_date||s.start_date,allowEmpty:true}),ops=[db.prepare("UPDATE standard_recurring_schedules SET end_date=MAX(end_date,?),renewal_error='',renewal_attempted_at=MAX(renewal_attempted_at,?) WHERE id=? AND status='active' AND auto_renew=1").bind(end,now,s.id)];
+  if(plan.departures.length)await validateScheduleDriver(db,s.operator_id,s.vehicle_id,s.suppress_default_driver?null:s.driver_override_id||undefined,plan.departures,s.id);
+  else if(!await db.prepare("SELECT 1 FROM operators o JOIN vehicles v ON v.operator_id=o.id JOIN route_offers r ON r.operator_id=o.id WHERE o.id=? AND v.id=? AND r.id=? AND o.status='approved' AND v.status='active' AND r.active=1").bind(s.operator_id,s.vehicle_id,s.offer_id).first())throw invalid('La ruta o la unidad no está disponible');
   for(let offset=0;offset<plan.departures.length;offset+=12){
    const chunk=plan.departures.slice(offset,offset+12).map(d=>({...d,id:crypto.randomUUID(),slotId:crypto.randomUUID()}));
    ops.push(db.prepare('INSERT OR IGNORE INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id,driver_override_id,suppress_default_driver) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,?)').join(',')).bind(...chunk.flatMap(d=>[d.id,s.offer_id,s.vehicle_id,d.departAt,s.id,s.driver_override_id||null,s.suppress_default_driver])));
@@ -153,7 +160,7 @@ export async function renewSchedules(env,now=Date.now()){
 
   }
 
-  await db.batch(ops);renewed++;
- }catch{failed++;await db.prepare("UPDATE standard_recurring_schedules SET renewal_error='No se pudo renovar. Revisa la habilitación y los cruces del calendario.' WHERE id=? AND status='active'").bind(s.id).run();}}
+  const saved=await db.batch(ops);if(saved[0].meta.changes)renewed++;
+ }catch{failed++;await db.prepare("UPDATE standard_recurring_schedules SET renewal_error='No se pudo renovar. Revisa la habilitación y los cruces del calendario.',renewal_attempted_at=MAX(renewal_attempted_at,?) WHERE id=? AND status='active'").bind(now,s.id).run();}}
  return{renewed,failed};
 }

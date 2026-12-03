@@ -29,3 +29,5 @@ Las instrucciones previas de AGENTS se conservan íntegramente en el archivo his
 - **07.02** rutas reutilizables del creador: [contexto y evidencia únicos](../REUSABLE_ROUTES.md). Estado/siguiente paso en [CURRENT_STATE.md](../../CURRENT_STATE.md); no volver a auditar rutas existentes.
 
 - **08.01** plantillas de programación: [contexto y evidencia únicos](../SCHEDULE_TEMPLATES.md). Estado operativo en [CURRENT_STATE.md](../../CURRENT_STATE.md).
+
+- **08.03** intervalos y bordes de fecha: [contexto/evidencia](../RECURRENCE_INTERVALS.md); estado y siguiente paso en [CURRENT_STATE.md](../../CURRENT_STATE.md).
