@@ -1,6 +1,6 @@
 # Índice de contexto selectivo
 
-Este índice es una ruta de lectura, no un nuevo plan ni una declaración de tareas terminadas. Abrir solo la fila necesaria. Buscar por ID/título con rg/grep y leer rangos breves. Si una referencia histórica contiene órdenes incompatibles, aplicar la instrucción directa más reciente y AGENTS.md. No volver a ejecutar pruebas/auditorías anteriores sin motivo; sí ejecutar las regresiones requeridas por cambios actuales.
+Este índice es una ruta de lectura excepcional, no una lista de documentos obligatorios ni un nuevo plan. La ficha activa de CURRENT_STATE.md tiene prioridad. Las filas no relacionadas con la tarea están fuera de contexto. Abrir solo la fila necesaria. Buscar por ID/título con rg/grep y leer rangos breves. Si una referencia histórica contiene órdenes incompatibles, aplicar la instrucción directa más reciente y AGENTS.md. No volver a ejecutar pruebas/auditorías anteriores sin motivo; sí ejecutar las regresiones requeridas por cambios actuales.
 
 | Área | Referencia primaria |
 | --- | --- |
@@ -19,7 +19,7 @@ Este índice es una ruta de lectura, no un nuevo plan ni una declaración de tar
 | Validación integral | fase13, TESTS.md por ID, Actions y snapshots relevantes |
 | Decisiones históricas | PROJECT_MEMORY.md por término/fecha; docs/context/archive/2026-12-02-agent-instructions.md |
 | Registro de ejecución | PROGRESS.md y TESTS.md: consultar sección/ID, no cargar entero |
-| Arquitectura anterior y demo | README.md, LIVE-DEMO.md, BOOKINGS-DEMO.md, docs/ROADMAP.md; solo si la tarea lo requiere |
+| V1/V2, mockup-v2, demo y arquitectura anterior | **No consultar por defecto.** Solo solicitud expresa o dependencia/regresión demostrada; no usar como referencia rutinaria ni repetir su verificación manual. |
 
 ## Regla de mantenimiento
 AGENTS.md es estable. CURRENT_STATE.md es el único resumen breve de continuidad; reemplazar su estado, no anexar páginas. PROGRESS, TESTS, PROJECT_MEMORY y snapshots se preservan como historial consultable y evidencias. Actualizar encabezado de PROGRESS por compatibilidad, no copiarlo repetidamente en AGENTS. No crear otro plan ni marcar tareas completadas sin prueba. Usar enlaces a evidencias en vez de duplicar su contenido.
