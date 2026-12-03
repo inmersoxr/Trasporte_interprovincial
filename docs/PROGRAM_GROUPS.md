@@ -1,6 +1,6 @@
 # 08.04 / 08.05 — Programación de varias unidades
 
-Estado: EN PRUEBAS. Base de restauración a5c698ae7660367f5615b67b8a90265c773fe692; publicación y comprobación remota pendientes. No cierre de fase08 ni de pruebas físicas.
+Estado: VALIDADA(software). Fuente dd355befe782a97ec759309eac8c539f726b55a8 / Actions47159133881 verify+deploySUCCESS;113backend+11navegadores. Health0047_program_groups/workspace-program-groups-v1/D1/R2true/paymentsdisabled; cinco assets exactos y Pages intacto. Evidencia única docs/PROGRAM_GROUPS.md. Base de restauración a5c698ae7660367f5615b67b8a90265c773fe692. No cierre global de fase08 ni de pruebas físicas.
 
 ## Alcance y reutilización
 
@@ -25,7 +25,8 @@ Los recorridos/asientos de cada salida siguen siendo independientes y usan el in
 -`tests/program-groups.test.mjs`:3/3PASS21.574s. Cuatro unidades/28salidas; revisión sin escrituras; dos reintentos concurrentes misma clave devuelven el mismo grupo; persistencia/horarios; precio diferente misma clave409; recursos duplicados400; acceso ajeno403; conductor ajeno403 y conflicto interno409. Horarios consecutivos de un mismo conductor válidos.100unidades/700salidas: dos publicaciones simultáneas devuelven200/409 y solo700departures. Fallo inducido al insertar miembros (después de rutas/salidas/slots) revierte todas las tablas. Primer test esperaba500; se corrigió la expectativa al contrato503 con error público genérico ya existente, sin cambiar manejo de errores ni reducir aserciones.
 -Recorrido completo existente de workspace ampliado: PASS96.429s; conserva todas sus interacciones previas y añade cuatro unidades/12salidas, horarios/conductores propios, revisión sin escrituras, retorno a editar sin pérdida y publicación persistente. Capturas390/1280 revisadas; revisión visual final y recorrido posterior PASS117.580s. Encabezados por unidad, selector de conductor general oculto al usar horarios propios, grilla de dos columnas en escritorio. Revisión compacta con lista interna desplazable y confirmación visible390/1280. Capturas en docs/evidence/2026-12-03/program-units*.png.
 -GROUND navegador PASS29.342s.
--Suite completa,11recorridos CI, publicación efectiva, health0047/assets/Pages pendientes. No certificar pruebas físicas ni GPS real con fixtures.
+-Comprobación adicional360px: mismo workspace con bucles de ancho sustituidos temporalmente por360, sin modificar la suite original ni sus aserciones; PASS93.246s. Archivo temporal retirado tras finalizar. Capturas adicionales360px conservadas y revisión visual realizada.
+-Suite completa local113/113PASS630.408s.CI113/113PASS137.223s y11recorridos navegadorPASS. Verifyjob144441382559 y deployjob144446208969SUCCESS; restore-check144446211434omitido porque no se solicitó restauración. Publicación efectiva y comprobación pública:0047_program_groups/workspace-program-groups-v1/D1/R2true/paymentsdisabled. App/program-units/publication-review/pilot.css y standard/recurring byteexactos. Pages SHA256 6501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17sin cambios. No certificar pruebas físicas ni GPS real con fixtures.
 
 ## Compatibilidad y reversión
 

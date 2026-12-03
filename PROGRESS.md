@@ -1,3 +1,7 @@
+# Tarea activa — 08.06
+
+Cierre08.04/08.05 VALIDADA(software): Fuente dd355befe782a97ec759309eac8c539f726b55a8 / Actions47159133881 verify+deploySUCCESS;113backend+11navegadores. Health0047_program_groups/workspace-program-groups-v1/D1/R2true/paymentsdisabled; cinco assets exactos y Pages intacto. Evidencia única docs/PROGRAM_GROUPS.md. Continúa08.06; no cierre de fase08 ni certificación física.
+
 # Tarea activa — 08.04 / 08.05
 
 08.03 VALIDADA(software): Fuente7750886 / Actions47150480945 verify+deploy SUCCESS;110backend+11navegadores; health0046_recurrence_intervals/workspace-recurrence-intervals-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. Evidencia única docs/RECURRENCE_INTERVALS.md. Continúa programación de varias unidades con horarios propios; contexto en CURRENT_STATE.md.
