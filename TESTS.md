@@ -475,3 +475,5 @@ Cierre08.04/08.05 VALIDADA(software): Fuente dd355befe782a97ec759309eac8c539f726
 08.06 EN DESARROLLO: regreso recurrente derivado de cada ida, pares0045/grupos0047 reutilizados,0048compatible y renovación conjunta. Evidencia única docs/RECURRING_RETURNS.md; pruebas dirigidas pasan, UI/regresión completa/CI/despliegue pendientes. No cierre de fase ni certificación física.
 
 Cierre08.06 VALIDADA(software): Fuente0a398034210820cc1508bbb34e81cccf6edfa6b8 / Actions47166330185 verify+deploySUCCESS;119backend+11navegadores. Health0048_recurring_returns/workspace-recurring-returns-v1/D1/R2true/paymentsdisabled; seis assets exactos y Pages intacto. Evidencia única docs/RECURRING_RETURNS.md. Continúa08.07, sin cierre global ni certificación física.
+
+08.07 EN PRUEBAS: recuperación por fecha ya implementada y reutilizada; nueva prueba nocturna/renovación/agendas aisladas y regresiones5/5PASS41.826s. Evidencia única docs/SCHEDULE_DRIVER_RECOVERY.md. Sin cambio de producto/esquema/UI; suite completa/CI pendientes.
