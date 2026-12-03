@@ -2,7 +2,7 @@ import {returnSchedulePlan} from './standard-schedule-return-plan.mjs';
 import {schedulePairDefinitions,pairBatchMarker,departurePairOperations} from './standard-schedule-return-operations.mjs';
 import {planSchedule} from './standard-recurring.mjs';
 import {scheduleOperations} from './standard-schedule-operations.mjs';
-import {validateScheduleDrivers} from './standard-schedule-drivers.mjs';
+import {validateScheduleDrivers,vehicleConflictMessage} from './standard-schedule-drivers.mjs';
 import {prepareRouteOffer} from './standard-route-offers.mjs';
 import {operatorReady,vehicleReady} from './standard-catalog.mjs';
 
@@ -59,7 +59,7 @@ export async function handleProgramGroups(request,env,c){
  const drivers=await validateScheduleDrivers(db,body.operatorId,prepared.map(s=>({...s,departures:s.plan.departures})));
  const first=Math.min(...prepared.map(s=>s.plan.departures[0].startsAt)),last=Math.max(...prepared.map(s=>s.plan.departures.at(-1).endsAt));
  const occupied=await rows(db,'SELECT vehicle_id,starts_at,ends_at FROM standard_vehicle_slots WHERE active=1 AND vehicle_id IN(SELECT value FROM json_each(?)) AND starts_at<? AND ends_at>?',[JSON.stringify(ids),last,first]);
- if(prepared.some(s=>s.plan.departures.some(d=>occupied.some(o=>o.vehicle_id===s.vehicleId&&o.starts_at<d.endsAt&&o.ends_at>d.startsAt))))throw failure('Una unidad tiene horarios ocupados. No se publicó ninguna salida',409);
+ for(const s of prepared){const conflict=s.plan.departures.find(d=>occupied.some(o=>o.vehicle_id===s.vehicleId&&o.starts_at<d.endsAt&&o.ends_at>d.startsAt));if(conflict)throw failure(vehicleConflictMessage(s.offer.vehicle.model,conflict.startsAt),409);}
  if(item==='preview')return{preview:{count,units:prepared.map((s,i)=>({vehicleId:s.vehicleId,vehicle:s.offer.vehicle.model,capacity:s.offer.vehicle.capacity,leg:s.leg,position:s.position,origin:s.offer.origin,destination:s.offer.destination,priceCents:s.offer.priceCents,plan:s.plan,drivers:drivers[i]})),origin:prepared[0].offer.origin,destination:prepared[0].offer.destination,priceCents:prepared[0].offer.priceCents}};
  const id=crypto.randomUUID(),definitions=prepared.map(s=>s.offer.definition),extract=names=>names.map(n=>`json_extract(x.value,'$.${n}')`).join(','),json=JSON.stringify(definitions);
  const built=scheduleOperations(db,prepared,stmt),memberRows=prepared.map(s=>({id:s.id,position:s.position,leg:s.leg})),pairIds=pairs.map(p=>p.outboundId);

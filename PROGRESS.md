@@ -608,3 +608,5 @@ Inicio07.07/07.08: ida/regreso individual voluntario, publicación conjunta ató
 08.07 EN PRUEBAS: recuperación por fecha ya implementada y reutilizada; nueva prueba nocturna/renovación/agendas aisladas y regresiones5/5PASS41.826s. Evidencia única docs/SCHEDULE_DRIVER_RECOVERY.md. Sin cambio de producto/esquema/UI; suite completa/CI pendientes.
 
 08.08 EN PRUEBAS: revisión completa de fechas/llegada/conductor mediante detalle nativo desplegable y compartido; confirmación fija.9dirigidasPASS45.227s, UI ampliada en ejecución. Evidencia única docs/GENERATION_PREVIEW.md; no migraciones ni nuevas APIs.
+
+08.09 EN PRUEBAS: contexto de unidad/conductor/fecha para cruces, pendientes informados sin bloquear publicación y errores del creador conservando campos.10dirigidasPASS88.708s; UI primera106.492s; ajuste visual de error duplicado en comprobación final. Evidencia única docs/SCHEDULING_DIAGNOSTICS.md; sin migración/API nueva.

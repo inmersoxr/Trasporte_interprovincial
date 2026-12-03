@@ -432,3 +432,5 @@ Cierre08.07 VALIDADA(software): Fuente c58bead3443bbdfd100f3cd991e6c0f31a3d48c0 
 08.08 EN PRUEBAS: revisión completa de fechas/llegada/conductor mediante detalle nativo desplegable y compartido; confirmación fija.9dirigidasPASS45.227s, UI ampliada en ejecución. Evidencia única docs/GENERATION_PREVIEW.md; no migraciones ni nuevas APIs.
 
 Cierre08.08 VALIDADA(software): Fuente c4908a54989236d93fe88420d0a18999d6f9c3f1 / Actions47173746427 verify+deploySUCCESS;121backend+11navegadores. Local121/121PASS658.338s; CI121/121PASS163.733s. Health0048/workspace-generation-preview-v1/D1/R2true/paymentsdisabled; siete assets exactos y Pages intacto. Evidencia única docs/GENERATION_PREVIEW.md. Continúa08.09, sin cierre global de fase ni certificación física.
+
+08.09 EN PRUEBAS: contexto de unidad/conductor/fecha para cruces, pendientes informados sin bloquear publicación y errores del creador conservando campos.10dirigidasPASS88.708s; UI primera106.492s; ajuste visual de error duplicado en comprobación final. Evidencia única docs/SCHEDULING_DIAGNOSTICS.md; sin migración/API nueva.

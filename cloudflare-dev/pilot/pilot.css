@@ -56,3 +56,7 @@ body.operator-workspace[data-company-theme=true] button{background:var(--company
 #publishDialog h2,#publishDialog #publishSummary{margin:0;flex-shrink:0}#publishDialog #publishDates{overflow-y:auto;min-height:0;max-height:52dvh;margin:0;padding-right:8px}#publishDialog .actions{flex-shrink:0;margin:0;padding-top:12px;border-top:1px solid var(--operator-line)}
 
 #publishDates:not(.paired-trip-review)>li{padding:8px 0;line-height:1.5;font-size:14px;border-bottom:1px solid var(--operator-line)}#publishDates>li.occurrence-remainder{list-style:none;border:0}
+
+.preview-pending{margin:0;font-size:14px;line-height:1.5;flex-shrink:0}.preview-pending strong{font-weight:600}
+
+#marketRideForm>[data-form-error]{margin:0;font-size:14px;line-height:1.5;color:#ffc5be;border-left:3px solid #e65e52;padding:10px 14px;background:#372425;border-radius:8px}

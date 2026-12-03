@@ -1,5 +1,5 @@
 import {renewScheduleReturnPair} from './standard-schedule-return-renewal.mjs';
-import {validateScheduleDrivers} from './standard-schedule-drivers.mjs';
+import {validateScheduleDrivers,vehicleConflictMessage} from './standard-schedule-drivers.mjs';
 import {scheduleOperations} from './standard-schedule-operations.mjs';
 const DAY = 86400000;
 const encodeCursor=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))));
@@ -119,7 +119,7 @@ export async function handleRecurring(request, env, core) {
   const plan = planSchedule(body), first = plan.departures[0], last = plan.departures.at(-1);
   const driverAssignments=await validateScheduleDriver(db,body.operatorId,offer.vehicle_id,body.driverId,plan.departures);
   const occupied = await rows(db,'SELECT starts_at,ends_at FROM standard_vehicle_slots WHERE vehicle_id=? AND active=1 AND starts_at<? AND ends_at>?',[offer.vehicle_id,last.endsAt,first.startsAt]);
-  if (plan.departures.some(d=>occupied.some(s=>s.starts_at<d.endsAt&&s.ends_at>d.startsAt))) throw failure('El vehículo ya tiene un viaje o mantenimiento en uno de esos horarios. No se publicó ninguna salida',409);
+  const conflict=plan.departures.find(d=>occupied.some(s=>s.starts_at<d.endsAt&&s.ends_at>d.startsAt));if(conflict)throw failure(vehicleConflictMessage(offer.model,conflict.startsAt),409);
   if (item === 'preview') return {preview:{...plan,driverAssignments,count:plan.departures.length,origin:offer.origin,destination:offer.destination,vehicle:offer.model,capacity:offer.capacity,priceCents:offer.price_cents}};
 
   const id = crypto.randomUUID();
