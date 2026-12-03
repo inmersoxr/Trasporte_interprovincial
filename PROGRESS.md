@@ -1,3 +1,7 @@
+# Continuidad — 2026-12-03
+
+07.07/07.08 EN PRUEBAS: ida/regreso individual implementado, documentación docs/ROUND_TRIPS.md. Cinco pruebas nuevas y tres dirigidas PASS; suite general final en ejecución. Migración0045 pendiente de despliegue. Guard atómico de un viaje real activo por vehículo comprobado. 08.06 recurrencia pareada sigue pendiente. No confundir fuente local con despliegue actual0044.
+
 # Continuidad actual — 2026-12-02
 
 Crear viaje/recurrencia2be3b82, identidadd0d0ff1 y propietariose08c683 publicados y comprobados. Último health0044/D1/R2true/pagosdisabled. Ficha de vehículo(km/documentos/estado) publicada2f3fc6e/Actions46778028281 SUCCESS. Reasignación individual0043:90/90pruebas locales PASS415.0s y workspace85.9s; guard SQL adicional de capacidad2/2PASS16.9s. Fuente publicada d973af688dceb83739b6ccf89f964c5d4548150b; Actions46950868266(push:verify+deploy SUCCESS) y46950889857(PR SUCCESS). Salud pública0043/D1/R2true; cuatro módulos públicos coinciden con fuente. Periodos0044 publicados e561e7b/Actions46961760192 verify+deploy SUCCESS,92tests+11navegadores, salud/archivos públicos exactos. Ver snapshot2026-12-02-03. 06.05y06.08 publicadas cda82c5/7150342, Actions46967753420 verify+deploy SUCCESS,93tests+11navegadores y assets/salud exactos. Siguiente07.07/07.08(ida/retorno), sin cerrar los alcances globales pendientes de06 y09.03-PAG. Mantener plan completo, V1/V2/Pages y datos. No volver a limpieza de etiquetas ni declarar pruebas físicas realizadas.
@@ -116,8 +120,8 @@ Fase00 VALIDADA. H1 desplegado3186c93c/Actions45333404724 SUCCESS,72 pruebas y7n
 | 07.04 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.05 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.06 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
-| 07.07 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
-| 07.08 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
+| 07.07 | EN PRUEBAS | Publicación atómica individual, inventario/QR independientes; docs/ROUND_TRIPS.md. Despliegue y suite final pendientes. | Commit pendiente |
+| 07.08 | EN PRUEBAS | Publicación atómica individual, inventario/QR independientes; docs/ROUND_TRIPS.md. Despliegue y suite final pendientes. | Commit pendiente |
 | 07.09 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 07.10 | VALIDADA | Alcance software en docs/TRIP_PLANNING.md;85tests y11recorridos CI, persistencia/aislamiento y deploy comprobados. Pruebas físicas conservadas aparte. | 2be3b82 / Actions46770480324 |
 | 08.01 | PENDIENTE | Validar implementación existente antes de decidir cambios. | Pendiente de cierre identificable |
@@ -570,3 +574,5 @@ Cierre local06.08: APIPASS12.47s yworkspaceintegradoPASS86.17s; selección de nu
 Publicación preparada en dos commits canónicos: cda82c587e7d43b28a38513c513a1c73d84fe930(06.05) y7150342c53a00ff866cf5599f3fcfe3e6d166295(06.08), padre inicialc3798b8. Rama actual7150342. Actions46967753420(push) y46967768365(PR) en curso; esperar verify+deploy, salud0044 con revisionworkspace-assignment-status-v1 y assets exactos. Público anterior verificadoe561e7b. No pedir aprobación ordinaria ni reimplementar lo ya hecho.
 
 Cierre remoto06.05/06.08: commits cda82c587e7d43b28a38513c513a1c73d84fe930 y7150342c53a00ff866cf5599f3fcfe3e6d166295 publicados; Actions46967753420 verify+deploy SUCCESS,93/93backend y11/11navegadores. Salud0044_driver_periods/revisionworkspace-assignment-status-v1/D1true/R2true/pagosdisabled. App/resources/departure-editor/CSS públicos idénticos a fuente. Pages conserva sha2566501902d…f5c17. Sin nueva migración ni infraestructura. Preservar límites09.03-PAG, servicios privados sin departure y pruebas físicas; no cerrar fase06 global por este incremento.
+
+Inicio07.07/07.08: ida/regreso individual voluntario, publicación conjunta atómica y registros independientes. Helper de ofertas extraído/reutilizado sin cambiar políticas; agrupación mínima0045 en desarrollo. Recurrencia pareada08.06 permanece pendiente, sin declarar implementación por el nuevo plan. Base desplegada7150342, docs e9aced8.

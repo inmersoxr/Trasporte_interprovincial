@@ -111,7 +111,7 @@ export async function handleOperations(request,env,core){
   if(b.kind==='custom')operations.push(stmt(db,"UPDATE standard_custom_bookings SET status='running' WHERE id=? AND status='confirmed'",[target.id]));
   operations.push(stmt(db,`INSERT INTO standard_tracking(id,operator_id,${column},state_json,revision,mode) VALUES(?,?,?,?,?,?)`,[id,b.operatorId,target.id,JSON.stringify(state),state.revision,mode]),
    stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) VALUES(?,?,?,?,?)",[target.id+':start',b.operatorId,b.kind,target.id,mode==='operations'?'service_started':'simulation_started']));
-  try{await db.batch(operations);}catch(error){const prior=await stmt(db,`SELECT id FROM standard_tracking WHERE ${column}=?`,[target.id]).first();if(prior)return {liveId:prior.id,status:'running'};if(String(error.message).includes('service_unavailable'))throw failure('Servicio actualizado en otra sesión',409);throw error;}
+  try{await db.batch(operations);}catch(error){const prior=await stmt(db,`SELECT id,service_status FROM standard_tracking WHERE ${column}=?`,[target.id]).first();if(prior){if(prior.service_status==='completed')throw failure('Servicio ya finalizado',409);return {liveId:prior.id,status:'running'};}if(String(error.message).includes('vehicle_already_running'))throw failure('Este vehículo tiene otro viaje en curso. Finalízalo antes de iniciar el siguiente.',409);if(String(error.message).includes('service_unavailable'))throw failure('Servicio actualizado en otra sesión',409);throw error;}
   return {liveId:id,status:'running',notice};
  }
  if(b.action==='finish'){

@@ -2,7 +2,7 @@ import {driverPeriods} from './standard-driver-periods.mjs';
 import {automaticDriver,validateDriver} from './standard-driver-resolution.mjs';
 import {organizationTeam} from './standard-organization-team.mjs';
 import {organizationAccessEndpoint,requireCapability,transactionCapability,commandCapability} from './standard-organization-access.mjs';
-import {routeOperations} from './standard-route-stops.mjs';
+import {prepareRouteOffer} from './standard-route-offers.mjs';
 import {validVehicle,legacyVehicle} from './standard/transport.mjs';
 import {serviceChanges} from './standard-changes.mjs';
 import {manage,role} from './standard-permissions.mjs';
@@ -153,16 +153,7 @@ export async function handleStandard(request, env) {
         [id, body.operatorId, legacyVehicle(body.type), text(body.model, 'Modelo'), integer(body.capacity, 1, (await stmt(env.DB,'SELECT max_capacity FROM standard_transport_settings WHERE id=1').first()).max_capacity, 'Capacidad'),env.ALLOW_DEVELOPMENT_AUTH==='true'?'active':'pending',body.type,['public','private','commercial'].includes(body.transportType)?body.transportType:'private'])], id);
     }
     if (path === '/api/route-offers') {
-      const origin = text(body.origin, 'Origen'), destination = text(body.destination, 'Destino');
-      if (origin.toLocaleLowerCase() === destination.toLocaleLowerCase()) throw failure('Origen y destino deben ser distintos');
-      if (!['shared','private_fixed'].includes(body.serviceType)) throw failure('Modalidad no válida');
-      if(env.ALLOW_DEVELOPMENT_AUTH!=='true'&&(!cities.includes(origin)||!cities.includes(destination)))throw failure('Selecciona ciudades del catálogo de Ecuador');
-      const pickup=env.ALLOW_DEVELOPMENT_AUTH==='true'&&!body.pickupPoint?'':text(body.pickupPoint,'Punto de encuentro',250),dropoff=env.ALLOW_DEVELOPMENT_AUTH==='true'&&!body.dropoffPoint?'':text(body.dropoffPoint,'Punto de llegada',250);
-      const vehicle = await stmt(env.DB, `SELECT v.* FROM vehicles v JOIN operators o ON o.id=v.operator_id WHERE v.id=? AND v.operator_id=? AND v.status='active' AND o.status='approved' AND ${operatorReady()} AND ${vehicleReady()}`, [body.vehicleId, body.operatorId]).first();
-      if (!vehicle) throw failure('Vehículo ajeno o no disponible', 403);
-      saved = await command(env.DB, user, body, 'offer', [stmt(env.DB, 'INSERT INTO route_offers(id,operator_id,origin,destination,service_type,vehicle_type,price_cents,pickup_point,dropoff_point) VALUES(?,?,?,?,?,?,?,?,?)',
-        [id, body.operatorId, origin, destination, body.serviceType, vehicle.type, integer(body.priceCents, 1, 1000000, 'Precio en centavos'),pickup,dropoff]),
-        stmt(env.DB, 'INSERT INTO standard_route_vehicles(offer_id,vehicle_id,duration_minutes) VALUES(?,?,?)', [id, vehicle.id,integer(body.durationMinutes??240,1,2880,'Duración')]),...routeOperations(env.DB,id,body,{stmt,failure})], id);
+      const prepared=await prepareRouteOffer(env.DB,env,body,{stmt,failure,text,integer},id);saved=await command(env.DB,user,body,'offer',prepared.operations,id);
     }
     if (path === '/api/departures') {
       const offer = await stmt(env.DB, `SELECT r.*,rv.vehicle_id,rv.duration_minutes FROM route_offers r JOIN standard_route_vehicles rv ON rv.offer_id=r.id

@@ -1,0 +1,12 @@
+import {cities} from './standard/cities.mjs';
+import {operatorReady,vehicleReady} from './standard-catalog.mjs';
+import {routeOperations} from './standard-route-stops.mjs';
+// Reused by ordinary offers and atomic outbound/return publication.
+export async function prepareRouteOffer(db,env,body,c,id){
+ const {stmt,failure,text,integer}=c,origin=text(body.origin,'Origen'),destination=text(body.destination,'Destino');
+ if(origin.toLocaleLowerCase()===destination.toLocaleLowerCase())throw failure('Origen y destino deben ser distintos');if(!['shared','private_fixed'].includes(body.serviceType))throw failure('Modalidad no válida');
+ if(env.ALLOW_DEVELOPMENT_AUTH!=='true'&&(!cities.includes(origin)||!cities.includes(destination)))throw failure('Selecciona ciudades del catálogo de Ecuador');
+ const pickup=env.ALLOW_DEVELOPMENT_AUTH==='true'&&!body.pickupPoint?'':text(body.pickupPoint,'Punto de encuentro',250),dropoff=env.ALLOW_DEVELOPMENT_AUTH==='true'&&!body.dropoffPoint?'':text(body.dropoffPoint,'Punto de llegada',250),price=integer(body.priceCents,1,1000000,'Precio en centavos'),duration=integer(body.durationMinutes??240,1,2880,'Duración');
+ const vehicle=await stmt(db,`SELECT v.* FROM vehicles v JOIN operators o ON o.id=v.operator_id WHERE v.id=? AND v.operator_id=? AND v.status='active' AND o.status='approved' AND ${operatorReady()} AND ${vehicleReady()}`,[body.vehicleId,body.operatorId]).first();if(!vehicle)throw failure('Vehículo ajeno o no disponible',403);
+ return{vehicle,origin,destination,pickup,dropoff,priceCents:price,durationMinutes:duration,operations:[stmt(db,'INSERT INTO route_offers(id,operator_id,origin,destination,service_type,vehicle_type,price_cents,pickup_point,dropoff_point) VALUES(?,?,?,?,?,?,?,?,?)',[id,body.operatorId,origin,destination,body.serviceType,vehicle.type,price,pickup,dropoff]),stmt(db,'INSERT INTO standard_route_vehicles(offer_id,vehicle_id,duration_minutes) VALUES(?,?,?)',[id,vehicle.id,duration]),...routeOperations(db,id,{...body,origin,destination,priceCents:price,durationMinutes:duration},{stmt,failure})]};
+}

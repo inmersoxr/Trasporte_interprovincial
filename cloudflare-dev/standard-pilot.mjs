@@ -1,3 +1,4 @@
+import {publishRoundTrip} from './standard-pilot-roundtrip.mjs';
 import {vehicleOwners,ownerHistory,saveVehicleOwner} from './standard-vehicle-owners.mjs';
 import {organizationAccess,hasCapability,requireCapability} from './standard-organization-access.mjs';
 import {previewOrganizationInvite} from './standard-organization-team.mjs';
@@ -71,6 +72,7 @@ export async function handlePilot(request,env,c){
   await command(db,user,b,'pilot_driver_revoke',[stmt(db,'UPDATE premium_assignments SET driver_user_id=NULL WHERE operator_id=? AND driver_user_id=?',[op,b.userId]),stmt(db,"INSERT INTO organization_team_assertions(actor_id,request_id,operator_id,target_id,expected_revision,operation) VALUES(?,?,?,?,?,'revoke')",[user.id,b.requestId,op,b.userId,target.revision]),stmt(db,"DELETE FROM memberships WHERE operator_id=? AND user_id=? AND role='driver'",[op,b.userId]),stmt(db,'UPDATE premium_invites SET revoked_at=?,expires_at=0 WHERE operator_id=? AND used_by=?',[Date.now(),op,b.userId])],b.userId);return{revoked:true};
  }
  if(path==='/publish'||path==='/preview'){
+  if(b.returnTrip!==undefined)return publishRoundTrip(path,env,user,b,c);
   const old=await stmt(db,'SELECT * FROM standard_commands WHERE user_id=? AND request_id=?',[user.id,b.requestId]).first();if(old&&path==='/publish'){await command(db,user,b,'pilot_publish',[],old.entity_id);return b.frequency&&b.frequency!=='once'?{scheduleId:old.entity_id,count:(await stmt(db,'SELECT COUNT(*) n FROM departures WHERE schedule_id=?',[old.entity_id]).first()).n}:{departureId:old.entity_id,count:1};}
   const v=await vehicle();
   if(!cities.includes(b.origin)||!cities.includes(b.destination)||b.origin===b.destination)throw failure('Selecciona ciudades distintas');

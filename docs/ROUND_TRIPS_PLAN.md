@@ -1,6 +1,6 @@
-#07.07/07.08 — ida y regreso (preparación pendiente)
+#07.07/07.08 — diagnóstico previo de ida y regreso
 
-Estado: diagnóstico/preparación; todavía no implementado. No iniciar cambios de código hasta cerrar publicación06.05/06.08. El plan maestro y sus tareas siguen vigentes.
+Diagnóstico histórico previo.06.05/06.08 ya publicadas; ejecución actual y evidencias en docs/ROUND_TRIPS.md. Se conserva el razonamiento original sin confundirlo con el estado actual.
 
 ## Implementación actual comprobada por lectura
 El creador pilot/trip-wizard.mjs y /api/pilot/preview/publish reciben una dirección y producen una ruta/salida o una plantilla recurrente. No se encontraron asociaciones persistentes round_trip/return_departure/return_schedule en las migraciones ni módulos Standard/Pilot. No basta con publicar dos solicitudes desde el navegador: un conflicto en el regreso podría dejar publicada solo la ida.

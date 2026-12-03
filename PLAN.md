@@ -400,3 +400,5 @@ Cierre006periodos:06.02/06.04/06.07 VALIDADA(software de salidas compartidas/ser
 06.08 — EN PRUEBAS de publicación: campo/API existentes validados con boleto persistente, cuentas independientes, cambio idempotente, snapshots anteriores y prioridad temporal. APIPASS12.47s yGUI conjunta86.17s; sin migración. Ver docs/HABITUAL_DRIVER.md. Publicar junto con06.05 conservando commits separados; validación de escala09.03-PAG y servicios privados sin departure permanecen pendientes.
 
 Cierre06.05/06.08 software: cda82c5/7150342, Actions46967753420 verify+deploy SUCCESS,93backend+11navegadores, salud/assets exactos. Continuar07.07/07.08 por docs/ROUND_TRIPS_PLAN.md. Permanecen pendientes09.03-PAG, perfiles de servicios privados sin departure y aceptación física; no cerrar fase global por validar una superficie.
+
+07.07/07.08: ejecución individual documentada en docs/ROUND_TRIPS.md, EN PRUEBAS local;08.06 sigue pendiente. Conservar criterios globales y pruebas físicas.
