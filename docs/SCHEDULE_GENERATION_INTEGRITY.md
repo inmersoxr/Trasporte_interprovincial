@@ -44,7 +44,9 @@ Evidencia específica ya ejecutada:
 
 No nuevo módulo de viajes, tabla, mockup, interfaz ni despliegue. Permisos y restricciones existentes preservados. Aceptación física y fase08 completa siguen pendientes.
 
-## 08.12 — Publicación masiva — EN PRUEBAS
+## 08.12 — Publicación masiva — VALIDADA(software)
+
+Fuente2072257c5c49c5ab622dca373ab58d678e51fbc3 / Actions47223606703 verify144671972360 y deploy144675431293SUCCESS; CI122/122PASS130.187s y11recorridos navegadorPASS. Health0048/workspace-scheduling-diagnostics-v1/D1/R2true/paymentsdisabled/siete assets byteexactos y Pages intacto, comprobados. Suite local122/122PASS624.827s. Restore-check144675434271omitido porque no se solicitó restauración.
 
 Base2d4312d7efb9b6f70d04be577c3e146b1b1f5c6a. El producto ya usa una sola confirmación de grupo para viajes reales:4unidades/56salidas con ida/regreso y100unidades/700salidas, permisos trips.write y SQL JSON acotado. No nuevo sistema de lotes, esquema, UI ni configuración.1–100unidades,90salidas por programación,2000por grupo; los límites preceden a las escrituras. Cada salida conserva su vehículo, fecha, precio e inventario ordinarios. La revisión se publica explícitamente con clave de reintento.
 
@@ -52,4 +54,4 @@ Verificación acotada encontró una mejora necesaria de la prueba: el trigger de
 
 Evidencia dirigida actualizada:7/7PASS47.762s (grupos+retornos) y3/3PASS24.938s con la aserción final de punto de fallo.100unidades/700salidas concurrentes200/409 y un solo grupo, sin residuos tras el fallo al final del segundo lote. Persistencia y compra de ambos trayectos, renovación conjunta y fallo tardío de renovación conservan sus pruebas existentes.
 
-Suite completa122casos y CI pendientes de ejecución final. Producto publicado permanece faecc73/0048/workspace-scheduling-diagnostics-v1, sin cambios de frontend/backend en esta tarea. No nuevas capturas porque la interfaz no cambió; se conservan las de la entrega vigente. No se certifican operadores/vehículos/dispositivos físicos.
+Suite completa local122/122PASS624.827s, CI122/122PASS130.187s y11recorridos navegadorPASS. Verify144671972360/deploy144675431293SUCCESS. Producto publicado permanece faecc73/0048/workspace-scheduling-diagnostics-v1, sin cambios de frontend/backend en esta tarea. No nuevas capturas porque la interfaz no cambió; se conservan las de la entrega vigente. No se certifican operadores/vehículos/dispositivos físicos.
