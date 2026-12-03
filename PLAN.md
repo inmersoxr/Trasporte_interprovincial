@@ -416,3 +416,5 @@ Cierre08.01: Fuente03b2c56 / Actions47034581288 verify+deploy SUCCESS;102backend
 08.03: implementación/revisión de intervalos sobre programación existente; evidencia docs/RECURRENCE_INTERVALS.md. No cerrar fase08 ni alterar los demás IDs/dependencias.
 
 Cierre08.03: Fuente7750886 / Actions47150480945 verify+deploy SUCCESS;110backend+11navegadores; health0046_recurrence_intervals/workspace-recurrence-intervals-v1/D1/R2true/pagosdisabled; seis assets exactos y Pages intacto. Evidencia única docs/RECURRENCE_INTERVALS.md; continúa08.04/08.05 según CURRENT_STATE.md. No cierre global de fase08 ni aceptación física inventada.
+
+08.04/08.05 EN PRUEBAS: selección múltiple y horario por unidad, API atómica/0047aditiva, evidencia única docs/PROGRAM_GROUPS.md.3pruebas nuevas y workspace ampliado pasan; regresión completa/CI/publicación pendientes.171tareas/GROUND intactos.

@@ -1,19 +1,12 @@
+import {validateScheduleDrivers} from './standard-schedule-drivers.mjs';
+import {scheduleOperations} from './standard-schedule-operations.mjs';
 const DAY = 86400000;
 const encodeCursor=value=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))));
 const decodeCursor=value=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(value),c=>c.charCodeAt(0))));
 const invalid = message => Object.assign(new Error(message), {status:400});
 export async function validateScheduleDriver(db,operatorId,vehicleId,override,departures,excludeScheduleId=null){
- const reject=(message,status=403)=>Object.assign(new Error(message),{status});
- if(override!==undefined&&override!==null&&(typeof override!=='string'||!/^[0-9a-f-]{36}$/i.test(override)))throw reject('Selecciona un conductor de tu empresa');
- const vehicle=await db.prepare('SELECT default_driver_id FROM vehicles WHERE id=? AND operator_id=?').bind(vehicleId,operatorId).first();if(!vehicle)throw reject('Vehículo de otra empresa');
- const windows=(await db.prepare('SELECT driver_id,priority,starts_at,ends_at FROM standard_vehicle_driver_windows WHERE vehicle_id=? ORDER BY priority DESC').bind(vehicleId).all()).results;
- const resolved=departures.map(d=>({...d,driverId:override===undefined?windows.find(w=>w.starts_at<=d.startsAt&&w.ends_at>d.startsAt)?.driver_id||null:override})),ids=JSON.stringify([...new Set(resolved.map(d=>d.driverId).filter(Boolean))]);
- const profiles=(await db.prepare('SELECT id,full_name,status,license_expires_on FROM standard_drivers WHERE operator_id=? AND id IN(SELECT value FROM json_each(?))').bind(operatorId,ids).all()).results,byId=new Map(profiles.map(p=>[p.id,p]));
- for(const d of resolved){const p=byId.get(d.driverId);if(d.driverId&&(!p||p.status!=='active'||p.license_expires_on<new Date(d.startsAt-18000000).toISOString().slice(0,10)))throw reject('Selecciona un conductor con licencia vigente para cada salida');}
- const last=departures.at(-1),occupied=(await db.prepare('SELECT d.driver_id,s.starts_at,s.ends_at FROM standard_vehicle_slots s JOIN standard_departure_drivers d ON d.departure_id=s.departure_id WHERE d.driver_id IN(SELECT value FROM json_each(?)) AND s.active=1 AND s.starts_at<? AND s.ends_at>? AND (? IS NULL OR NOT EXISTS(SELECT 1 FROM departures own WHERE own.id=s.departure_id AND own.schedule_id=?))').bind(ids,last.endsAt,departures[0].startsAt,excludeScheduleId,excludeScheduleId).all()).results;
- if(resolved.some(d=>d.driverId&&occupied.some(s=>s.driver_id===d.driverId&&s.starts_at<d.endsAt&&s.ends_at>d.startsAt)))throw reject('El conductor ya tiene otro viaje en uno de esos horarios',409);
- return resolved.map(d=>({departAt:d.departAt,driverId:d.driverId,driverName:byId.get(d.driverId)?.full_name||null}));
-
+ const [resolved]=await validateScheduleDrivers(db,operatorId,[{vehicleId,driverId:override,departures}],excludeScheduleId?[excludeScheduleId]:[]);
+ return resolved;
 }
 function calendarDate(value, label) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw invalid(label + ' no válida');
@@ -129,14 +122,7 @@ export async function handleRecurring(request, env, core) {
   if (item === 'preview') return {preview:{...plan,count:plan.departures.length,origin:offer.origin,destination:offer.destination,vehicle:offer.model,capacity:offer.capacity,priceCents:offer.price_cents}};
 
   const id = crypto.randomUUID();
-  const operations = [stmt(db,`INSERT INTO standard_recurring_schedules(id,operator_id,offer_id,vehicle_id,timezone,start_date,end_date,weekdays_json,times_json,duration_minutes,auto_renew,frequency,monthly_day,driver_override_id,suppress_default_driver,interval_count,anchor_date)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,[id,body.operatorId,offer.id,offer.vehicle_id,plan.timezone,plan.startDate,plan.endDate,JSON.stringify(plan.weekdays),JSON.stringify(plan.times),plan.durationMinutes,body.autoRenew===true?1:0,plan.frequency,plan.monthlyDay,body.driverId||null,body.driverId===null?1:0,plan.intervalCount,plan.anchorDate])];
-  // Bounded chunks stay below D1's parameter limit and use a single atomic batch.
-  for (let offset=0; offset<plan.departures.length; offset+=12) {
-    const chunk = plan.departures.slice(offset,offset+12).map(d=>({...d,id:crypto.randomUUID(),slotId:crypto.randomUUID()}));
-    operations.push(stmt(db,'INSERT INTO departures(id,offer_id,vehicle_id,depart_at,schedule_id,driver_override_id,suppress_default_driver) VALUES '+chunk.map(()=>'(?,?,?,?,?,?,?)').join(','),chunk.flatMap(d=>[d.id,offer.id,offer.vehicle_id,d.departAt,id,body.driverId||null,body.driverId===null?1:0])));
-    operations.push(stmt(db,'INSERT INTO standard_vehicle_slots(id,vehicle_id,starts_at,ends_at,departure_id) VALUES '+chunk.map(()=>'(?,?,?,?,?)').join(','),chunk.flatMap(d=>[d.slotId,offer.vehicle_id,d.startsAt,d.endsAt,d.id])));
-  }
+  const {operations}=scheduleOperations(db,[{id,operatorId:body.operatorId,offerId:offer.id,vehicleId:offer.vehicle_id,plan,driverId:body.driverId,autoRenew:body.autoRenew}],stmt);
   try { return one(await command(db,user,body,'recurring_schedule',operations,id)); }
   catch (error) {
     if (/schedule_unavailable|idx_standard_recurring_occurrence|recurrence_interval_invalid/.test(error.message)) throw failure('La programación cambió; actualiza y vuelve a intentarlo',409);

@@ -18,6 +18,7 @@ import { handleReservations } from './standard-reservations.mjs';
 import { handleMarket } from './standard-market.mjs';
 import { handlePremium } from './premium-api.mjs';
 import { handleOperations } from './standard-operations.mjs';
+import {handleProgramGroups} from './standard-program-groups.mjs';
 import { handleRecurring } from './standard-recurring.mjs';
 import {catalog,operatorReady,vehicleReady} from './standard-catalog.mjs';
 import {handleOnboarding} from './standard-onboarding.mjs';
@@ -113,6 +114,7 @@ export async function handleStandard(request, env) {
   if(['/api/operator-onboarding','/api/operator-profile','/api/operator-drivers','/api/vehicle-details','/api/operator-documents','/api/operator-submit'].includes(path)||path.startsWith('/api/operator-documents/'))return handleOnboarding(request,env,{identity:authenticate,owner:(db,u,o)=>requireCapability(db,u,o,['/api/operator-profile','/api/operator-submit'].includes(path)?'company.edit':path==='/api/operator-drivers'?'drivers.write':'fleet.write',failure),stmt,rows,failure,command,integer,text,hash});
   if(['/api/operator-public-profile','/api/operator-public-media'].includes(path)||path.startsWith('/api/operator-public-media/'))return handlePublicProfile(request,env,{identity:authenticate,stmt,rows,failure,text,integer,hash});
   if(path==='/api/premium'||path.startsWith('/api/premium/'))return handlePremium(request,env,{identity:authenticate,owner,stmt,rows,failure,command,integer,text,hash});
+  if(path==='/api/program-groups'||path.startsWith('/api/program-groups/'))return handleProgramGroups(request,env,{identity:authenticate,owner:(db,u,o)=>requireCapability(db,u,o,'trips.write',failure),stmt,rows,failure,command,hash,text,integer});
   if(path==='/api/recurring-schedules'||path.startsWith('/api/recurring-schedules/'))return handleRecurring(request,env,{identity:authenticate,owner:(db,u,o)=>requireCapability(db,u,o,'trips.write',failure),stmt,rows,failure,command,hash});
   if(path.startsWith('/api/bookings')||path==='/api/private-route-bookings')return handleReservations(request,env,{identity:authenticate,stmt,rows,failure,command,integer,text});
   if(path.startsWith('/api/private-requests')||path.startsWith('/api/private-offers')||path==='/api/private-market')return handleMarket(request,env,{identity:authenticate,stmt,rows,failure,owner:(db,u,o)=>{return requireCapability(db,u,o,'trips.write',failure);},command,integer,text});

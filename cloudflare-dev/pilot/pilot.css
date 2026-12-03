@@ -36,3 +36,15 @@ body.operator-workspace[data-company-theme=true] button{background:var(--company
 .schedule-template-editor[open]{display:flex;flex-direction:column;overflow:hidden}.schedule-template-editor>p,.schedule-editor-heading{flex-shrink:0}.schedule-template-editor form{display:flex;flex-direction:column;min-height:0;overflow:hidden}.schedule-template-editor [data-fields],.schedule-template-editor [data-review]{min-height:0;overflow:auto;overscroll-behavior:contain}.schedule-editor-actions,.schedule-template-editor [data-error]{flex-shrink:0}.schedule-editor-actions{padding-top:12px;border-top:1px solid var(--operator-line)}
 
 .trip-frequency>label.field.repeat-interval,.schedule-template-editor label.repeat-interval{display:grid;grid-template-columns:minmax(72px,100px) 1fr;gap:6px 12px;align-items:center}.repeat-interval>span:first-child{grid-column:1/-1}.trip-frequency .repeat-interval>input,.schedule-template-editor .repeat-interval>input{width:100%;margin:0}.repeat-interval>span:last-child{font-size:14px;color:var(--operator-muted)}
+
+/* Several units reuse the Unit step; group resource controls within the existing scroll area. */
+.program-units{border-top:1px solid var(--operator-line);margin-top:20px;padding-top:16px;min-width:0}
+.program-units [data-unit-rows]{display:grid;gap:16px;margin:16px 0}
+.program-units fieldset{min-width:0;margin:0;padding:14px 0;border:0;border-top:1px solid var(--operator-line);display:grid;gap:12px}
+.program-units legend{font-weight:700;padding:0 8px 0 0}.program-units fieldset label{display:grid;gap:6px;min-width:0}.program-units fieldset button{justify-self:start}
+@media(min-width:760px){.program-units [data-unit-rows]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#publishDialog.program-publication[open]{width:min(720px,calc(100vw - 24px));display:flex;flex-direction:column;overflow:hidden;gap:12px}
+#publishDialog.program-publication h2,#publishDialog.program-publication #publishSummary{margin:0;flex-shrink:0}
+#publishDialog.program-publication #publishDates{overflow-y:auto;min-height:0;max-height:52dvh;margin:0;padding-right:8px}
+#publishDialog.program-publication .actions{flex-shrink:0;margin:0;padding-top:12px;border-top:1px solid var(--operator-line)}
