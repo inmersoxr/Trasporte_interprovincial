@@ -1,3 +1,7 @@
+# Tarea activa — 08.16 · EN PRUEBAS
+
+08.16 EN PRUEBAS: producto existente reutilizado sin cambios. Nueva prueba de sustitución con asiento vendido PASS9.660s: incompatibles rechazan API/D1 sin pérdidas; compatible conserva IDs/claims/QR/tarifa y evita duplicados/reventa. Full129 y CI pendientes. Evidencia única docs/FUTURE_SCHEDULE_CHANGES.md, sección08.16.
+
 # Tarea activa — 08.16 · PENDIENTE
 
 08.15 VALIDADA(software): fuente4c902780ca85207dd5f55bbb43c852e937b8b4c6 / Actions47238818385 push verify144724731128 y deploy144727479161 SUCCESS;128backend+11navegadores. Local128/128PASS739.405s; CI128/128PASS132.858s; workspace126.473s.0048/workspace-future-changes-v1/D1/R2true/paymentsdisabled/diez assets exactos/Pages intacto. Evidencia única docs/FUTURE_SCHEDULE_CHANGES.md.

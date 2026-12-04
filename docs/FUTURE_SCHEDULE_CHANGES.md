@@ -48,3 +48,12 @@ Confirmado después del reinicio del entorno: suite local completa128/128PASS739
 
 URL: https://rutasec-web-dev.drbrownlabs.workers.dev/pilot/
 Siguiente08.16.
+
+
+## 08.16 — Conservar reservas al modificar · EN PRUEBAS
+
+Reutiliza íntegramente el producto desplegado15. Revisión acotada de aserciones en future-schedule-changes, service-changes y driver-reassignment confirma QR/precio/asiento/posición/historial conservados, revisiones concurrentes, notificaciones y permisos; guardas0043 protegen claims confirmados/retenidos y capacidad/layout. No se reconstruye el módulo.
+
+Brecha de prueba cubierta por `tests/reservation-preservation.test.mjs`: asiento4 comprado en van4; van2 y van4 con asiento4bloqueado rechazan preview y commit409, y D1 rechaza modificaciones directas, sin alterar snapshots de salida/slots/claims/layout/booking/historial. Van6 compatible permite cambio: IDs, claims exactos, posición, QR, tarifa y reserva confirmada intactos; horario/vehículo del boleto sincronizados. Repetir mismo comando no duplica historial; asiento4 sigue no revendible y asiento5 puede venderse. Prueba PASS9.660s (/tmp/reservation-preservation-directed.log).
+
+Sin cambios de frontend/backend, esquema, infraestructura o datos reales. No nuevas pruebas visuales locales porque UI idéntica y verificada15; conservar capturas y11navegadores locales de15. Se ejecuta suite completa129 y CI con11navegadores, sin reducir ni modificar suites previas. Pendientes: resultados completos, CI/deploy/health/10assets/Pages. Aceptación física independiente sigue pendiente.
