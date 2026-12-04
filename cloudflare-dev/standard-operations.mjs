@@ -1,4 +1,5 @@
 import {requireCapability,transactionCapability,transactionService} from './standard-organization-access.mjs';
+import {executionInput,odometerStatement,executionError} from './standard-execution.mjs';
 import {pageCursor,nextPage,cursorClause} from './standard-pagination.mjs';
 import {role,operate,visibleService} from './standard-permissions.mjs';
 import {prepareRoad,tripSnapshot,applyTripCommand,ROUTE_ID} from '../shared/trip-core.mjs';
@@ -64,8 +65,9 @@ export async function handleOperations(request,env,core){
    alerts:tracks.filter(t=>memberRole!=='driver').flatMap(t=>JSON.parse(t.state_json).alerts.filter(a=>a.status!=='closed').map(a=>({...a,tripId:t.id}))),
    history:await rows(db,'SELECT * FROM standard_operational_events WHERE operator_id=?'+(allowed?' AND entity_id IN(SELECT value FROM json_each(?))':'')+' ORDER BY at DESC LIMIT 100',allowed?[op,JSON.stringify([...allowed])]:[op]),notifications:'dentro de la app; sin WhatsApp automático',simulated:true};
  }
- if(path!=='/api/operations'||request.method!=='POST')throw failure('Método no permitido',405);
- const raw=await request.text();if(raw.length>8192)throw failure('Solicitud demasiado grande',413);
+ const executionView=path==='/api/operations/execution'&&request.method==='GET';
+ if(!executionView&&(path!=='/api/operations'||request.method!=='POST'))throw failure('Método no permitido',405);
+ const raw=executionView?JSON.stringify(Object.fromEntries(url.searchParams)):await request.text();if(raw.length>8192)throw failure('Solicitud demasiado grande',413);
  let b;try{b=JSON.parse(raw);}catch{throw failure('JSON no válido');}if(!b||typeof b!=='object')throw failure('Solicitud no válida');
  await role(db,user.id,b.operatorId,failure);
  if(b.action==='board'){const id=String(b.code||'').split(':')[1],kind=String(b.code).includes('CUSTOM')?'custom':'booking';const row=kind==='custom'?await stmt(db,'SELECT vehicle_id FROM standard_custom_bookings WHERE id=? AND operator_id=?',[id,b.operatorId]).first():await stmt(db,'SELECT m.vehicle_id,b.departure_id FROM standard_booking_details m JOIN bookings b ON b.id=m.booking_id WHERE m.booking_id=? AND m.operator_id=?',[id,b.operatorId]).first();await operate(db,user.id,b.operatorId,row?.vehicle_id,failure,row?.departure_id);return boardPassenger(env,{...core,actorUserId:user.id},b);}
@@ -79,6 +81,7 @@ export async function handleOperations(request,env,core){
  const operationVehicle=target.vehicle_id||(b.kind==='booking'?(await stmt(db,'SELECT vehicle_id FROM standard_booking_details WHERE booking_id=?',[b.id]).first())?.vehicle_id:null);
  const actorRole=await operate(db,user.id,b.operatorId,operationVehicle,failure,b.kind==='departure'?b.id:target.departure_id);
  const transactionGuard=()=>transactionService(db,user.id,b.operatorId,target.vehicle_id||operationVehicle,b.kind==='departure'?b.id:target.departure_id);
+ if(['start','finish'].includes(b.action)&&b.execution?.vehicleId!==undefined&&b.execution.vehicleId!==operationVehicle)throw failure('La unidad asignada cambió desde que abriste el formulario. Cierra y revisa el servicio.',409);
  if(b.action==='cancel'){
   if(actorRole==='driver')throw failure('La administración de la operadora gestiona las cancelaciones',403);
   if(b.kind==='booking')return core.cancelBooking(b.id);
@@ -101,33 +104,43 @@ export async function handleOperations(request,env,core){
  }
  if(b.kind==='booking'&&target.departure_id)throw failure('Controla la salida compartida, no el boleto individual');
  const existing=await stmt(db,`SELECT * FROM standard_tracking WHERE ${column}=?`,[target.id]).first();
+ if(executionView){
+  const vehicle=await stmt(db,'SELECT v.id,v.model,v.plate,p.odometer_km FROM vehicles v LEFT JOIN premium_vehicle_profiles p ON p.vehicle_id=v.id WHERE v.id=? AND v.operator_id=?',[operationVehicle,b.operatorId]).first();
+  return{vehicle,execution:existing?{initialKm:existing.initial_odometer_km,finalKm:existing.final_odometer_km,preparedAt:existing.prepared_at,startedAt:existing.started_at,finishedAt:existing.finished_at,initialNote:existing.initial_odometer_note,finalNote:existing.final_odometer_note,status:existing.service_status}:null};
+ }
  if(b.action==='start'){
   boardingWindow(env,target.depart_at||target.service_at,failure);
   if(existing){if(existing.service_status==='completed')throw failure('Servicio finalizado',409);return {liveId:existing.id,status:'running'};}
   if(!['published','confirmed'].includes(target.status))throw failure('Servicio no habilitado para iniciar',409);
+  const input=executionInput(b,'start',integer,failure);
   const id=crypto.randomUUID(),now=Date.now();
   const initial={id,routeId:ROUTE_ID,simulated:true,source:'simulator',status:'ready',anchorMeters:0,anchorAt:now,multiplier:1,revision:1,createdAt:now,updatedAt:now,expiresAt:null,alerts:[],events:[]};
   const mode=env.ALLOW_DEVELOPMENT_AUTH==='true'?'simulator':'operations';
   const state=mode==='simulator'?applyTripCommand(initial,{action:'start',requestId:crypto.randomUUID()},road,now):{id,status:'running',revision:1,source:'operations',alerts:[],events:[],createdAt:now,updatedAt:now};
-  const operations=[];
+  const operations=[transactionGuard()];
   if(b.kind==='departure')operations.push(stmt(db,"UPDATE departures SET status='running' WHERE id=? AND status='published'",[target.id]));
   if(b.kind==='custom')operations.push(stmt(db,"UPDATE standard_custom_bookings SET status='running' WHERE id=? AND status='confirmed'",[target.id]));
-  operations.push(stmt(db,`INSERT INTO standard_tracking(id,operator_id,${column},state_json,revision,mode) VALUES(?,?,?,?,?,?)`,[id,b.operatorId,target.id,JSON.stringify(state),state.revision,mode]),
+  operations.push(stmt(db,`INSERT INTO standard_tracking(id,operator_id,${column},state_json,revision,mode,execution_vehicle_id,started_by,started_at,prepared_at,initial_odometer_km,initial_odometer_note) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,[id,b.operatorId,target.id,JSON.stringify(state),state.revision,mode,operationVehicle,user.id,now,input.prepared?now:null,input.km,input.note]),
    stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) VALUES(?,?,?,?,?)",[target.id+':start',b.operatorId,b.kind,target.id,mode==='operations'?'service_started':'simulation_started']));
-  try{await db.batch(operations);}catch(error){const prior=await stmt(db,`SELECT id,service_status FROM standard_tracking WHERE ${column}=?`,[target.id]).first();if(prior){if(prior.service_status==='completed')throw failure('Servicio ya finalizado',409);return {liveId:prior.id,status:'running'};}if(String(error.message).includes('vehicle_already_running'))throw failure('Este vehículo tiene otro viaje en curso. Finalízalo antes de iniciar el siguiente.',409);if(String(error.message).includes('service_unavailable'))throw failure('Servicio actualizado en otra sesión',409);throw error;}
+  if(input.km!==null)operations.push(odometerStatement(db,stmt,operationVehicle,input.km));
+  try{await db.batch(operations);}catch(error){const mapped=executionError(error,failure);if(mapped!==error)throw mapped;const prior=await stmt(db,`SELECT id,service_status FROM standard_tracking WHERE ${column}=?`,[target.id]).first();if(prior){if(prior.service_status==='completed')throw failure('Servicio ya finalizado',409);return {liveId:prior.id,status:'running'};}if(String(error.message).includes('vehicle_already_running'))throw failure('Este vehículo tiene otro viaje en curso. Finalízalo antes de iniciar el siguiente.',409);if(String(error.message).includes('service_unavailable'))throw failure('Servicio actualizado en otra sesión',409);throw error;}
   return {liveId:id,status:'running',notice};
  }
  if(b.action==='finish'){
   if(!existing)throw failure('Inicia el servicio antes de finalizar',409);
   if(existing.service_status==='completed')return {status:'completed',liveId:existing.id};
+  const input=executionInput(b,'finish',integer,failure);
+  if(input.km!==null&&existing.initial_odometer_km!==null&&input.km<existing.initial_odometer_km)throw failure('El kilometraje final no puede ser menor al inicial',409);
+  const finishId=crypto.randomUUID();
   const next=JSON.parse(existing.state_json);next.status='arrived';if(existing.mode!=='operations')next.anchorMeters=road.totalMeters;next.anchorAt=Date.now();next.updatedAt=next.anchorAt;next.revision++;
-  const guard=`EXISTS(SELECT 1 FROM standard_tracking WHERE id=? AND service_status='completed' AND revision=?)`;
-  const operations=[stmt(db,"UPDATE standard_tracking SET service_status='completed',state_json=?,revision=? WHERE id=? AND revision=? RETURNING id",[JSON.stringify(next),next.revision,existing.id,existing.revision])];
-  if(b.kind==='departure')operations.push(stmt(db,`UPDATE departures SET status='completed' WHERE id=? AND ${guard}`,[target.id,existing.id,next.revision]));
-  if(b.kind==='custom')operations.push(stmt(db,`UPDATE standard_custom_bookings SET status='completed' WHERE id=? AND ${guard}`,[target.id,existing.id,next.revision]));
-  operations.push(stmt(db,`UPDATE standard_vehicle_slots SET active=0 WHERE ${column}=? AND ${guard}`,[target.id,existing.id,next.revision]),
-   stmt(db,`INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,?,?,? WHERE ${guard}`,[target.id+':finish',b.operatorId,b.kind,target.id,existing.mode==='operations'?'service_completed':'simulation_completed',existing.id,next.revision]));
-  const result=await db.batch(operations);if(result[0].results.length!==1)throw failure('Seguimiento cambió; reintenta finalizar',409);
+  const guard=`EXISTS(SELECT 1 FROM standard_tracking WHERE id=? AND service_status='completed' AND finish_command_id=?)`;
+  const operations=[transactionGuard(),stmt(db,"UPDATE standard_tracking SET service_status='completed',state_json=?,revision=?,finished_by=?,finished_at=?,final_odometer_km=?,final_odometer_note=?,finish_command_id=? WHERE id=? AND revision=? AND service_status='running' RETURNING id",[JSON.stringify(next),next.revision,user.id,next.updatedAt,input.km,input.note,finishId,existing.id,existing.revision])];
+  if(b.kind==='departure')operations.push(stmt(db,`UPDATE departures SET status='completed' WHERE id=? AND ${guard}`,[target.id,existing.id,finishId]));
+  if(b.kind==='custom')operations.push(stmt(db,`UPDATE standard_custom_bookings SET status='completed' WHERE id=? AND ${guard}`,[target.id,existing.id,finishId]));
+  operations.push(stmt(db,`UPDATE standard_vehicle_slots SET active=0 WHERE ${column}=? AND ${guard}`,[target.id,existing.id,finishId]),
+   stmt(db,`INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,?,?,? WHERE ${guard}`,[target.id+':finish',b.operatorId,b.kind,target.id,existing.mode==='operations'?'service_completed':'simulation_completed',existing.id,finishId]));
+  if(input.km!==null)operations.push(odometerStatement(db,stmt,existing.execution_vehicle_id||operationVehicle,input.km,guard,[existing.id,finishId]));
+  let result;try{result=await db.batch(operations);}catch(error){throw executionError(error,failure);}if(result[1].results.length!==1)throw failure('Seguimiento cambió; reintenta finalizar',409);
   return {status:'completed',liveId:existing.id};
  }
  throw failure('Acción no válida');

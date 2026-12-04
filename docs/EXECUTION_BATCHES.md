@@ -108,3 +108,7 @@ B1 EN PRUEBAS: calendario navegable/rango dinámico y paginación implementados,
 
 
 Cobertura reutilizable detallada y brechas confirmadas: [EXISTING_FUNCTIONAL_COVERAGE](EXISTING_FUNCTIONAL_COVERAGE.md). Incluye aclaración de pruebas ya existentes/solapadas, sin eliminar ninguna.
+
+
+## Incremento B3 — 4 diciembre
+Preparación, horas/actores y odómetro por servicio EN PRUEBAS; relación/estado individual en remaining-task-map y evidencia única docs/SERVICE_EXECUTION.md. Regresión y CI/deploy del hito en curso; aceptación física independiente.

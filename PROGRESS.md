@@ -1,3 +1,7 @@
+# Bloque activo B3-EJECUCION-GPS · EN PRUEBAS
+
+Preparación y odómetro conectados al viaje; reutilización de flota/GPS, sin cambios en V2/Pages. Evidencia única docs/SERVICE_EXECUTION.md. Regresión135casos en curso; publicación mediante CI de la misma rama.
+
 # Bloque activo B1-CALENDARIO
 
 Nueva metodología04dic: ejecución por bloques,171tareas conservadas/76restantes trazadas; aceptación física08.17pendiente sin bloquear software. Reutilizar129pruebas/11navegadores y evidencia por producto sin cambios; regresión completa/CI por bloque funcional, sin eliminar suites. B1calendario EN DESARROLLO. Ver docs/EXECUTION_BATCHES.md.
@@ -672,3 +676,7 @@ Inicio07.07/07.08: ida/regreso individual voluntario, publicación conjunta ató
 
 ## 2026-12-04 — Metodología por bloques y calendario publicado
 AGENTS/EXECUTION_BATCHES conservan171tareas/GROUND y separan aceptación física.09.01–09.12 software validado conjuntamente: fuente bb0a00a21c4788593bbab31086209f98f0ffc13a, local131/131PASS, CI47351723014 verify145105622292/deploy145110829224 SUCCESS,11navegadores. Health y12assets exactos; Pages intacto. Evidencia única docs/CALENDAR_EXECUTION.md; cobertura reutilizable/brechas en docs/EXISTING_FUNCTIONAL_COVERAGE.md.12.18 y aceptación física pendientes; continuar B3/B4 sin reconstruir B2 existente.
+
+
+## 2026-12-04 — B3 ejecución por servicio · EN PRUEBAS
+Incremento11.01/02/03/14–17 y13.09 sobre flota/GPS existentes: preparación, lecturas/notas y horas/actores con guardas atómicas; migración aditiva0049. Dirigidas4PASS y dependencias2PASS; workspacePASS131.062s, Alpha/presentación2PASS90.345s. Regresión general y publicación pendientes. Evidencia única docs/SERVICE_EXECUTION.md; GPS físico/H8 y resto de B3/B4 no se certifican por asociación.

@@ -460,8 +460,8 @@
     {
       "id": "11.01",
       "title": "Kilometraje inicial",
-      "formal_status": "AUDITADA",
-      "classification": "brecha confirmada: odómetro de flota existente; falta lectura inicial dentro del inicio operativo",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -472,15 +472,17 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "11.02",
       "title": "Confirmar vehículo y preparación",
-      "formal_status": "AUDITADA",
-      "classification": "parcial: inicio operativo funciona; falta confirmación/preparación contextual antes de iniciar",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -491,15 +493,17 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "11.03",
       "title": "Iniciar viaje y hora real",
-      "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -510,9 +514,11 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "PENDIENTE"
+      "human_acceptance": "PENDIENTE",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "11.04",
@@ -707,8 +713,8 @@
     {
       "id": "11.14",
       "title": "Finalizar y hora de llegada",
-      "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -719,15 +725,17 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "11.15",
       "title": "Kilometraje final",
-      "formal_status": "AUDITADA",
-      "classification": "brecha confirmada: falta lectura final por viaje; perfil/registro de odómetro de flota ya existe",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -738,15 +746,17 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "11.16",
       "title": "Cerrar seguimiento público",
-      "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -757,15 +767,17 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "11.17",
       "title": "Historial de conductor y vehículo",
-      "formal_status": "AUDITADA",
-      "classification": "parcial: historial vehículo/odómetro/GPS existente; falta vincular lecturas manuales a inicio/fin del viaje",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -776,9 +788,11 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "12.01",
@@ -1230,8 +1244,8 @@
     {
       "id": "13.09",
       "title": "Kilometraje e historial",
-      "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento de ejecución conectado; reutiliza GPS y flota; aceptación física separada",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -1242,9 +1256,11 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "EN PRUEBAS: ejecución con preparación/odómetro, guardas atómicas y pruebas dirigidas; regresión y publicación pendientes"
     },
     {
       "id": "13.10",

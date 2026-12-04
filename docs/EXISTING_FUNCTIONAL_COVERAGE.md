@@ -42,3 +42,7 @@ Dependencia técnica para B3: start/finish de standard-operations preparan cambi
 ## Arrastres anteriores al corte
 
 Los76IDs desde08.17 no certifican automáticamente los95anteriores. Conservar la cobertura parcial de asignaciones privadas/personalizadas sin salida descrita en ASSIGNMENT_STATUS, HABITUAL_DRIVER y DRIVER_PERIODS. La deuda09.03-PAG sí queda cubierta por la paginación del calendarioB1. Revisar únicamente esos arrastres concretos, sin repetir la auditoría completa.
+
+
+## Incremento B3 de esta sesión
+Las brechas de preparación y lecturas por viaje se implementan en docs/SERVICE_EXECUTION.md, EN PRUEBAS con guardas y formulario compartido. Las estimaciones GPS existentes son de consulta, no se aplican al perfil manual. La clasificación anterior se conserva como base; este incremento no certifica H8 ni toda gestión empresarial.
