@@ -694,7 +694,7 @@
     {
       "id": "11.13",
       "title": "Gastos e incidencias",
-      "formal_status": "AUDITADA",
+      "formal_status": "EN DESARROLLO",
       "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
@@ -708,7 +708,8 @@
         "cloudflare-dev/tests/premium.test.mjs",
         "docs/ENTERPRISE_PILOT.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "Gastos empresariales existentes; falta registro de novedades/gastos vinculado al viaje y acceso operativo del conductor"
     },
     {
       "id": "11.14",
@@ -865,8 +866,8 @@
     {
       "id": "12.05",
       "title": "Ausencias y vacaciones",
-      "formal_status": "AUDITADA",
-      "classification": "ausente en inventario acotado: ausencias/vacaciones y su integración con asignaciones",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
       "batch": "B4-EMPRESA",
       "sources": [
         "cloudflare-dev/premium-enterprise.mjs",
@@ -875,9 +876,11 @@
       "evidence": [
         "docs/ENTERPRISE_PILOT.md",
         "cloudflare-dev/tests/enterprise.test.mjs",
-        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
     },
     {
       "id": "12.06",
@@ -916,8 +919,8 @@
     {
       "id": "12.08",
       "title": "Rendimiento vehicular",
-      "formal_status": "AUDITADA",
-      "classification": "parcial según alcance: módulos existentes; verificar métricas/liquidaciones; SRI/IESS/pagos reales no habilitados",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
       "batch": "B4-EMPRESA",
       "sources": [
         "cloudflare-dev/premium-enterprise.mjs",
@@ -926,9 +929,11 @@
       "evidence": [
         "docs/ENTERPRISE_PILOT.md",
         "cloudflare-dev/tests/enterprise.test.mjs",
-        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
     },
     {
       "id": "12.09",
@@ -967,8 +972,8 @@
     {
       "id": "12.11",
       "title": "Liquidaciones a propietarios y conductores",
-      "formal_status": "AUDITADA",
-      "classification": "parcial según alcance: módulos existentes; verificar métricas/liquidaciones; SRI/IESS/pagos reales no habilitados",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
       "batch": "B4-EMPRESA",
       "sources": [
         "cloudflare-dev/premium-enterprise.mjs",
@@ -977,9 +982,11 @@
       "evidence": [
         "docs/ENTERPRISE_PILOT.md",
         "cloudflare-dev/tests/enterprise.test.mjs",
-        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
     },
     {
       "id": "12.12",
@@ -1018,7 +1025,7 @@
     {
       "id": "12.14",
       "title": "Facturación",
-      "formal_status": "AUDITADA",
+      "formal_status": "BLOQUEADA",
       "classification": "parcial: documentos/JSON existentes; falta adaptador SRI/firma, además de certificado/configuración externos",
       "batch": "B4-EMPRESA",
       "sources": [
@@ -1031,7 +1038,8 @@
         "cloudflare-dev/tests/enterprise-local.e2e.mjs"
       ],
       "human_acceptance": "no es bloqueo del criterio software",
-      "external_acceptance": "SRI/certificado/credenciales pendientes; no activar integración fiscal real"
+      "external_acceptance": "SRI/certificado/credenciales pendientes; no activar integración fiscal real",
+      "software_status": "Preparación existente; falta adaptador/firma SRI y configuración/certificado externos; no factura autorizada"
     },
     {
       "id": "12.15",
@@ -1070,8 +1078,8 @@
     {
       "id": "12.17",
       "title": "Productividad y rentabilidad",
-      "formal_status": "AUDITADA",
-      "classification": "parcial según alcance: módulos existentes; verificar métricas/liquidaciones; SRI/IESS/pagos reales no habilitados",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
       "batch": "B4-EMPRESA",
       "sources": [
         "cloudflare-dev/premium-enterprise.mjs",
@@ -1080,15 +1088,17 @@
       "evidence": [
         "docs/ENTERPRISE_PILOT.md",
         "cloudflare-dev/tests/enterprise.test.mjs",
-        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
     },
     {
       "id": "12.18",
       "title": "Capas empresariales en calendario",
-      "formal_status": "AUDITADA",
-      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
       "batch": "B1-CALENDARIO",
       "sources": [
         "cloudflare-dev/standard-pilot.mjs",
@@ -1097,9 +1107,11 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/COMPANY_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
     },
     {
       "id": "13.01",

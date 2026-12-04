@@ -115,3 +115,6 @@ Preparación, horas/actores y odómetro por servicio EN PRUEBAS; relación/estad
 
 
 Cierre del incremento B3: preparación/lecturas y guardas VALIDADA(software), fuente8694184/CI47411319451 y deploy confirmados;135backend+11suites. Evidencia única docs/SERVICE_EXECUTION.md. Aceptación física/alcance restante separados; continuar B4.
+
+
+B4 incremento publicado/validado: ebb959d/CI47441613095,138backend/11suites, schema0051. Evidencia única docs/COMPANY_EXECUTION.md. Continuar11.13 y arrastres privados antes de B5; SRI/aceptaciones humanas separados.
