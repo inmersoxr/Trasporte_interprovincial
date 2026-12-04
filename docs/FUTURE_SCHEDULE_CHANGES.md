@@ -50,10 +50,15 @@ URL: https://rutasec-web-dev.drbrownlabs.workers.dev/pilot/
 Siguiente08.16.
 
 
-## 08.16 — Conservar reservas al modificar · EN PRUEBAS
+## 08.16 — Conservar reservas al modificar · VALIDADA(software)
 
 Reutiliza íntegramente el producto desplegado15. Revisión acotada de aserciones en future-schedule-changes, service-changes y driver-reassignment confirma QR/precio/asiento/posición/historial conservados, revisiones concurrentes, notificaciones y permisos; guardas0043 protegen claims confirmados/retenidos y capacidad/layout. No se reconstruye el módulo.
 
 Brecha de prueba cubierta por `tests/reservation-preservation.test.mjs`: asiento4 comprado en van4; van2 y van4 con asiento4bloqueado rechazan preview y commit409, y D1 rechaza modificaciones directas, sin alterar snapshots de salida/slots/claims/layout/booking/historial. Van6 compatible permite cambio: IDs, claims exactos, posición, QR, tarifa y reserva confirmada intactos; horario/vehículo del boleto sincronizados. Repetir mismo comando no duplica historial; asiento4 sigue no revendible y asiento5 puede venderse. Prueba PASS9.660s (/tmp/reservation-preservation-directed.log).
 
-Sin cambios de frontend/backend, esquema, infraestructura o datos reales. No nuevas pruebas visuales locales porque UI idéntica y verificada15; conservar capturas y11navegadores locales de15. Se ejecuta suite completa129 y CI con11navegadores, sin reducir ni modificar suites previas. Pendientes: resultados completos, CI/deploy/health/10assets/Pages. Aceptación física independiente sigue pendiente.
+Sin cambios de frontend/backend, esquema, infraestructura o datos reales. No nuevas pruebas visuales locales porque UI idéntica y verificada15; conservar capturas y11navegadores locales de15. Se ejecuta suite completa129 y CI con11navegadores, sin reducir ni modificar suites previas. Resultados completos y CI/deploy/health/10assets/Pages comprobados. Aceptación física independiente sigue pendiente.
+
+
+08.16 VALIDADA(software): fuente de pruebasb645b10cd5300eafbc8629252153fb1b36e88201 / Actions47261863508 verify144802988327 y deploy144805555115 SUCCESS;129backend+11navegadores. Local129/129PASS661.766s; CI129/129PASS146.850s. Producto/UI/esquema idénticos a15;0048/workspace-future-changes-v1/D1/R2true/paymentsdisabled/diez assets exactos/Pages intacto. Evidencia única docs/FUTURE_SCHEDULE_CHANGES.md, sección08.16.
+
+Prueba dirigida PASS9.660s. Comparación del producto con fuente15: única diferencia bajo cloudflare-dev es el nuevo archivo de pruebas, sin alteraciones funcionales ni visuales. Se reutiliza evidencia visual15; CIejecutó129casos y11navegadores completos. Publicación ejecutada y comprobación pública repetida: salud0048 y diez assets byteexactos; PagesSHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17 intacto. Sin restauración; restore-check omitido. Siguiente08.17 real; no sustituir aceptación física por fixtures.
