@@ -509,3 +509,6 @@ Resultados verificables y pendientes en [GROUP_SCHEDULE_TEMPLATES](docs/GROUP_SC
 
 
 08.14 VALIDADA(software): fuentede7b5a57f1aa0178dbe79c100dcdc31956cd001f / Actions47234124481 verify144708597374 y deploy144712228085 SUCCESS;126backend+11navegadores. Local126/126PASS748.195s; CI126/126PASS131.964s; workspace final117.603s.0048/workspace-instance-changes-v1/D1/R2true/paymentsdisabled/nueve assets exactos/Pages intacto. Evidencia única docs/RECURRING_INSTANCE_CHANGES.md.
+
+
+08.15 EN PRUEBAS: edición de futuras salidas publicadas por periodo/horario/unidad, revisión sin escrituras y guardado individual existente con resultados/retry idempotente. Plantilla y finalizadas intactas.2API PASS14.209s;11navegadores localesPASS, workspace final126.473s con respuesta perdida tras commit y reapertura del nuevo horario. Sin esquema/infra nuevos. Evidencia única docs/FUTURE_SCHEDULE_CHANGES.md; suite backend completa y CI/deploy pendientes.

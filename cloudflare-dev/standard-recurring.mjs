@@ -69,7 +69,17 @@ export async function handleRecurring(request, env, core) {
     return {schedule:present(row)};
   }
   if (request.method === 'GET') {
-    if (item && item !== 'preview') return one(item);
+    if (item && item !== 'preview') {
+      const result=await one(item);if(!url.searchParams.has('includeDepartures'))return result;if(url.searchParams.get('includeDepartures')!=='1')throw failure('Consulta de salidas no válida');
+      const from=url.searchParams.get('from'),to=url.searchParams.get('to'),start=calendarDate(from,'Fecha inicial'),end=calendarDate(to,'Fecha final');if(end<start||end-start>=90*DAY)throw failure('Selecciona un periodo de hasta90días');
+      const departures=await rows(db,`SELECT d.*,v.model AS vehicle,v.plate,COALESCE((sl.ends_at-sl.starts_at)/60000,?) AS duration_minutes,dr.driver_name,
+        (SELECT COUNT(*) FROM bookings b WHERE b.departure_id=d.id AND b.status IN('confirmed','payment_pending')) AS reservationCount,
+        EXISTS(SELECT 1 FROM standard_passengers p JOIN bookings b ON b.id=p.booking_id WHERE b.departure_id=d.id AND p.boarded_at IS NOT NULL) AS hasBoarded
+        FROM departures d JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN standard_vehicle_slots sl ON sl.departure_id=d.id LEFT JOIN standard_departure_drivers dr ON dr.departure_id=d.id
+        WHERE d.schedule_id=? AND d.depart_at>=? AND d.depart_at<? ORDER BY d.depart_at,d.id LIMIT 91`,[result.schedule.duration_minutes,item,new Date(start+18000000).toISOString(),new Date(end+DAY+18000000).toISOString()]);
+      if(departures.length>90)throw failure('Este periodo tiene más de90salidas. Acorta las fechas para revisarlas.',413);
+      return{...result,departures:departures.map(d=>({...d,eligible:d.status==='published'&&Date.parse(d.depart_at)>Date.now()&&!d.hasBoarded})),range:{from,to}};
+    }
     if (item) throw failure('Método no permitido',405);
     const op = url.searchParams.get('operatorId'); await owner(db,user.id,op);
     const now = new Date().toISOString();

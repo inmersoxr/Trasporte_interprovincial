@@ -15,5 +15,5 @@ export async function prepareDriverChange(db,user,departure,vehicle,body,at,dura
   if(id)operations.push(stmt(db,`INSERT INTO standard_departure_drivers(departure_id,operator_id,driver_id,driver_name,assigned_by) SELECT ?,?,?,?,? WHERE ${guard} ON CONFLICT(departure_id) DO UPDATE SET driver_id=excluded.driver_id,driver_name=excluded.driver_name,assigned_by=excluded.assigned_by,assigned_at=CURRENT_TIMESTAMP`,[departure.id,departure.operator_id,id,name,user.id,...args]));
   else if(current)operations.push(stmt(db,'DELETE FROM standard_departure_drivers WHERE departure_id=? AND '+guard,[departure.id,...args]));
  }
- return{override,suppress,operations};
+ return{override,suppress,operations,driverName:name,driverNameBefore:current?.driver_name||null};
 }
