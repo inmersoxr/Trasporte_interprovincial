@@ -79,6 +79,7 @@ export async function command(db, user, body, kind, operations, entityId) {
     const saved = await stmt(db, 'SELECT * FROM standard_commands WHERE user_id=? AND request_id=?', [user.id, body.requestId]).first();
     if (saved?.kind === kind && saved.fingerprint === fingerprint) return saved.entity_id;
     if(String(error.message).includes('organization_permission_changed'))throw failure('Tu acceso cambió antes de guardar. Actualiza tu sesión.',403);
+    if(String(error.message).includes('absence_conflict'))throw failure('La persona tiene una ausencia o vacaciones en ese horario. Revisa sus asignaciones.',409);
     if(String(error.message).includes('trip_driver_conflict'))throw failure('El conductor ya tiene otro viaje en ese horario',409);
     if(String(error.message).includes('driver_scope'))throw failure('Selecciona un conductor activo de tu empresa',403);
     if(String(error.message).includes('trip_staff_conflict'))throw failure('La persona responsable ya tiene otro viaje en ese horario',409);

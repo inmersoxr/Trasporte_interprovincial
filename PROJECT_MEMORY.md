@@ -648,3 +648,7 @@ Incremento11.01/02/03/14–17 y13.09 sobre flota/GPS existentes: preparación, l
 
 ## 2026-12-04 — Incremento B3 publicado · software VALIDADA
 Fuente8694184; local135/135PASS767.516s, CI backend135/135PASS216.527s y11suites de navegador. Actions47411319451 verify145315276648/deploy145320455550 SUCCESS. Health service-execution-v1/schema0049, D1/R2true/pagosdeshabilitados,14assets exactos y Pages intacto. Evidencia única docs/SERVICE_EXECUTION.md + docs/evidence/execution-batch/deployment.json. Preparación/lecturas por servicio implementadas; H8/GPS físico y resto de alcance integral pendientes. Siguiente bloque B4 según CURRENT_STATE.
+
+
+## 2026-12-04 — B4 gestión empresarial · EN PRUEBAS
+Ausencias/vacaciones, capas empresariales y distribución interna de liquidaciones implementadas; migraciones aditivas0050/0051. Evidencia única docs/COMPANY_EXECUTION.md y capturas docs/evidence/company-batch. Dirigidas y recorrido empresarial ampliado PASS; regresión138 y CI/deploy pendientes. Continuar todos los bloques autorizados, separando revisión humana/SRI y arrastres privados.

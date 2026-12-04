@@ -12,18 +12,20 @@ export async function requireCapability(db,userId,operatorId,capability,failure)
 export async function organizationAccessEndpoint(request,env,c){if(request.method!=='GET')throw c.failure('Método no permitido',405);const user=await c.identity(request),op=new URL(request.url).searchParams.get('operatorId');return organizationAccess(env.DB,user.id,op,c.failure);}
 export function enterpriseCapability(path,method,kind){
  if(method==='GET'){
-  if(path===''||path==='/')return null;
+  if(path===''||path==='/'||path==='/calendar')return null;
   if(path==='/fleet')return 'fleet.track';if(path==='/vehicle-history')return 'vehicle.history.read';
+  if(path==='/settlement-allocations')return 'finance.read';
+  if(path==='/absences')return 'shifts.write';
   if(path==='/report')return 'reports.read';if(path==='/issuer'||path==='/document-payments'||path.startsWith('/fiscal/'))return 'finance.read';
   if(path==='/payroll-lines')return 'payroll.write';if(path==='/page')return({employees:'employees.basic',partners:'customers.write',documents:'finance.read',shifts:'shifts.write',payroll:'payroll.write'})[kind];
  }else if(method==='POST'){
   if(['/employees','/employee-update','/employee-status'].includes(path))return 'employees.write';
   if(['/partners','/partner-update'].includes(path))return 'customers.write';
-  if(['/shifts','/shift-state'].includes(path))return 'shifts.write';
+  if(['/shifts','/shift-state','/absences','/absence-cancel'].includes(path))return 'shifts.write';
   if(['/payroll','/payroll-post','/payroll-void'].includes(path))return 'payroll.write';
   if(['/component-plans','/component-plan-update'].includes(path))return 'maintenance.write';
   if(path==='/direct-sale')return 'sales.write';
-  if(['/issuer','/documents','/document-update','/payments','/document-void','/settlements','/settlement-state','/fiscal-submit'].includes(path))return 'finance.write';
+  if(['/settlement-allocate','/settlement-allocation-remove','/issuer','/documents','/document-update','/payments','/document-void','/settlements','/settlement-state','/fiscal-submit'].includes(path))return 'finance.write';
  }
  return undefined;
 }
