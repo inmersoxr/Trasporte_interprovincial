@@ -1,3 +1,7 @@
+# Tarea activa — 08.17 · BLOQUEADA por identificación de recursos reales
+
+08.17 BLOQUEADA(datos/elección reales): generador4unidades/56salidas ya comprobado y desplegado; falta identificar operadora, cuatro vehículos/conductores y semana elegida. No se afirma ausencia de registros; no se publicaron viajes presembrados. PLAN321 exige recursos reales;09.01dependeFase08validada. Solicitud de datos pendiente por async. Evidencia única docs/REAL_PILOT_WEEK.md; sin código/migración/despliegue nuevo.
+
 # Tarea activa — 08.17 · PENDIENTE
 
 08.16 VALIDADA(software): fuente de pruebasb645b10cd5300eafbc8629252153fb1b36e88201 / Actions47261863508 verify144802988327 y deploy144805555115 SUCCESS;129backend+11navegadores. Local129/129PASS661.766s; CI129/129PASS146.850s. Producto/UI/esquema idénticos a15;0048/workspace-future-changes-v1/D1/R2true/paymentsdisabled/diez assets exactos/Pages intacto. Evidencia única docs/FUTURE_SCHEDULE_CHANGES.md, sección08.16.
