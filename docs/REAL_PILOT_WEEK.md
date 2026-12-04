@@ -28,3 +28,8 @@ Sin datos/elección reales no se publicaron viajes, no se sustituyeron registros
 
 Aplicación: https://rutasec-web-dev.drbrownlabs.workers.dev/pilot/
 Última revisión pública verificada: workspace-future-changes-v1, esquema0048, D1/R2true, pagos reales deshabilitados, diez assets exactos y Pages intacto. Esta tarea solo documenta evidencia y bloqueo; no requiere nueva migración ni despliegue.
+
+
+## Instrucción posterior del propietario — 2026-12-04
+
+La validación humana de esta tarea sigue pendiente y no se sustituye por fixtures. El propietario autorizó explícitamente continuar desarrollo, pruebas y despliegue del software independiente: esta aceptación real ya no bloquea calendario ni las fases restantes. AGENTS.md y docs/EXECUTION_BATCHES.md establecen ejecución agrupada, dependencias técnicas y evidencia reutilizable. Los párrafos históricos que bloqueaban09porH5quedan sustituidos por esta instrucción; se conservan como historial.

@@ -1,3 +1,7 @@
+# Bloque activo B1-CALENDARIO
+
+Nueva metodología04dic: ejecución por bloques,171tareas conservadas/76restantes trazadas; aceptación física08.17pendiente sin bloquear software. Reutilizar129pruebas/11navegadores y evidencia por producto sin cambios; regresión completa/CI por bloque funcional, sin eliminar suites. B1calendario EN DESARROLLO. Ver docs/EXECUTION_BATCHES.md.
+
 # Tarea activa — 08.17 · BLOQUEADA por identificación de recursos reales
 
 08.17 BLOQUEADA(datos/elección reales): generador4unidades/56salidas ya comprobado y desplegado; falta identificar operadora, cuatro vehículos/conductores y semana elegida. No se afirma ausencia de registros; no se publicaron viajes presembrados. PLAN321 exige recursos reales;09.01dependeFase08validada. Solicitud de datos pendiente por async. Evidencia única docs/REAL_PILOT_WEEK.md; sin código/migración/despliegue nuevo.

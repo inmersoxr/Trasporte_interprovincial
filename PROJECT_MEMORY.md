@@ -1,3 +1,7 @@
+# Bloque activo B1-CALENDARIO
+
+Nueva metodología04dic: ejecución por bloques,171tareas conservadas/76restantes trazadas; aceptación física08.17pendiente sin bloquear software. Reutilizar129pruebas/11navegadores y evidencia por producto sin cambios; regresión completa/CI por bloque funcional, sin eliminar suites. B1calendario EN DESARROLLO. Ver docs/EXECUTION_BATCHES.md.
+
 # Continuidad — 08.13 en pruebas
 
 Copia de programaciones completas sobre el sistema actual. Evidencia única: docs/GROUP_SCHEDULE_TEMPLATES.md; estado operativo: CURRENT_STATE.md. Sin migración ni infraestructura nueva.

@@ -468,3 +468,8 @@ Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f 
 
 
 08.17 BLOQUEADA(datos/elección reales): generador4unidades/56salidas ya comprobado y desplegado; falta identificar operadora, cuatro vehículos/conductores y semana elegida. No se afirma ausencia de registros; no se publicaron viajes presembrados. PLAN321 exige recursos reales;09.01dependeFase08validada. Solicitud de datos pendiente por async. Evidencia única docs/REAL_PILOT_WEEK.md; sin código/migración/despliegue nuevo.
+
+
+## Ejecución vigente por bloques — 2026-12-04
+
+Por autorización directa del propietario: docs/EXECUTION_BATCHES.md agrupa las76tareas restantes sin eliminar las171ni GROUND. Las dependencias de fase son técnicas para el software;08.17y aceptación física/externa pendientes no bloquean desarrollar/probar/publicar B1–B5. Conservar aceptación integral pendiente y criterios originales. No repetir ciclos completos por casilla.

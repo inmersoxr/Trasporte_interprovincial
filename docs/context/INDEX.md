@@ -1,3 +1,5 @@
+> Ejecución vigente: [bloques y brechas reales](../EXECUTION_BATCHES.md), [mapa de76tareas](remaining-task-map.json). Reutilizar evidencia, separar validación física y no repetir ciclos por ID; AGENTS.md tiene autoridad actual.
+
 # Índice de contexto selectivo
 
 Este índice es una ruta de lectura excepcional, no una lista de documentos obligatorios ni un nuevo plan. La ficha activa de CURRENT_STATE.md tiene prioridad. Las filas no relacionadas con la tarea están fuera de contexto. Abrir solo la fila necesaria. Buscar por ID/título con rg/grep y leer rangos breves. Si una referencia histórica contiene órdenes incompatibles, aplicar la instrucción directa más reciente y AGENTS.md. No volver a ejecutar pruebas/auditorías anteriores sin motivo; sí mantener todos los comandos, suites y regresiones exigidos actualmente; no reducir su ejecución.
