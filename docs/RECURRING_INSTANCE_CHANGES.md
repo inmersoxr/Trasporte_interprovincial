@@ -1,6 +1,6 @@
 # 08.14 — Cambiar o cancelar una instancia
 
-Estado: EN PRUEBAS. Cambios aún sin publicar.
+Estado: VALIDADA(software). Fuente de7b5a57f1aa0178dbe79c100dcdc31956cd001f, Actions47234124481 verify y deploy SUCCESS.
 
 ## Reutilización y alcance
 
@@ -24,11 +24,22 @@ Primer intento del caso de carrera falló en preparación: asignación de conduc
 
 Workspace ampliado PASS141.548s antes del ajuste final de revisión/cierre: confirma conservar salida, error503/reintento, cancelación con reserva, dos fechas restantes publicadas y programación activa; capturas360/390/1280 y acción visible sin desbordamiento. Repetición sobre build final PASS117.603s; capturas revisadas y acción principal accesible en360/390/1280.
 
-Diez navegadores adicionales PASS: Alpha, correo, plataforma, GPS emulado, identidad, gestión, piloto, presentación, GROUND y equipo. Suite backend completa126esperadas en curso; no sustituye dispositivos/GPS físicos.
+Diez navegadores adicionales PASS: Alpha, correo, plataforma, GPS emulado, identidad, gestión, piloto, presentación, GROUND y equipo. Suite backend completa PASS126/126, cero fallos/omitidas, 748.195s; no sustituye dispositivos/GPS físicos.
 
-## Pendiente de cierre
+## Cierre
 
-Pendientes: suite backend completa, commit, CI, despliegue real y health/archivos/Pages. Revisión prevista `workspace-instance-changes-v1`, esquema0048. Rollback: versión anterior de aplicación, sin restauración o eliminación de datos. No coste adicional de infraestructura.
+CI, despliegue real y health/archivos/Pages comprobados. Revisión prevista `workspace-instance-changes-v1`, esquema0048. Rollback: versión anterior de aplicación, sin restauración o eliminación de datos. No coste adicional de infraestructura.
 
 
 Capturas finales: [móvil](evidence/08.14/instance-cancellation-390.png), [escritorio](evidence/08.14/instance-cancellation-1280.png). Interacción real de navegador, no sustituyen aceptación con teléfonos/vehículos físicos.
+
+
+Backend local completo PASS126/126, 748.195s (/tmp/instance-changes-full.log). No se redujeron suites ni aserciones. Fuente de7b5a57f1aa0178dbe79c100dcdc31956cd001f, Actions47234124481.
+
+
+08.14 VALIDADA(software): fuentede7b5a57f1aa0178dbe79c100dcdc31956cd001f / Actions47234124481 verify144708597374 y deploy144712228085 SUCCESS;126backend+11navegadores. Local126/126PASS748.195s; CI126/126PASS131.964s; workspace final117.603s.0048/workspace-instance-changes-v1/D1/R2true/paymentsdisabled/nueve assets exactos/Pages intacto. Evidencia única docs/RECURRING_INSTANCE_CHANGES.md.
+
+Health público: schema0048_recurring_returns, revisionworkspace-instance-changes-v1, D1/R2true, paymentsdisabled. Nueve assets exactos. PagesSHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17 intacto. Restore-check omitido, no restauración ejecutada. Aceptación con teléfonos/vehículos físicos pendiente.
+
+URL: https://rutasec-web-dev.drbrownlabs.workers.dev/pilot/
+Siguiente08.15.
