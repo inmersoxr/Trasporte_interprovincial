@@ -644,3 +644,7 @@ AGENTS/EXECUTION_BATCHES conservan171tareas/GROUND y separan aceptación física
 
 ## 2026-12-04 — B3 ejecución por servicio · EN PRUEBAS
 Incremento11.01/02/03/14–17 y13.09 sobre flota/GPS existentes: preparación, lecturas/notas y horas/actores con guardas atómicas; migración aditiva0049. Dirigidas4PASS y dependencias2PASS; workspacePASS131.062s, Alpha/presentación2PASS90.345s. Regresión general y publicación pendientes. Evidencia única docs/SERVICE_EXECUTION.md; GPS físico/H8 y resto de B3/B4 no se certifican por asociación.
+
+
+## 2026-12-04 — Incremento B3 publicado · software VALIDADA
+Fuente8694184; local135/135PASS767.516s, CI backend135/135PASS216.527s y11suites de navegador. Actions47411319451 verify145315276648/deploy145320455550 SUCCESS. Health service-execution-v1/schema0049, D1/R2true/pagosdeshabilitados,14assets exactos y Pages intacto. Evidencia única docs/SERVICE_EXECUTION.md + docs/evidence/execution-batch/deployment.json. Preparación/lecturas por servicio implementadas; H8/GPS físico y resto de alcance integral pendientes. Siguiente bloque B4 según CURRENT_STATE.

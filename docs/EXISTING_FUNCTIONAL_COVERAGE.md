@@ -46,3 +46,6 @@ Los76IDs desde08.17 no certifican automáticamente los95anteriores. Conservar la
 
 ## Incremento B3 de esta sesión
 Las brechas de preparación y lecturas por viaje se implementan en docs/SERVICE_EXECUTION.md, EN PRUEBAS con guardas y formulario compartido. Las estimaciones GPS existentes son de consulta, no se aplican al perfil manual. La clasificación anterior se conserva como base; este incremento no certifica H8 ni toda gestión empresarial.
+
+
+Cierre del incremento B3: preparación/lecturas y guardas VALIDADA(software), fuente8694184/CI47411319451 y deploy confirmados;135backend+11suites. Evidencia única docs/SERVICE_EXECUTION.md. Aceptación física/alcance restante separados; continuar B4.

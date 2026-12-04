@@ -112,3 +112,6 @@ Cobertura reutilizable detallada y brechas confirmadas: [EXISTING_FUNCTIONAL_COV
 
 ## Incremento B3 — 4 diciembre
 Preparación, horas/actores y odómetro por servicio EN PRUEBAS; relación/estado individual en remaining-task-map y evidencia única docs/SERVICE_EXECUTION.md. Regresión y CI/deploy del hito en curso; aceptación física independiente.
+
+
+Cierre del incremento B3: preparación/lecturas y guardas VALIDADA(software), fuente8694184/CI47411319451 y deploy confirmados;135backend+11suites. Evidencia única docs/SERVICE_EXECUTION.md. Aceptación física/alcance restante separados; continuar B4.

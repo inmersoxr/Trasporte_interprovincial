@@ -1,6 +1,6 @@
 # B3 — Preparación y kilometraje por servicio
 
-Estado: EN PRUEBAS. Base `1a91674`; rama `codex/cloudflare-standard-junior`. Incremento de las brechas de B3, sin reconstruir reservas, embarques, GPS ni flota. IDs de esta entrega: 11.01, 11.02, 11.03 (software), 11.14–11.17 y cobertura compartida de 13.09. No declara completa la fase 11 ni la aceptación física H8/13.08.
+Estado del incremento: VALIDADA (software). Base `1a91674`; fuente `8694184`; rama `codex/cloudflare-standard-junior`. Incremento de las brechas de B3, sin reconstruir reservas, embarques, GPS ni flota. IDs de esta entrega: 11.01, 11.02, 11.03 (software), 11.14–11.17 y cobertura compartida de 13.09. No declara completa la fase 11 ni la aceptación física H8/13.08.
 
 ## Comportamiento y reutilización
 
@@ -26,10 +26,17 @@ Dirigidas: `service-execution.test.mjs`, 4 PASS/34.467 s (persistencia, validaci
 
 `execution-form.mjs` amplía los recorridos existentes Alpha, presentación y cuatro unidades del workspace. Comprueba conservación de campos tras 503 en inicio/cierre; interacción y ausencia de desbordamiento a 360/390/1280. Capturas de inicio/llegada en `docs/evidence/execution-batch`. Dispositivos y geolocalización emulados; no prueban kilómetros ni GPS de carretera.
 
-Workspace ampliado PASS131.062s; Alpha/presentación PASS2/90.345s. Regresión completa local y CI con las 11 suites existentes: pendientes de terminar antes de marcar VALIDADA. Publicación prevista solo en Workers de desarrollo, revisión `service-execution-v1`, health exige `0049_service_execution`. El mockup V2, Pages y main no forman parte del cambio.
+Workspace ampliado PASS131.062s; Alpha/presentación PASS2/90.345s. Regresión local completa: **135/135 PASS, 767.516 s**, cero fallos/omitidas. [CI47411319451](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47411319451), fuente8694184: verify145315276648 SUCCESS (backend135/135, 216.527s, build/sintaxis y11 suites de navegador); deploy145320455550 SUCCESS. Restore-check omitido conforme a la configuración vigente, sin restauración de datos.
+
+Publicación efectiva comprobada por HTTP: revisión `service-execution-v1`, esquema `0049_service_execution`, D1/R2true, pagosdeshabilitados y14assets idénticos al build, siguiendo redirecciones de index.html a las rutas canónicas. [Evidencia de publicación](evidence/execution-batch/deployment.json). [Aplicación de desarrollo](https://rutasec-web-dev.drbrownlabs.workers.dev/pilot/). Pages200 conserva SHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17; diff sin archivos V1/V2/Pages/main. No se generó ni fusionó PR. La ficha de continuidad deja B4 como siguiente bloque; este cierre documental reutiliza CI/deploy de la misma fuente sin repetir suites.
 
 ## Límites y siguiente bloque
 
 No se fabricaron operadoras, vehículos, viajes ni posiciones en D1 remoto. 08.17/H8 y GPS/cámaras/teléfonos físicos permanecen pendientes. 11.13 gastos/incidencias y otros criterios reutilizados conservan su alcance previo; este incremento no certifica por asociación toda función empresarial. B4 debe reconciliar ausencias/vacaciones, capas de calendario y cálculos concretos; SRI requiere implementación/adaptador y configuración externa.
 
 Rollback: volver a los Workers anteriores conserva las columnas aditivas y los registros; no borrar la migración ni restablecer D1. Coste: mismas consultas D1 y hosting existentes, sin nuevo servicio de pago o infraestructura.
+
+
+### Trazabilidad del incremento
+
+11.01/11.02: lecturas iniciales o indisponibilidad y preparación con persistencia/aislamiento. 11.03: hora/actor de inicio software comprobados; salida física pendiente. 11.14/11.15/11.16: llegada y lectura final atómicas, liberación de unidad y cierre de enlaces comprobados. 11.17/13.09: relación de lecturas/horas/actores por servicio/unidad consultable, sin fabricar lecturas de carretera. Los IDs con aceptación física conservan su estado integral pendiente; el resto de fase11 mantiene evidencia previa, sin cierre automático por este incremento.
