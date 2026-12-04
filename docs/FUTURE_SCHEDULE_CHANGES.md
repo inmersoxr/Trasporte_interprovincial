@@ -1,6 +1,6 @@
 # 08.15 — Cambios en salidas futuras publicadas
 
-Estado: EN PRUEBAS; no publicada todavía.
+Estado: VALIDADA(software). Fuente4c902780ca85207dd5f55bbb43c852e937b8b4c6 publicada y comprobada.
 
 ## Alcance y reutilización
 
@@ -26,9 +26,9 @@ Regresión inicial11casos:10PASS/1fallo por elegibilidad piloto. Corregida para 
 
 Workspace ampliado en curso: prueba revisión de dos fechas y exclusión de una cancelada, pérdida de respuesta **después de commit real**, reintento con cuerpo/clave idénticos, solo dos cambios guardados y calendario original intacto. Capturas360/390/1280 previstas.
 
-## Pendiente
+## Cierre
 
-Workspace/capturas, suite completa128esperadas, diez navegadores restantes, commit, CI, despliegue efectivo, health/archivos/Pages. No certificar pruebas físicas. Rollback mediante versión anterior de aplicación, sin restaurar ni eliminar datos. Coste de infraestructura adicional: ninguno; peticiones de guardado acotadas por salida.
+Workspace/capturas, suite completa128/128, once navegadores, CI y despliegue efectivo, health/archivos/Pages comprobados. No certificar pruebas físicas. Rollback mediante versión anterior de aplicación, sin restaurar ni eliminar datos. Coste de infraestructura adicional: ninguno; peticiones de guardado acotadas por salida.
 
 
 Regresión de navegador: primer workspace FALLÓ152.060s al reabrir cancelación tras Conservar: la recarga innecesaria reemplazaba el menú durante el click. Se conserva la prueba y se corrige departure-cancellation: recargar al cerrar solo tras un error/estado incierto; confirmar con éxito conserva su recarga explícita.
@@ -40,3 +40,11 @@ Diez navegadores adicionales locales PASS (/tmp/future-changes-browsers.log). Bu
 
 
 Workspace final PASS126.473s (/tmp/future-changes-workspace-final.log), sin errores JavaScript. Capturas360/390/1280 revisadas, acciones visibles y sin desbordamiento. Prueba perdida respuesta confirma commit real200, respuesta503 al cliente, mismo cuerpo/clave en retry y solo dos cambios para dos fechas; cancelada y plantilla intactas. Reapertura recupera09:00 aunque plantilla conserva08:00. [Campos móvil](evidence/08.15/future-schedule-fields-390.png), [revisión escritorio](evidence/08.15/future-schedule-review-1280.png). Después se ajustó únicamente concordancia singular del contador y anuncio inmediato de carga; CI comprobará el árbol final.
+
+
+08.15 VALIDADA(software): fuente4c902780ca85207dd5f55bbb43c852e937b8b4c6 / Actions47238818385 push verify144724731128 y deploy144727479161 SUCCESS;128backend+11navegadores. Local128/128PASS739.405s; CI128/128PASS132.858s; workspace126.473s.0048/workspace-future-changes-v1/D1/R2true/paymentsdisabled/diez assets exactos/Pages intacto. Evidencia única docs/FUTURE_SCHEDULE_CHANGES.md.
+
+Confirmado después del reinicio del entorno: suite local completa128/128PASS739.405s, cero fallos/omitidas. El push tardó en aparecer en las consultas; se verificó el evento real y head_sha del run47238818385. Otro run47238864655 verificó, pero omitió deploy: no se usa como evidencia de publicación. Health real revisionworkspace-future-changes-v1/schema0048_recurring_returns/D1/R2true/paymentsdisabled, diez assets byteexactos y PagesSHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17 intacto. Restore-check omitido, no restauración ejecutada. No cambios de esquema, infraestructura o datos históricos.
+
+URL: https://rutasec-web-dev.drbrownlabs.workers.dev/pilot/
+Siguiente08.16.
