@@ -1,4 +1,4 @@
-import {requireCapability,transactionService} from './standard-organization-access.mjs';
+import {requireCapability,transactionCapability,transactionService} from './standard-organization-access.mjs';
 import {pageCursor,nextPage,cursorClause} from './standard-pagination.mjs';
 import {role,operate,visibleService} from './standard-permissions.mjs';
 import {prepareRoad,tripSnapshot,applyTripCommand,ROUTE_ID} from '../shared/trip-core.mjs';
@@ -85,15 +85,18 @@ export async function handleOperations(request,env,core){
   if(b.kind==='custom')return core.cancelCustom(target.request_id);
   if(target.status==='cancelled')return {status:'cancelled'};
   if(target.status!=='published')throw failure('Solo se cancela una salida no iniciada',409);
-  try{await db.batch([transactionGuard(),
-   stmt(db,"UPDATE departures SET status='cancelled' WHERE id=? AND status='published'",[target.id]),
-   stmt(db,"UPDATE bookings SET status='cancelled' WHERE departure_id=? AND status='confirmed' AND EXISTS(SELECT 1 FROM departures WHERE id=? AND status='cancelled')",[target.id,target.id]),
+  const expected=b.expectedRevision===undefined?null:integer(b.expectedRevision,1,100000000,'Revisión');
+  if(expected!==null&&target.revision!==expected)throw failure('La salida cambió. Actualiza sus datos antes de cancelar.',409);
+  await requireCapability(db,user.id,b.operatorId,'trips.write',failure);
+  try{await db.batch([transactionGuard(),transactionCapability(db,user.id,b.operatorId,'trips.write'),
+   stmt(db,"UPDATE departures SET status='cancelled',revision=revision+1 WHERE id=? AND status='published' AND (? IS NULL OR revision=?)",[target.id,expected,expected]),
+   stmt(db,"UPDATE bookings SET status='cancelled' WHERE departure_id=? AND status IN('payment_pending','confirmed') AND EXISTS(SELECT 1 FROM departures WHERE id=? AND status='cancelled')",[target.id,target.id]),
    stmt(db,"UPDATE seat_claims SET status='released' WHERE departure_id=? AND EXISTS(SELECT 1 FROM departures WHERE id=? AND status='cancelled')",[target.id,target.id]),
    stmt(db,"UPDATE payments SET status='refunded' WHERE booking_id IN(SELECT id FROM bookings WHERE departure_id=? AND status='cancelled') AND status='paid'",[target.id]),
    stmt(db,"INSERT OR IGNORE INTO payment_events(id,payment_id,provider_event_id,kind,payload_json) SELECT lower(hex(randomblob(16))),id,'cancel:'||booking_id,'simulated_refund','{}' FROM payments WHERE booking_id IN(SELECT id FROM bookings WHERE departure_id=?) AND status='refunded'",[target.id]),
    stmt(db,"UPDATE standard_vehicle_slots SET active=0 WHERE departure_id=? AND EXISTS(SELECT 1 FROM departures WHERE id=? AND status='cancelled')",[target.id,target.id]),
    stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,'departure',?,'cancelled' WHERE EXISTS(SELECT 1 FROM departures WHERE id=? AND status='cancelled')",[target.id+':cancel',b.operatorId,target.id,target.id])]);}
-  catch(error){if(String(error.message).includes('already_boarded'))throw failure('Hay pasajeros embarcados; no se cancela la salida',409);throw error;}
+  catch(error){if(String(error.message).includes('organization_permission_changed'))throw failure('Tu acceso cambió antes de cancelar. Actualiza tu sesión.',403);if(String(error.message).includes('already_boarded'))throw failure('Hay pasajeros embarcados; no se cancela la salida',409);throw error;}
   const updated=await stmt(db,'SELECT status FROM departures WHERE id=?',[target.id]).first();if(updated.status!=='cancelled')throw failure('La salida cambió en otra sesión',409);return {status:'cancelled',refund:'simulated'};
  }
  if(b.kind==='booking'&&target.departure_id)throw failure('Controla la salida compartida, no el boleto individual');

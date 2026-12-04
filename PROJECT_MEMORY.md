@@ -611,3 +611,6 @@ Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f 
 
 
 08.13 VALIDADA(software): fuente4b020d64ad1431c20cb50d25a18ebc2999fa7353 / Actions47229976715 verify144694180187 y deploy144698392294 SUCCESS;124backend+11navegadores. Local124/124PASS761.308s; CI124/124PASS182.550s.0048/workspace-group-templates-v1/D1/R2true/paymentsdisabled/ocho assets exactos/Pages intacto. Evidencia única docs/GROUP_SCHEDULE_TEMPLATES.md.
+
+
+08.14 EN PRUEBAS: edición individual existente reutilizada; cancelación accesible en menú contextual, confirmación clara, error/reintento y control de revisión. Guardas transaccionales trips.write para cancelación y recurring_stop.2dirigidasPASS34.724s;11navegadoresPASS y workspace final117.603s. Sin migración. Evidencia única docs/RECURRING_INSTANCE_CHANGES.md; backend completo/CI/deploy pendientes.

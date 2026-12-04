@@ -1,0 +1,10 @@
+import {frameResourceForm} from './resource-navigation.mjs';
+export function departureCancellation({trip,operatorId,api,reload,edit,say}){
+ const dialog=document.createElement('dialog');dialog.className='resource-dialog departure-cancellation';dialog.setAttribute('aria-label','Cancelar esta salida');
+ const form=document.createElement('form');form.innerHTML='<div class="resource-heading"><h2>Cancelar esta salida</h2><button type="button" data-close aria-label="Cerrar cancelación">×</button></div><p data-trip></p><p>Se cancelarán sus reservas y los boletos dejarán de ser válidos. Las demás salidas de la programación no cambian.</p><p role="alert" class="resource-error"></p><div class="actions"><button type="button" data-back>Conservar salida</button><button type="submit" class="primary">Confirmar cancelación</button></div>';
+ form.querySelector('[data-trip]').textContent=trip.origin+' → '+trip.destination+' · '+new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'medium',timeStyle:'short'}).format(new Date(trip.depart_at))+' · '+trip.model;
+ frameResourceForm(form);dialog.append(form);document.body.append(dialog);edit(true);dialog.showModal();let saving=false;
+ const close=()=>{if(!saving)dialog.close();};form.querySelector('[data-close]').onclick=close;form.querySelector('[data-back]').onclick=close;dialog.oncancel=e=>{e.preventDefault();close();};dialog.onclose=()=>{edit(false);dialog.remove();if(!saving)reload().catch(e=>say(e.message));};
+ form.onsubmit=async e=>{e.preventDefault();if(saving)return;const error=form.querySelector('[role=alert]');saving=true;form.inert=true;error.textContent='';try{await api('/api/operations',{operatorId,kind:'departure',id:trip.id,action:'cancel',expectedRevision:trip.revision});dialog.close();await reload();say('Salida cancelada. Las demás fechas se conservan.');}catch(err){error.textContent=err.message||'No se confirmó la cancelación. Reintenta para consultar el estado.';error.scrollIntoView({block:'nearest'});}finally{saving=false;form.inert=false;}};
+ form.querySelector('[data-back]').focus();
+}
