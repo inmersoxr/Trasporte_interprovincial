@@ -1,3 +1,7 @@
+# Bloque activo — operación y cierre B5 EN PRUEBAS
+
+Novedades/gastos por viaje y perfiles privados completados localmente; regresión145 en curso. Evidencia única docs/OPERATION_COMPLETION.md; pendientes humanos/externos en docs/FINAL_ACCEPTANCE.md.
+
 # Bloque activo B4 — EN PRUEBAS
 
 Gestión empresarial conectada; evidencia única docs/COMPANY_EXECUTION.md. Continuar automáticamente bloques restantes según autorización, sin cerrar pendientes humanos/externos.
@@ -696,3 +700,7 @@ Ausencias/vacaciones, capas empresariales y distribución interna de liquidacion
 
 ## 2026-12-04 — B4 publicado · incremento software VALIDADA
 Fuenteebb959d, local138/138PASS778.818s, CI backend138/138PASS207.828s+11suites. Actions47441613095 verify145420512258/deploy145424684954 SUCCESS; health company-calendar-v1/schema0051/D1R2true/pagosdeshabilitados,15assets exactos, Pages intacto. Evidencia única docs/COMPANY_EXECUTION.md + company-batch/deployment.json. Continúa operación pendiente11.13/perfiles privados y B5; SRI/humanos pendientes explícitos.
+
+
+## Operación y cierre software B5 — EN PRUEBAS
+11.13 y perfiles privados06 implementados conjuntamente con permisos/QR/GPS/periodos e historial, sin reconstruir reservas ni empresa. Evidencia única docs/OPERATION_COMPLETION.md; matriz/pedientes en docs/FINAL_ACCEPTANCE.md. Dirigidas7PASS69.029s y dependencias7PASS59.328s; workspace121.402s; presentación final44.264s tras nueva lectura GPS emulada, sin relajar aserciones. Regresión145/CI/deploy pendientes. Validaciones físicas/fiscales/Senior separadas.

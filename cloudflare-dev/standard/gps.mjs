@@ -1,3 +1,4 @@
+import {showTripReports} from './trip-reports-dialog.mjs';
 import {serviceExecution} from './execution-dialog.mjs';
 import {showShare} from './share.mjs';
 import {api,apiHeaders,status} from './app.mjs';
@@ -45,7 +46,8 @@ export async function renderGps(trip,token=null){
  await loadRoute(data,turn);if(turn!==renderTurn)return;$('trackingProgress').textContent=data.status==='completed'?'Viaje finalizado · seguimiento detenido':estimate(p);
  $('trackingControls').replaceChildren();if(changed||data.status!=='running')$('trackingAlerts').replaceChildren();const add=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('trackingControls').append(b);return b;};
  if(data.canSend&&data.status==='running'){add(capture===trip?'Detener mi GPS':'Activar GPS en este dispositivo',()=>capture===trip?stopGps():startGps(trip));add('Sincronizar posiciones pendientes',()=>startGps(trip));}
- const pilot=new URLSearchParams(location.search);if(!token&&data.canSend&&data.status==='running'&&pilot.get('pilotOperator')&&pilot.get('pilotDeparture'))add('Finalizar viaje y volver a mi jornada',async()=>{try{const result=await serviceExecution({api,operatorId:pilot.get('pilotOperator'),id:pilot.get('pilotDeparture'),kind:'departure',action:'finish'});if(!result)return;stopGps();location.replace('/pilot/?operator='+encodeURIComponent(pilot.get('pilotOperator')));}catch(e){status(e.message);}}).classList.add('yellow');
+ if(!token&&data.canSend)add('Novedades y gastos',()=>showTripReports({api,tripId:trip}).catch(e=>status(e.message)));
+ const pilot=new URLSearchParams(location.search);if(!token&&data.canSend&&data.status==='running'&&pilot.get('pilotOperator')&&(pilot.get('pilotService')||pilot.get('pilotDeparture')))add('Finalizar viaje y volver a mi jornada',async()=>{try{const result=await serviceExecution({api,operatorId:pilot.get('pilotOperator'),id:pilot.get('pilotService')||pilot.get('pilotDeparture'),kind:pilot.get('pilotKind')||'departure',action:'finish'});if(!result)return;stopGps();location.replace('/pilot/?operator='+encodeURIComponent(pilot.get('pilotOperator')));}catch(e){status(e.message);}}).classList.add('yellow');
  if(data.status!=='running'&&capture===trip)stopGps();
  if(!token&&data.canShare)add('Revocar mis enlaces compartidos',async()=>{await api('/gps/'+trip+'/share',{action:'revoke'});status('Enlaces revocados');});
  $('copyTracking').hidden=!!token||data.status!=='running';$('copyTracking').textContent='Compartir seguimiento';$('copyTracking').onclick=async()=>{const button=$('copyTracking');button.disabled=true;try{const share=await api('/gps/'+trip+'/share',{}),url=location.origin+'/standard/#gps/'+share.token;showShare($('trackingAlerts'),{url,title:'Seguimiento RutasEC',label:'Enlace temporal de seguimiento',onStatus:status});}catch(e){status(e.message);}finally{button.disabled=false;}};

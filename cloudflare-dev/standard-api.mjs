@@ -79,8 +79,10 @@ export async function command(db, user, body, kind, operations, entityId) {
     const saved = await stmt(db, 'SELECT * FROM standard_commands WHERE user_id=? AND request_id=?', [user.id, body.requestId]).first();
     if (saved?.kind === kind && saved.fingerprint === fingerprint) return saved.entity_id;
     if(String(error.message).includes('organization_permission_changed'))throw failure('Tu acceso cambió antes de guardar. Actualiza tu sesión.',403);
+    if(/private_driver_conflict|private_driver_changed/.test(String(error.message)))throw failure('El conductor tiene otro servicio o la asignación cambió. Actualiza y revisa el horario.',409);
     if(String(error.message).includes('absence_conflict'))throw failure('La persona tiene una ausencia o vacaciones en ese horario. Revisa sus asignaciones.',409);
     if(String(error.message).includes('trip_driver_conflict'))throw failure('El conductor ya tiene otro viaje en ese horario',409);
+    if(String(error.message).includes('private_driver_scope'))throw failure('El servicio privado cambió o su conductor ya no está disponible para este horario.',409);
     if(String(error.message).includes('driver_scope'))throw failure('Selecciona un conductor activo de tu empresa',403);
     if(String(error.message).includes('trip_staff_conflict'))throw failure('La persona responsable ya tiene otro viaje en ese horario',409);
     if (String(error.message).includes('vehicle_conflict')) throw failure('El vehículo ya tiene un servicio en ese horario', 409);
@@ -119,7 +121,7 @@ export async function handleStandard(request, env) {
   if(path==='/api/recurring-schedules'||path.startsWith('/api/recurring-schedules/'))return handleRecurring(request,env,{identity:authenticate,owner:(db,u,o)=>requireCapability(db,u,o,'trips.write',failure),stmt,rows,failure,command,hash});
   if(path.startsWith('/api/bookings')||path==='/api/private-route-bookings')return handleReservations(request,env,{identity:authenticate,stmt,rows,failure,command,integer,text});
   if(path.startsWith('/api/private-requests')||path.startsWith('/api/private-offers')||path==='/api/private-market')return handleMarket(request,env,{identity:authenticate,stmt,rows,failure,owner:(db,u,o)=>{return requireCapability(db,u,o,'trips.write',failure);},command,integer,text});
-  if(path==='/api/operations'||path.startsWith('/api/operations/')||path.startsWith('/api/trips/'))return handleOperations(request,env,{identity:authenticate,stmt,rows,owner,failure,integer,
+  if(path==='/api/operations'||path.startsWith('/api/operations/')||path.startsWith('/api/trips/'))return handleOperations(request,env,{identity:authenticate,stmt,rows,owner,failure,integer,text,command,
    cancelBooking:id=>handleReservations(new Request(new URL('/api/bookings/'+id,request.url),{method:'POST',headers:request.headers,body:JSON.stringify({action:'cancel'})}),env,{identity:authenticate,stmt,rows,failure,command,integer,text}),
    cancelCustom:id=>handleMarket(new Request(new URL('/api/private-requests/'+id,request.url),{method:'POST',headers:request.headers,body:JSON.stringify({action:'cancel'})}),env,{identity:authenticate,stmt,rows,failure,owner:(db,u,o)=>{return requireCapability(db,u,o,'trips.write',failure);},command,integer,text})});
   if (!['/api/operator', '/api/operators', '/api/vehicles', '/api/route-offers', '/api/departures'].includes(path)) return null;
