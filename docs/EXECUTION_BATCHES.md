@@ -105,3 +105,6 @@ B1 EN PRUEBAS: calendario navegable/rango dinámico y paginación implementados,
 |13.15|validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores|B5-CIERRE|
 |13.16|validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores|B5-CIERRE|
 |13.17|validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores|B5-CIERRE|
+
+
+Cobertura reutilizable detallada y brechas confirmadas: [EXISTING_FUNCTIONAL_COVERAGE](EXISTING_FUNCTIONAL_COVERAGE.md). Incluye aclaración de pruebas ya existentes/solapadas, sin eliminar ninguna.

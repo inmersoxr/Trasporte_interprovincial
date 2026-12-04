@@ -668,3 +668,7 @@ Inicio07.07/07.08: ida/regreso individual voluntario, publicación conjunta ató
 08.09 EN PRUEBAS: contexto de unidad/conductor/fecha para cruces, pendientes informados sin bloquear publicación y errores del creador conservando campos.10dirigidasPASS88.708s; UI primera106.492s; ajuste visual de error duplicado en comprobación final. Evidencia única docs/SCHEDULING_DIAGNOSTICS.md; sin migración/API nueva.
 
 08.12 EN PRUEBAS: publicación masiva existente reutilizada; prueba de rollback ajustada para fallar después de todas las operaciones de dominio, con comprobación del error D1 exacto y ocho contadores.7dirigidasPASS47.762s +3casos finalesPASS24.938s. Sin cambio de producto/UI/esquema; evidencia única docs/SCHEDULE_GENERATION_INTEGRITY.md (sección08.12).
+
+
+## 2026-12-04 — Metodología por bloques y calendario publicado
+AGENTS/EXECUTION_BATCHES conservan171tareas/GROUND y separan aceptación física.09.01–09.12 software validado conjuntamente: fuente bb0a00a21c4788593bbab31086209f98f0ffc13a, local131/131PASS, CI47351723014 verify145105622292/deploy145110829224 SUCCESS,11navegadores. Health y12assets exactos; Pages intacto. Evidencia única docs/CALENDAR_EXECUTION.md; cobertura reutilizable/brechas en docs/EXISTING_FUNCTIONAL_COVERAGE.md.12.18 y aceptación física pendientes; continuar B3/B4 sin reconstruir B2 existente.

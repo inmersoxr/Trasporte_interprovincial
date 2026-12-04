@@ -636,3 +636,7 @@ Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f 
 
 
 08.17 BLOQUEADA(datos/elección reales): generador4unidades/56salidas ya comprobado y desplegado; falta identificar operadora, cuatro vehículos/conductores y semana elegida. No se afirma ausencia de registros; no se publicaron viajes presembrados. PLAN321 exige recursos reales;09.01dependeFase08validada. Solicitud de datos pendiente por async. Evidencia única docs/REAL_PILOT_WEEK.md; sin código/migración/despliegue nuevo.
+
+
+## 2026-12-04 — Metodología por bloques y calendario publicado
+AGENTS/EXECUTION_BATCHES conservan171tareas/GROUND y separan aceptación física.09.01–09.12 software validado conjuntamente: fuente bb0a00a21c4788593bbab31086209f98f0ffc13a, local131/131PASS, CI47351723014 verify145105622292/deploy145110829224 SUCCESS,11navegadores. Health y12assets exactos; Pages intacto. Evidencia única docs/CALENDAR_EXECUTION.md; cobertura reutilizable/brechas en docs/EXISTING_FUNCTIONAL_COVERAGE.md.12.18 y aceptación física pendientes; continuar B3/B4 sin reconstruir B2 existente.

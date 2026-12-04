@@ -23,7 +23,7 @@
     {
       "id": "09.01",
       "title": "Calendario diario",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -33,14 +33,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.02",
       "title": "Vistas semanal y mensual",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -50,14 +52,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.03",
       "title": "Filtros contextuales",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -67,14 +71,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.04",
       "title": "Detalles desde calendario",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -84,14 +90,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.05",
       "title": "Crear y modificar desde calendario",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -101,14 +109,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.06",
       "title": "Reasignar, duplicar y cancelar",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -118,14 +128,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.07",
       "title": "Ocupación y estado",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -135,14 +147,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.08",
       "title": "Mi jornada",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -152,14 +166,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.09",
       "title": "Vista Hoy",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -169,14 +185,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.10",
       "title": "Mi semana",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -186,14 +204,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.11",
       "title": "Próximo viaje y acción",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -203,14 +223,16 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "09.12",
       "title": "Sincronizar cambios administrativos",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
       "batch": "B1-CALENDARIO",
       "sources": [
@@ -220,9 +242,11 @@
       ],
       "evidence": [
         "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
-        "cloudflare-dev/tests/overnight-dashboard.test.mjs"
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
     },
     {
       "id": "10.01",
@@ -437,7 +461,7 @@
       "id": "11.01",
       "title": "Kilometraje inicial",
       "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "classification": "brecha confirmada: odómetro de flota existente; falta lectura inicial dentro del inicio operativo",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -456,7 +480,7 @@
       "id": "11.02",
       "title": "Confirmar vehículo y preparación",
       "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "classification": "parcial: inicio operativo funciona; falta confirmación/preparación contextual antes de iniciar",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -703,7 +727,7 @@
       "id": "11.15",
       "title": "Kilometraje final",
       "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "classification": "brecha confirmada: falta lectura final por viaje; perfil/registro de odómetro de flota ya existe",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -741,7 +765,7 @@
       "id": "11.17",
       "title": "Historial de conductor y vehículo",
       "formal_status": "AUDITADA",
-      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "classification": "parcial: historial vehículo/odómetro/GPS existente; falta vincular lecturas manuales a inicio/fin del viaje",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
         "cloudflare-dev/standard-operations.mjs",
@@ -981,7 +1005,7 @@
       "id": "12.14",
       "title": "Facturación",
       "formal_status": "AUDITADA",
-      "classification": "parcial según alcance: módulos existentes; verificar métricas/liquidaciones; SRI/IESS/pagos reales no habilitados",
+      "classification": "parcial: documentos/JSON existentes; falta adaptador SRI/firma, además de certificado/configuración externos",
       "batch": "B4-EMPRESA",
       "sources": [
         "cloudflare-dev/premium-enterprise.mjs",
@@ -1347,6 +1371,25 @@
         "docs/FUTURE_SCHEDULE_CHANGES.md"
       ],
       "human_acceptance": "no es bloqueo del criterio software"
+    }
+  ],
+  "calendar_validation": {
+    "source": "bb0a00a21c4788593bbab31086209f98f0ffc13a",
+    "run": 47351723014,
+    "verify": 145105622292,
+    "deploy": 145110829224,
+    "evidence": "docs/CALENDAR_EXECUTION.md"
+  },
+  "carryovers": [
+    {
+      "scope": "Fase06: asignaciones privadas/personalizadas sin salida",
+      "status": "PENDIENTE de reconciliación puntual",
+      "evidence": [
+        "docs/ASSIGNMENT_STATUS.md",
+        "docs/HABITUAL_DRIVER.md",
+        "docs/DRIVER_PERIODS.md"
+      ],
+      "note": "Los76IDs del mapa no certifican que los95anteriores estén íntegramente validados. Conservar requisitos parciales previos."
     }
   ]
 }

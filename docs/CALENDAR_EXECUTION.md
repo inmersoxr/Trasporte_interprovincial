@@ -36,3 +36,12 @@ Workspace final PASS131.897s y paginación grande PASS135.756s. Navegación infe
 Capturas: [mes móvil](evidence/calendar-batch/operation-calendar-month-390.png), [día escritorio](evidence/calendar-batch/operation-calendar-day-1280.png). Los otros tamaños están comprobados en el script, sin certificar teléfonos físicos.
 
 Se agrupan09.01–09.12 como aceptación software del calendario/agenda;12.18conserva integración empresarial pendiente con B4. No cerrar el bloque entero ni la aceptación real por estas capturas. Antes de VALIDADA: resultado de suite completa, CI11navegadores, despliegue efectivo, health/12assets/Pages. Revisionworkspace-calendar-v1, esquema0048sin migraciones. Cambios de metodología + hito funcional se revisan en un commit conjunto, no un ciclo por cada ID.
+
+
+Fuente bb0a00a21c4788593bbab31086209f98f0ffc13a, Actions47351723014 en curso. Suite local completa131/131PASS753.553s, cero fallos/omitidas. Se ejecutó una regresión completa por bloque, no por cada ID; CI mantiene todos sus11navegadores. Health/deploy aún pendientes de confirmar.
+
+## Validación y publicación comprobadas
+
+Fuente bb0a00a21c4788593bbab31086209f98f0ffc13a. Actions47351723014: verify145105622292 SUCCESS; deploy145110829224 SUCCESS; restore-check omitido según flujo habitual. Regresión local131/131PASS, cero fallos/omitidas; CI backend y11 suites de navegador satisfactorias. Publicación comprobada: health revisionworkspace-calendar-v1, schema0048_recurring_returns, D1/R2true, paymentsdisabled;12assets idénticos al código publicado. Pages conserva SHA2566501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17. Sin migraciones.
+
+09.01–09.12: aceptación software VALIDADA con evidencia compartida; no certifica pruebas físicas.12.18 permanece pendiente enB4. Reutilizar esta evidencia para funciones sin cambios; no ejecutar otro despliegue por cierre documental.
