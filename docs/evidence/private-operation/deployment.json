@@ -1,0 +1,91 @@
+{
+  "health": {
+    "service": "RutasEC development",
+    "environment": "development",
+    "revision": "transport-operations-v1",
+    "ok": true,
+    "d1": true,
+    "r2": true,
+    "schema": "0053_private_service_drivers",
+    "payments": "disabled"
+  },
+  "assets": [
+    {
+      "path": "/pilot/private-agenda.mjs",
+      "sha256": "b67a4a74028466e7388281393918e0278455dd9ec9a4b83dc488e963d2d3e0a5"
+    },
+    {
+      "path": "/pilot/driver-periods.mjs",
+      "sha256": "ce543a48a878cdcff55a897a2cb498ba69bc364b9c0c1f41ff040b1b3c6fadbc"
+    },
+    {
+      "path": "/standard/private-driver-dialog.mjs",
+      "sha256": "31bb9f27cb7fb752bdf2712ddfd3967622c4a966c4a7f06118eb703cb45c2224"
+    },
+    {
+      "path": "/standard/trip-reports-dialog.mjs",
+      "sha256": "2a2ed50b9e29b351da69e91039afd8cafd9cad80a7d309d4cfbeffc9998bd783"
+    },
+    {
+      "path": "/pilot/company-calendar.mjs",
+      "sha256": "42aa872b558ddbfdaab80fdcee7029291fcc6f45c690aea25b130f86736675a2"
+    },
+    {
+      "path": "/pilot/app.mjs",
+      "sha256": "3f110df050b41050b9d11bf63ce45343f8ce2b4e0ca4fb43e2a10e8e2cf21305"
+    },
+    {
+      "path": "/standard/operations.mjs",
+      "sha256": "09d20af8bcf4553850492f7cf96c715d60fa58b7fe45313f8c13c3d1961bf07a"
+    },
+    {
+      "path": "/standard/gps.mjs",
+      "sha256": "baeb227a660a583b87e1baef65436e3b8407e899471fd123e28d68475205d25e"
+    },
+    {
+      "path": "/standard/execution-dialog.mjs",
+      "sha256": "0f8a6cd352603bc5329fc63acd34b998d42c4978c6cbbe2020dd18ae10a61c96"
+    },
+    {
+      "path": "/standard/execution-dialog.css",
+      "sha256": "7eaef4877d715b91aa3b3f41de1ea487a855f5b141499bb40662daefa3d87a90"
+    },
+    {
+      "path": "/business/app.mjs",
+      "sha256": "44b6a1eb52a489eeab1ee0c0a2bb1acfa7de7a4a9ded816d69015ebdbf032fdb"
+    },
+    {
+      "path": "/standard/sw.js",
+      "sha256": "fc7d18dd91d8cff4f84bff47f6e82f93d881e48d86ef6e274b85e38110a59cf7"
+    },
+    {
+      "path": "/pilot/index.html",
+      "sha256": "63d892212eb62af1dd77f8ad6cadea5c8e0170b7ebd1254a41e845e80a2af26c"
+    },
+    {
+      "path": "/pilot/operation-calendar.mjs",
+      "sha256": "3a2ec2cf856c04bd4316322c420ff7e8a294b351d14be665275c6006214373fc"
+    },
+    {
+      "path": "/company/workspace-identity.mjs",
+      "sha256": "f0c02c9f4f4949ef0d5b09b3c3c4805226081090239efc2659b9378e8e8d8c2f"
+    },
+    {
+      "path": "/standard/app.mjs",
+      "sha256": "53acee9009000bc0d0c1d2ede802861195ce5db498386ecac728348d4fa43137"
+    },
+    {
+      "path": "/premium/index.html",
+      "sha256": "c1097d4340096e0ef96959cb3cee72f5bb1945f9aad07136188380707811d320"
+    },
+    {
+      "path": "/account/index.html",
+      "sha256": "5ed01b42055cf771a6f6d765833c50f96857f4c597dd702cc36af9f7cb72f53e"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "1284a4fd3cc57f0399ea7de022200d07c827afe6e13a14ebd03a531367b5654e"
+    }
+  ],
+  "pages_sha256": "6501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17"
+}

@@ -1,0 +1,3 @@
+// Both API validation and the SQL publication trigger use this same ranked view.
+export async function automaticDriver(db,vehicleId,at){return db.prepare('SELECT driver_id,period_id FROM standard_vehicle_driver_windows WHERE vehicle_id=? AND starts_at<=? AND ends_at>? ORDER BY priority DESC LIMIT 1').bind(vehicleId,at,at).first();}
+export async function validateDriver(db,operatorId,id,at){if(!id)return null;return db.prepare("SELECT * FROM standard_drivers WHERE id=? AND operator_id=? AND status='active' AND license_expires_on>=?").bind(id,operatorId,new Date(at-18000000).toISOString().slice(0,10)).first();}

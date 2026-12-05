@@ -1,0 +1,8 @@
+[
+  {"slug":"banos","kind":"city","name":"Baños de Agua Santa","description":"Explora cascadas, termas y experiencias de Tungurahua.","source":"Mockup V2 · Baños"},
+  {"slug":"mirador-jardin-demo","kind":"hotel","name":"Mirador del Jardín Demo","description":"Alojamiento familiar con habitaciones dobles.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"mesa-pastaza-demo","kind":"restaurant","name":"Mesa del Pastaza Demo","description":"Gastronomía andina y servicio por turnos.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"senderos-pastaza-demo","kind":"agency","name":"Senderos del Pastaza Demo","description":"Salidas de naturaleza y aventura para grupos.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"manta","kind":"city","name":"Manta","description":"Descubre el Pacífico y la gastronomía de Manabí.","source":"Mockup V2 · Manta"},
+  {"slug":"hotel-costa-demo","kind":"hotel","name":"Hotel Costa Demo","description":"Alojamiento de demostración para validar la expansión territorial.","source":"Mockup V2 · Manta"}
+]

@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runtime } from './runtime.mjs';
+import { verifiedActor } from './verified-actor.mjs';
+test('Central publishes unclaimed directory, checks relation and grants an approved claim to its company',async()=>{
+  const env=await runtime({developmentAuth:false});
+  try {
+    const admin=await verifiedActor(env,'conecta-admin');
+    const owner=await verifiedActor(env,'conecta-owner');
+    const outsider=await verifiedActor(env,'conecta-outsider');
+    const {id:adminId}=(await admin.call('/me')).data;
+    await env.db.prepare("INSERT INTO platform_admins(user_id,role) VALUES(?,'owner')").bind(adminId).run();
+    const central=(path,body)=>admin.call('/platform/conecta/'+path,body);
+    const city=(await central('entity',{kind:'city',name:'Baños',slug:'banos'})).data.id;
+    const hotel=(await central('entity',{kind:'hotel',name:'Mirador Demo',slug:'mirador-demo'})).data.id;
+    assert.ok(city && hotel);
+    assert.equal((await env.call('/conecta/directory?slug=mirador-demo')).status,404);
+    const preview=await central('import',{preview:true,items:[{kind:'city',name:'Baños',slug:'banos'}]});
+    assert.deepEqual(preview.data.duplicates,['banos']);
+    assert.equal((await central('import',{items:[{kind:'city',name:'Otra ciudad',slug:'otra-ciudad'},{kind:'city',name:'Baños',slug:'banos'}]})).status,409);
+    assert.equal(await env.db.prepare("SELECT id FROM conecta_entities WHERE slug='otra-ciudad'").first(),null);
+    for(const [id,name] of [[city,'Baños'],[hotel,'Mirador Demo']])
+      assert.equal((await central('entity',{id,name,revision:1,state:'published'})).status,200);
+    assert.equal((await central('relation',{id:hotel,targetId:city,kind:'located_in'})).status,200);
+    assert.equal((await env.call('/conecta/directory?slug=banos')).data.related[0].id,hotel);
+    const company=await owner.call('/operators',{name:'Mirador'});
+    assert.ok(company.data.id,JSON.stringify(company));
+    const operatorId=company.data.id;
+    assert.equal((await outsider.call('/conecta/claim',{id:hotel,operatorId,evidence:'Prueba'})).status,403);
+    assert.equal((await owner.call('/conecta/profile',{id:hotel,name:'Nueva ficha',revision:2})).status,403);
+    const claim=await owner.call('/conecta/claim',{id:hotel,operatorId,evidence:'Acreditación de prueba'});
+    assert.ok(claim.data.id,JSON.stringify(claim));
+    assert.equal((await central('review',{id:claim.data.id,state:'approved'})).status,200);
+    const {profile}=(await owner.call('/conecta/profile?slug=mirador-demo')).data;
+    assert.equal((await owner.call('/conecta/profile',{id:hotel,name:'Mirador actualizado',revision:profile.revision})).status,200);
+    assert.equal((await owner.call('/conecta/profile',{id:hotel,name:'Edición antigua',revision:profile.revision})).status,409);
+    assert.equal((await env.call('/conecta/directory?slug=mirador-demo')).data.entity.name,'Mirador actualizado');
+    const service=await owner.call('/conecta/service',{entityId:hotel,name:'Habitación doble',priceCents:4500});
+    assert.ok(service.data.id,JSON.stringify(service));
+    const dates={serviceId:service.data.id,start:'2090-01-01',end:'2090-01-04'};
+    assert.equal((await owner.call('/conecta/slot',{...dates,capacity:1})).status,200);
+    const reservation={...dates,quantity:1,totalCents:13500};
+    const results=await Promise.all([outsider.call('/conecta/booking',reservation),admin.call('/conecta/booking',reservation)]);
+    assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+    const winner=results[0].status===200?outsider:admin;
+    const loser=winner===admin?outsider:admin;
+    const bookingId=results.find(r=>r.status===200).data.id;
+    assert.equal((await winner.call('/conecta/itinerary')).data.items[0].id,bookingId);
+    assert.equal((await owner.call('/conecta/agenda')).data.items[0].id,bookingId);
+    assert.equal((await loser.call('/conecta/transition',{id:bookingId,state:'cancelled'})).status,403);
+    assert.equal((await winner.call('/conecta/transition',{id:bookingId,state:'cancelled'})).status,200);
+    const replacement=await loser.call('/conecta/booking',reservation);
+    assert.equal(replacement.status,200);
+    assert.equal((await owner.call('/conecta/transition',{id:replacement.data.id,state:'checked_in'})).status,200);
+    assert.equal((await owner.call('/conecta/transition',{id:replacement.data.id,state:'completed'})).status,200);
+  } finally {await env.mf.dispose();}
+});

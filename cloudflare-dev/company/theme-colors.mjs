@@ -1,0 +1,4 @@
+export const defaults={primary:'#191e25',secondary:'#252e3a',accent:'#f6c928'};
+export function luminance(hex){const c=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+export function foreground(hex){const light=luminance(hex),dark=luminance('#111111'),whiteRatio=1.05/(light+.05),darkRatio=(light+.05)/(dark+.05);if(Math.max(whiteRatio,darkRatio)>=4.5)return whiteRatio>darkRatio?'#ffffff':'#111111';return '#000000';}
+export function applyTheme(root,colors){for(const k of Object.keys(defaults)){const value=/^#[0-9a-f]{6}$/i.test(colors?.[k]||'')?colors[k]:defaults[k];root.style.setProperty('--company-'+k,value);root.style.setProperty('--company-on-'+k,foreground(value));}root.dataset.companyTheme='true';}
