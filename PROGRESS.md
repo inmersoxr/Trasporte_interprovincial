@@ -1,6 +1,6 @@
-# Bloque activo · auditoría de transporte EN PRUEBAS
+# Último hito · auditoría de transporte VALIDADA en software
 
-Conecta pospuesto a solicitud del propietario. Diagnóstico integral de transporte y refuerzo de permisos, transacciones, pagos simulados, QR y cabeceras. Ver [auditoría](docs/TRANSPORT_SECURITY_AUDIT.md) y [continuidad](CURRENT_STATE.md).
+Fuente d25fc4d. Se publicaron controles de acceso, transacciones, pagos simulados, QR y cabeceras. 12 pruebas dirigidas, 146 casos backend y 11 suites de navegador aprobados. Cloudflare confirmado con esquema 0058 y pagos deshabilitados. La evidencia y los pendientes de identidad, conciliación y validación física constan en la [auditoría](docs/TRANSPORT_SECURITY_AUDIT.md). Conecta pospuesto a solicitud del propietario, con el trabajo en curso guardado localmente.
 
 # Bloque activo — operación y cierre B5 EN PRUEBAS
 
