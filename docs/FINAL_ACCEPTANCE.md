@@ -22,3 +22,6 @@ Estado software del cierre: EN PRUEBAS. Conserva PLAN171IDs/GROUND, AGENTS y reg
 ## Reutilización y límites
 
 Los76IDs del mapa desde08.17 no certifican los95anteriores automáticamente. Se cerró el arrastre concreto documentado de perfiles privados06, conservando historia y sin reauditar todo el repositorio. Registros históricos sin conductor mantienen su estado desconocido; los nuevos y los editados se vinculan al perfil real existente. No se sembraron datos remotos. Mismo Workers/D1/R2 de desarrollo, main/V1/V2/Pages preservados, sin servicios nuevos ni cobros reales. El cierre exige CI11suites, migración/health y assets comprobados; se añadirá la referencia al observarlos.
+
+
+El cierre software quedó desplegado y verificado en Cloudflare con el commit dc7842f y Actions 47450558200. Pasaron 145 pruebas locales y en CI, además de 11 suites de navegador. Health confirma transport-operations-v1, esquema 0053, D1 y R2 operativos. Los 19 archivos contrastados coinciden con el build y el contenido de Pages conserva su hash. Evidencia en docs/evidence/private-operation/deployment.json. La aceptación física, SRI y las revisiones especializadas siguen pendientes.

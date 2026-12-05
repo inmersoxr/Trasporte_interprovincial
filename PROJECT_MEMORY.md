@@ -660,3 +660,6 @@ Fuenteebb959d, local138/138PASS778.818s, CI backend138/138PASS207.828s+11suites.
 
 ## Operación y cierre software B5 — EN PRUEBAS
 11.13 y perfiles privados06 implementados conjuntamente con permisos/QR/GPS/periodos e historial, sin reconstruir reservas ni empresa. Evidencia única docs/OPERATION_COMPLETION.md; matriz/pedientes en docs/FINAL_ACCEPTANCE.md. Dirigidas7PASS69.029s y dependencias7PASS59.328s; workspace121.402s; presentación final44.264s tras nueva lectura GPS emulada, sin relajar aserciones. Regresión145/CI/deploy pendientes. Validaciones físicas/fiscales/Senior separadas.
+
+
+El cierre software quedó desplegado y verificado en Cloudflare con el commit dc7842f y Actions 47450558200. Pasaron 145 pruebas locales y en CI, además de 11 suites de navegador. Health confirma transport-operations-v1, esquema 0053, D1 y R2 operativos. Los 19 archivos contrastados coinciden con el build y el contenido de Pages conserva su hash. Evidencia en docs/evidence/private-operation/deployment.json. La aceptación física, SRI y las revisiones especializadas siguen pendientes.

@@ -694,7 +694,7 @@
     {
       "id": "11.13",
       "title": "Gastos e incidencias",
-      "formal_status": "EN DESARROLLO",
+      "formal_status": "VALIDADA",
       "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
       "batch": "B3-EJECUCION-GPS",
       "sources": [
@@ -706,10 +706,11 @@
         "cloudflare-dev/tests/gps.test.mjs",
         "cloudflare-dev/tests/gps-local.e2e.mjs",
         "cloudflare-dev/tests/premium.test.mjs",
-        "docs/ENTERPRISE_PILOT.md"
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
       "human_acceptance": "no es bloqueo del criterio software",
-      "software_status": "Gastos empresariales existentes; falta registro de novedades/gastos vinculado al viaje y acceso operativo del conductor"
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "11.14",
@@ -1294,7 +1295,7 @@
     {
       "id": "13.11",
       "title": "Permisos y seguridad",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
       "batch": "B5-CIERRE",
       "sources": [
@@ -1302,14 +1303,16 @@
       ],
       "evidence": [
         "TESTS.md",
-        "docs/FUTURE_SCHEDULE_CHANGES.md"
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "13.12",
       "title": "Persistencia y sincronización",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
       "batch": "B2-TRANSACCIONAL",
       "sources": [
@@ -1321,14 +1324,16 @@
         "docs/FUTURE_SCHEDULE_CHANGES.md",
         "cloudflare-dev/tests/standard.test.mjs",
         "cloudflare-dev/tests/ground-transport.test.mjs",
-        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+        "cloudflare-dev/tests/reservation-preservation.test.mjs",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "13.13",
       "title": "UX móvil",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
       "batch": "B5-CIERRE",
       "sources": [
@@ -1336,14 +1341,16 @@
       ],
       "evidence": [
         "TESTS.md",
-        "docs/FUTURE_SCHEDULE_CHANGES.md"
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "13.14",
       "title": "UX escritorio",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
       "batch": "B5-CIERRE",
       "sources": [
@@ -1351,14 +1358,16 @@
       ],
       "evidence": [
         "TESTS.md",
-        "docs/FUTURE_SCHEDULE_CHANGES.md"
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "13.15",
       "title": "Corregir regresiones",
-      "formal_status": "AUDITADA",
+      "formal_status": "VALIDADA",
       "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
       "batch": "B5-CIERRE",
       "sources": [
@@ -1366,9 +1375,11 @@
       ],
       "evidence": [
         "TESTS.md",
-        "docs/FUTURE_SCHEDULE_CHANGES.md"
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "13.16",
@@ -1381,9 +1392,11 @@
       ],
       "evidence": [
         "TESTS.md",
-        "docs/FUTURE_SCHEDULE_CHANGES.md"
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     },
     {
       "id": "13.17",
@@ -1396,9 +1409,11 @@
       ],
       "evidence": [
         "TESTS.md",
-        "docs/FUTURE_SCHEDULE_CHANGES.md"
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
       ],
-      "human_acceptance": "no es bloqueo del criterio software"
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
     }
   ],
   "calendar_validation": {

@@ -23,3 +23,6 @@ Regresión local completa145/145PASS859.526s, cero fallos/omitidas. CI/deploy pe
 
 ## Pendientes que no bloquean software independiente
 08.17 y05.12/13.01–03: seleccionar recursos y semana reales, sin sembrar viajes falsos. H8/13.07–09: cámaras/teléfonos/conexiones/GPS/odómetros físicos.12.14: preparación fiscal existente, pero adaptador/firma SRI, certificado, configuración y revisión fiscal pendientes; ninguna factura autorizada. Nómina y liquidaciones son gestión interna, no certificación laboral/IESS ni transferencias. RevisiónSenior/seguridad comercial y segmentación definitiva pendientes. Android/OTA/GPS nativo en segundo plano/PremiumInteligente pospuestos por alcance vigente.
+
+
+El cierre software quedó desplegado y verificado en Cloudflare con el commit dc7842f y Actions 47450558200. Pasaron 145 pruebas locales y en CI, además de 11 suites de navegador. Health confirma transport-operations-v1, esquema 0053, D1 y R2 operativos. Los 19 archivos contrastados coinciden con el build y el contenido de Pages conserva su hash. Evidencia en docs/evidence/private-operation/deployment.json. La aceptación física, SRI y las revisiones especializadas siguen pendientes.
