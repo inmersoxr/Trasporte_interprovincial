@@ -5,8 +5,8 @@ test('Enterprise roles enforce real APIs, multi-role permissions retain resource
  const v1=(await owner.call('/vehicles',{operatorId:op,type:'van',model:'Unidad primera',capacity:4})).data.id,v2=(await owner.call('/vehicles',{operatorId:op,type:'van',model:'Unidad segunda',capacity:4})).data.id;
  const p1=await seedReviewedOperator(r.db,op,v1),p2=await seedReviewedOperator(r.db,op,v2);
  await r.db.prepare("INSERT INTO platform_subscriptions(operator_id,plan,status,fee_cents,cycle_months,revision,last_request,fingerprint) VALUES(?,'premium','trial',0,1,1,'fixture','fixture')").bind(op).run();
- async function actor(name,roles){const a=await verifiedActor(r,name),id=(await a.call('/me')).data.id;await r.db.batch([r.db.prepare("INSERT INTO memberships(user_id,operator_id,role) VALUES(?,?,'driver')").bind(id,op),r.db.prepare('INSERT INTO organization_membership_settings(user_id,operator_id,updated_by,updated_at) VALUES(?,?,?,?)').bind(id,op,(await owner.call('/me')).data.id,Date.now()),...roles.map(role=>r.db.prepare('INSERT INTO organization_member_roles(user_id,operator_id,role) VALUES(?,?,?)').bind(id,op,role))]);return{...a,id};}
- const d1=await actor('roles-driver-one',['driver','fleet_manager']),d2=await actor('roles-driver-two',['driver']),finance=await actor('roles-finance',['accountant']),sales=await actor('roles-sales',['sales_agent']),fleet=await actor('roles-fleet',['fleet_manager']),ops=await actor('roles-operations',['operations_admin']);
+ async function actor(name,roles,legacyRole='driver'){const a=await verifiedActor(r,name),id=(await a.call('/me')).data.id;await r.db.batch([r.db.prepare("INSERT INTO memberships(user_id,operator_id,role) VALUES(?,?,?)").bind(id,op,legacyRole),r.db.prepare('INSERT INTO organization_membership_settings(user_id,operator_id,updated_by,updated_at) VALUES(?,?,?,?)').bind(id,op,(await owner.call('/me')).data.id,Date.now()),...roles.map(role=>r.db.prepare('INSERT INTO organization_member_roles(user_id,operator_id,role) VALUES(?,?,?)').bind(id,op,role))]);return{...a,id};}
+ const d1=await actor('roles-driver-one',['driver','fleet_manager'],'admin'),d2=await actor('roles-driver-two',['driver']),finance=await actor('roles-finance',['accountant']),sales=await actor('roles-sales',['sales_agent']),fleet=await actor('roles-fleet',['fleet_manager']),ops=await actor('roles-operations',['operations_admin']);
  const scopedOwner=await actor('roles-scoped-owner',['vehicle_owner','accountant']);await r.db.prepare('INSERT INTO organization_vehicle_access_grants(user_id,operator_id,vehicle_id) VALUES(?,?,?)').bind(scopedOwner.id,op,v2).run();
  const legacyAdmin=await actor('roles-preserved-admin',['admin','driver']);assert.equal((await legacyAdmin.call('/company-identity?operatorId='+op)).data.canEdit,true);
  const branch=crypto.randomUUID();await r.db.prepare("INSERT INTO premium_branches(id,operator_id,name,city) VALUES(?,?,'Central','Cuenca')").bind(branch,op).run();
@@ -26,6 +26,15 @@ test('Enterprise roles enforce real APIs, multi-role permissions retain resource
  assert.equal((await d1.call('/operations?operatorId='+op)).data.bookings.length,0,'fleet role must not widen driver manifest scope');
  assert.equal((await get(d2,'/operations')).data.bookings.length,1,'per-departure driver can see manifest despite habitual vehicle assignment');
  const started=await d2.call('/operations',{operatorId:op,kind:'departure',id:dep,action:'start'});assert.equal(started.status,200,JSON.stringify(started));const trip=started.data.liveId;
+ const manifestEvent=sale.data.booking.id+':board:0';
+ const boarding=await d2.call('/operations',{operatorId:op,kind:'departure',action:'board',code:sale.data.booking.qrCodes[0],serviceId:dep,serviceKind:'departure'});
+ assert.equal(boarding.status,200,JSON.stringify(boarding.data));
+ assert.equal((await get(d1,'/operations/history')).data.events.some(event=>event.id===manifestEvent),false);
+ assert.equal((await d1.call('/operations/history?operatorId='+op+'&cursor='+manifestEvent)).status,404);
+ assert.ok((await get(d2,'/operations/history')).data.events.some(event=>event.id===manifestEvent));
+ assert.ok((await get(d2,'/operations/history')).data.events.some(event=>event.entity_id===dep));
+ assert.equal((await get(sales,'/operations')).data.bookings.length,1);
+
  assert.equal((await finance.call('/gps/'+trip)).status,404);assert.equal((await scopedOwner.call('/gps/'+trip)).status,404,'financial vehicle metadata must not widen owner GPS scope');assert.equal((await get(scopedOwner,'/premium/enterprise/fleet')).data.fleet.length,1);assert.equal((await scopedOwner.call('/premium/enterprise/vehicle-history?operatorId='+op+'&vehicleId='+v1)).status,403);const track=await fleet.call('/gps/'+trip);assert.equal(track.status,200);assert.equal(track.data.canSend,false);
  assert.equal((await fleet.call('/gps/'+trip+'/positions',{positions:[]})).status,403);
  assert.equal((await sales.call('/operations',{operatorId:op,kind:'departure',id:dep,action:'start'})).status,403);

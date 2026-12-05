@@ -14,7 +14,7 @@ function selectedService(env,body,kind,id,at,failure){
 export async function boardPassenger(env,core,b){
  const {stmt,failure,integer}=core,db=env.DB,code=String(b.code||'').match(/^RUTASEC-(STANDARD|CUSTOM):([0-9a-f-]{36}):(\d+)$/i);
  if(!code)throw failure('El código no corresponde a un boleto de RutasEC');
- const id=code[2],position=integer(Number(code[3]),0,29,'Pasajero'),at=Date.now();let kind,serviceId;
+ const id=code[2],position=integer(Number(code[3]),0,99,'Pasajero'),at=Date.now();let kind,serviceId;
  const actor=core.actorUserId,access=actor?" AND (EXISTS(SELECT 1 FROM organization_capabilities z WHERE z.user_id=? AND z.operator_id=o.id AND z.capability IN('*','trips.operate_all')) OR EXISTS(SELECT 1 FROM organization_departure_operation z WHERE z.user_id=? AND z.departure_id=(SELECT departure_id FROM bookings WHERE id=?)) OR EXISTS(SELECT 1 FROM organization_private_operation z WHERE z.user_id=? AND z.service_id=? AND z.kind=? AND z.vehicle_id=v.id))":'',accessArgs=actor?[actor,actor,id,actor,id,code[1].toUpperCase()==='STANDARD'?'booking':'custom']:[];
  const allowed=`o.status='approved' AND v.status='active' AND ${operatorScope(env)} AND ${operatorReady()} AND ${vehicleReady()}${access}`;
  if(code[1].toUpperCase()==='STANDARD'){

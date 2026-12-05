@@ -58,6 +58,7 @@ await writeFile(new URL('public/shared/live-config.mjs', output),
 // Same-origin API requests must never enter the offline cache or HTML fallback.
 async function assetPaths(dir){const paths=[];for(const entry of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name,'en'))){const path=new URL(entry.name+(entry.isDirectory()?'/':''),dir);if(entry.isDirectory())paths.push(...await assetPaths(path));else paths.push(path);}return paths;}
 const digest=createHash('sha256');
+await cp(new URL('frontend-headers', import.meta.url), new URL('public/_headers', output));
 digest.update(await readFile(new URL('build-frontend.mjs',import.meta.url)));
 for(const path of await assetPaths(new URL('public/',output))){digest.update(path.pathname.split('/out/public/')[1]);digest.update(await readFile(path));}
 const revision=digest.digest('hex').slice(0,16);

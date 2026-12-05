@@ -10,6 +10,11 @@ test('GPS real protocol: authorization, history retries, late samples, public ex
  await buyer.call('/bookings',{departureId:departure,seatNumbers:[1],passengers:['Persona prueba'],contactPhone:'+593981112233',quotedPriceCents:1500});
  const id=(await owner.call('/operations',{operatorId:op,kind:'departure',id:departure,action:'start'})).data.liveId;
  const url='/gps/'+id,point={id:crypto.randomUUID(),lat:-2.9,lng:-79.01,accuracy:8,speed:10,heading:90,capturedAt:Date.now()};
+ const statusUrl='/trips/'+id;
+ assert.equal((await r.call(statusUrl)).status,404);
+ assert.equal((await outsider.call(statusUrl)).status,404);
+ assert.equal((await buyer.call(statusUrl)).data.permissions.passenger,true);
+ assert.equal((await owner.call(statusUrl)).data.permissions.control,true);
  assert.equal((await owner.call(url)).data.position,null);assert.equal((await outsider.call(url)).status,404);
  const foreignId=(await r.db.prepare("SELECT user_id FROM auth_identities WHERE provider='google' AND subject=?").bind('gps-outsider').first())?.user_id;
  assert.ok(foreignId);{await r.db.prepare("INSERT INTO memberships(user_id,operator_id,role) VALUES(?,?,'driver')").bind(foreignId,op).run();assert.equal((await outsider.call(url+'/positions',{positions:[point]})).status,404);}

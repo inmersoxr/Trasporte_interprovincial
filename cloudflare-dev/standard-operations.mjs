@@ -1,18 +1,19 @@
 import {privateAgenda} from './standard-private-agenda.mjs';
 import {privateDriver} from './standard-private-drivers.mjs';
 import {tripReports} from './standard-trip-reports.mjs';
-import {requireCapability,transactionCapability,transactionService} from './standard-organization-access.mjs';
+import {hasCapability,requireCapability,transactionCapability,transactionService} from './standard-organization-access.mjs';
 import {executionInput,odometerStatement,executionError} from './standard-execution.mjs';
 import {pageCursor,nextPage,cursorClause} from './standard-pagination.mjs';
 import {role,operate,visibleService} from './standard-permissions.mjs';
 import {prepareRoad,tripSnapshot,applyTripCommand,ROUTE_ID} from '../shared/trip-core.mjs';
 import route from './out/reference-route.mjs';
 import {cookie,COOKIE} from './identity.mjs';
+import {trackingAccess,trackingQuery} from './standard-gps.mjs';
 import {boardPassenger,boardingWindow} from './standard-boarding.mjs';
 const road=prepareRoad(route),validId=s=>typeof s==='string'&&/^[0-9a-f-]{36}$/i.test(s);
 const notice='Este enlace no dispone de ubicación GPS.';
 export async function handleOperations(request,env,core){
- const {identity,stmt,rows,owner,failure,integer}=core,db=env.DB,url=new URL(request.url),path=url.pathname;
+ const {identity,stmt,rows,failure,integer}=core,db=env.DB,url=new URL(request.url),path=url.pathname;
  const tripMatch=path.match(/^\/api\/trips\/([0-9a-f-]{36})(\/commands)?$/i);
  async function permissions(row){
   if(!request.headers.get('Authorization')&&!cookie(request,COOKIE))return {control:false,passenger:false};
@@ -22,12 +23,19 @@ export async function handleOperations(request,env,core){
    UNION SELECT 1 FROM standard_custom_bookings WHERE customer_id=? AND id=? AND status<>'cancelled' LIMIT 1`,[user.id,row.booking_id,row.departure_id,user.id,row.custom_booking_id]).first();
   return {control,passenger};
  }
- const publicView=async row=>row.mode==='operations'?{trip:JSON.parse(row.state_json),snapshot:null,permissions:await permissions(row),serverNow:Date.now(),source:'operations',simulated:false,notice:'Estado operativo registrado por tu operadora. No es seguimiento GPS.'}:({trip:JSON.parse(row.state_json),snapshot:tripSnapshot(JSON.parse(row.state_json),road),permissions:await permissions(row),serverNow:Date.now(),expiresAt:null,notice,source:'simulator',simulated:true});
+ const publicView=async row=>({trip:JSON.parse(row.state_json),snapshot:tripSnapshot(JSON.parse(row.state_json),road),permissions:await permissions(row),serverNow:Date.now(),expiresAt:null,notice,source:'simulator',simulated:true});
  if(tripMatch){
-  const row=await stmt(db,'SELECT * FROM standard_tracking WHERE id=?',[tripMatch[1]]).first();if(!row)throw failure('Seguimiento no encontrado',404);
+  const row=await stmt(db,trackingQuery+' WHERE t.id=?',[tripMatch[1]]).first();if(!row)throw failure('Seguimiento no encontrado',404);
+  if(row.mode==='operations'){
+   let user;
+   try{user=await identity(request,db);}catch(error){if([401,403].includes(error.status))throw failure('Seguimiento no encontrado',404);throw error;}
+   const {staff,canSend,fleetViewer,passenger}=await trackingAccess(db,stmt,row,user);
+   if(!canSend&&!fleetViewer&&!passenger)throw failure('Seguimiento no encontrado',404);
+   if(request.method==='GET'&&!tripMatch[2])return{trip:JSON.parse(row.state_json),snapshot:null,permissions:{control:staff,passenger},serverNow:Date.now(),source:'operations',simulated:false,notice:'Estado operativo registrado por tu operadora. No es seguimiento GPS.'};
+   throw failure('El estado del servicio se gestiona desde Operaciones; no hay simulación ni SOS automático',409);
+  }
   if(request.method==='GET'&&!tripMatch[2])return publicView(row);
   if(request.method!=='POST'||!tripMatch[2])throw failure('Método no permitido',405);
-  if(row.mode==='operations')throw failure('El estado del servicio se gestiona desde Operaciones; no hay simulación ni SOS automático',409);
   const access=await permissions(row),raw=await request.text();if(raw.length>4096)throw failure('Solicitud demasiado grande',413);
   let b;try{b=JSON.parse(raw);}catch{throw failure('JSON no válido');}if(!b||typeof b!=='object')throw failure('Solicitud no válida');
   if(!access.control&&!(access.passenger&&['sos','close-sos'].includes(b.action)))throw failure('Este acceso no puede controlar el seguimiento',403);
@@ -46,30 +54,43 @@ export async function handleOperations(request,env,core){
  if(path==='/api/operations/private-agenda')return privateAgenda(request,env,core,user);
  if(path==='/api/operations/private-driver')return privateDriver(request,env,core,user);
  if(path==='/api/operations/reports')return tripReports(request,env,core,user);
- if(path==='/api/operations/history'&&request.method==='GET'){
-  const op=url.searchParams.get('operatorId'),cursor=url.searchParams.get('cursor');await requireCapability(db,user.id,op,'bookings.read',failure);const memberRole=await role(db,user.id,op,failure);let before=null;
-  if(cursor){before=await stmt(db,'SELECT id,at FROM standard_operational_events WHERE id=? AND operator_id=?',[cursor,op]).first();if(!before)throw failure('Página de historial no disponible',404);}
-  const events=await rows(db,`SELECT * FROM standard_operational_events WHERE operator_id=?${memberRole==='driver'?' AND entity_id IN('+visibleService+')':''}${before?' AND (at<? OR (at=? AND id<?))':''} ORDER BY at DESC,id DESC LIMIT 101`,[op,...(memberRole==='driver'?[user.id,user.id,user.id]:[]),...(before?[before.at,before.at,before.id]:[])]);
-  return{events:events.slice(0,100),nextCursor:events.length>100?events[99].id:null};
- }
- if(path==='/api/operations'&&request.method==='GET'){
-  const op=url.searchParams.get('operatorId');await requireCapability(db,user.id,op,'bookings.read',failure);const memberRole=await role(db,user.id,op,failure),scope=memberRole==='driver'?' AND id IN('+visibleService+')':'';
-  const paging=pageCursor(url.searchParams.get('cursor'),failure),dc=cursorClause(paging.dep,'d.depart_at','d.id'),bc=cursorClause(paging.booking,'b.created_at','b.id'),cc=cursorClause(paging.custom,'c.created_at','c.id');
-  const visible=memberRole==='driver'?' AND v.id IN(SELECT vehicle_id FROM organization_vehicle_access WHERE user_id=?)':'';
-  const departures=await rows(db,`SELECT d.*,r.origin,r.destination,t.id AS liveId,t.service_status AS serviceStatus FROM departures d JOIN vehicles v ON v.id=d.vehicle_id JOIN route_offers r ON r.id=d.offer_id LEFT JOIN standard_tracking t ON t.departure_id=d.id WHERE r.operator_id=?${memberRole==='driver'?' AND d.id IN(SELECT departure_id FROM organization_departure_access WHERE user_id=?)':''}${dc.sql} ORDER BY d.depart_at DESC,d.id DESC LIMIT 101`,[op,...(memberRole==='driver'?[user.id]:[]),...dc.args]);
+ if((path==='/api/operations/history'||path==='/api/operations')&&request.method==='GET'){
+  const op=url.searchParams.get('operatorId'),access=await requireCapability(db,user.id,op,'bookings.read',failure);
+  const allBookings=hasCapability(access,'bookings.all');
+  const historyScope=allBookings?'':' AND entity_id IN('+visibleService+')';
+  const historyArgs=allBookings?[op]:[op,user.id,user.id,user.id];
+  const historyWhere=' WHERE operator_id=?'+historyScope;
+  if(path.endsWith('/history')){
+   const cursor=url.searchParams.get('cursor');
+   const before=cursor?await stmt(db,'SELECT id,at FROM standard_operational_events'+historyWhere+' AND id=?',[...historyArgs,cursor]).first():null;
+   if(cursor&&!before)throw failure('Página de historial no disponible',404);
+   const boundary=before?' AND (at<? OR (at=? AND id<?))':'';
+   const events=await rows(db,'SELECT * FROM standard_operational_events'+historyWhere+boundary+' ORDER BY at DESC,id DESC LIMIT 101',[...historyArgs,...(before?[before.at,before.at,before.id]:[])]);
+   return{events:events.slice(0,100),nextCursor:events.length>100?events[99].id:null};
+  }
+
+  const paging=pageCursor(url.searchParams.get('cursor'),failure);
+  const dc=cursorClause(paging.dep,'d.depart_at','d.id'),bc=cursorClause(paging.booking,'b.created_at','b.id'),cc=cursorClause(paging.custom,'c.created_at','c.id');
+  const departures=await rows(db,`SELECT d.*,r.origin,r.destination,t.id AS liveId,t.service_status AS serviceStatus FROM departures d JOIN route_offers r ON r.id=d.offer_id LEFT JOIN standard_tracking t ON t.departure_id=d.id
+   WHERE r.operator_id=? AND d.id IN(SELECT departure_id FROM organization_departure_access WHERE user_id=? AND operator_id=?)${dc.sql} ORDER BY d.depart_at DESC,d.id DESC LIMIT 101`,[op,user.id,op,...dc.args]);
+  const serviceScope=(column,kind)=>allBookings?'':` AND ${column} IN(SELECT service_id FROM organization_service_access WHERE user_id=? AND operator_id=? AND kind='${kind}')`;
+  const serviceArgs=allBookings?[op]:[op,user.id,op];
   const bookings=await rows(db,`SELECT b.*,m.vehicle_id,COALESCE(seg.origin,r.origin) AS origin,COALESCE(seg.destination,r.destination) AS destination,v.model AS vehicle,c.passenger_phone AS contactPhone,c.passenger_email AS contactEmail,COALESCE(seg.pickup_point,c.pickup_point) AS pickupPoint,COALESCE(seg.dropoff_point,c.dropoff_point) AS dropoffPoint,t.id AS liveId,t.service_status AS serviceStatus,(SELECT driver_name FROM standard_private_drivers a WHERE a.kind='booking' AND a.service_id=b.id) AS assignedDriver FROM bookings b
    JOIN standard_booking_details m ON m.booking_id=b.id JOIN route_offers r ON r.id=b.offer_id JOIN vehicles v ON v.id=m.vehicle_id
-   LEFT JOIN standard_booking_segments seg ON seg.booking_id=b.id LEFT JOIN standard_booking_contacts c ON c.booking_id=b.id LEFT JOIN standard_tracking t ON t.booking_id=b.id WHERE m.operator_id=?${memberRole==='driver'?" AND b.id IN(SELECT service_id FROM organization_service_access WHERE user_id=? AND kind='booking')":''}${bc.sql} ORDER BY b.created_at DESC,b.id DESC LIMIT 101`,[op,...(memberRole==='driver'?[user.id]:[]),...bc.args]);
-  const passengers=await rows(db,'SELECT p.* FROM standard_passengers p JOIN standard_booking_details m ON m.booking_id=p.booking_id WHERE m.operator_id=? AND p.cancelled_at IS NULL',[op]);
-  const custom=await rows(db,`SELECT c.*,r.origin,r.destination,t.id AS liveId,(SELECT driver_name FROM standard_private_drivers a WHERE a.kind='custom' AND a.service_id=c.id) AS assignedDriver FROM standard_custom_bookings c JOIN vehicles v ON v.id=c.vehicle_id JOIN private_requests r ON r.id=c.request_id LEFT JOIN standard_tracking t ON t.custom_booking_id=c.id WHERE c.operator_id=?${memberRole==='driver'?" AND c.id IN(SELECT service_id FROM organization_service_access WHERE user_id=? AND kind='custom')":''}${cc.sql} ORDER BY c.created_at DESC,c.id DESC LIMIT 101`,[op,...(memberRole==='driver'?[user.id]:[]),...cc.args]);
-  const tracks=await rows(db,'SELECT id,state_json FROM standard_tracking WHERE operator_id=?',[op]);
-  const allowed=memberRole==='driver'?new Set((await rows(db,visibleService,[user.id,user.id,user.id])).map(x=>x.id)):null;
+   LEFT JOIN standard_booking_segments seg ON seg.booking_id=b.id LEFT JOIN standard_booking_contacts c ON c.booking_id=b.id LEFT JOIN standard_tracking t ON t.booking_id=b.id WHERE m.operator_id=?${serviceScope('b.id','booking')}${bc.sql} ORDER BY b.created_at DESC,b.id DESC LIMIT 101`,[...serviceArgs,...bc.args]);
+  const custom=await rows(db,`SELECT c.*,r.origin,r.destination,t.id AS liveId,(SELECT driver_name FROM standard_private_drivers a WHERE a.kind='custom' AND a.service_id=c.id) AS assignedDriver FROM standard_custom_bookings c JOIN vehicles v ON v.id=c.vehicle_id JOIN private_requests r ON r.id=c.request_id LEFT JOIN standard_tracking t ON t.custom_booking_id=c.id WHERE c.operator_id=?${serviceScope('c.id','custom')}${cc.sql} ORDER BY c.created_at DESC,c.id DESC LIMIT 101`,[...serviceArgs,...cc.args]);
   const cursor=nextPage({dep:departures.length>100?{time:departures[99].depart_at,id:departures[99].id}:false,booking:bookings.length>100?{time:bookings[99].created_at,id:bookings[99].id}:false,custom:custom.length>100?{time:custom[99].created_at,id:custom[99].id}:false});
-  const ds=departures.slice(0,100).filter(d=>!allowed||allowed.has(d.id)),bs=bookings.slice(0,100).filter(b=>!allowed||allowed.has(b.id)),cs=custom.slice(0,100).filter(b=>!allowed||allowed.has(b.id));
-  const executable=new Set((await rows(db,'SELECT departure_id FROM organization_departure_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.departure_id)),privateVehicles=new Set((await rows(db,'SELECT vehicle_id FROM organization_vehicle_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.vehicle_id));ds.forEach(d=>d.canOperate=executable.has(d.id));const privateServices=new Set((await rows(db,'SELECT kind,service_id FROM organization_private_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.kind+':'+r.service_id));bs.forEach(b=>b.canOperate=b.departure_id?executable.has(b.departure_id):privateServices.has('booking:'+b.id));cs.forEach(c=>c.canOperate=privateServices.has('custom:'+c.id));
+  const ds=departures.slice(0,100),bs=bookings.slice(0,100),cs=custom.slice(0,100);
+  const passengers=await rows(db,'SELECT * FROM standard_passengers WHERE booking_id IN(SELECT value FROM json_each(?)) AND cancelled_at IS NULL',[JSON.stringify(bs.map(b=>b.id))]);
+  const executable=new Set((await rows(db,'SELECT departure_id FROM organization_departure_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.departure_id));
+  const privateServices=new Set((await rows(db,'SELECT kind,service_id FROM organization_private_operation WHERE user_id=? AND operator_id=?',[user.id,op])).map(r=>r.kind+':'+r.service_id));
+  const tracks=hasCapability(access,'trips.operate_all')?await rows(db,'SELECT id,state_json FROM standard_tracking WHERE operator_id=?',[op]):[];
+  ds.forEach(d=>d.canOperate=executable.has(d.id));
+  bs.forEach(b=>b.canOperate=b.departure_id?executable.has(b.departure_id):privateServices.has('booking:'+b.id));
+  cs.forEach(c=>c.canOperate=privateServices.has('custom:'+c.id));
   return {nextCursor:cursor,departures:ds,bookings:bs.map(b=>({...b,passengers:passengers.filter(p=>p.booking_id===b.id)})),custom:cs,
-   alerts:tracks.filter(t=>memberRole!=='driver').flatMap(t=>JSON.parse(t.state_json).alerts.filter(a=>a.status!=='closed').map(a=>({...a,tripId:t.id}))),
-   history:await rows(db,'SELECT * FROM standard_operational_events WHERE operator_id=?'+(allowed?' AND entity_id IN(SELECT value FROM json_each(?))':'')+' ORDER BY at DESC LIMIT 100',allowed?[op,JSON.stringify([...allowed])]:[op]),notifications:'dentro de la app; sin WhatsApp automático',simulated:true};
+   alerts:tracks.flatMap(t=>JSON.parse(t.state_json).alerts.filter(a=>a.status!=='closed').map(a=>({...a,tripId:t.id}))),
+   history:await rows(db,'SELECT * FROM standard_operational_events'+historyWhere+' ORDER BY at DESC,id DESC LIMIT 100',historyArgs),notifications:'dentro de la app; sin WhatsApp automático',simulated:true};
  }
  const executionView=path==='/api/operations/execution'&&request.method==='GET';
  if(!executionView&&(path!=='/api/operations'||request.method!=='POST'))throw failure('Método no permitido',405);

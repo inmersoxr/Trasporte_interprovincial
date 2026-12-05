@@ -38,8 +38,14 @@ test('D1 Standard catalog: authorization, persistence, idempotency and vehicle s
     assert.equal((await call('/bookings',winningBody,winningKey)).data.booking.id,winner.id);
     assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM bookings').first()).n,1);
     assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM payments').first()).n,1);
+    const secondPayment=db.prepare("INSERT INTO payments(id,booking_id,provider,method,amount_cents,status,idempotency_key) VALUES(?,?,'simulated','card',?,'paid',?)").bind(crypto.randomUUID(),winner.id,winner.amount_cents,crypto.randomUUID());
+    await assert.rejects(secondPayment.run(),/transport_payment_policy/);
+    await assert.rejects(db.prepare('UPDATE payments SET amount_cents=amount_cents+1 WHERE booking_id=?').bind(winner.id).run(),/transport_payment_policy/);
+    await assert.rejects(db.prepare("UPDATE payments SET status='refunded' WHERE booking_id=?").bind(winner.id).run(),/transport_payment_policy/);
+    await assert.rejects(db.prepare('DELETE FROM payments WHERE booking_id=?').bind(winner.id).run(),/transport_payment_policy/);
     assert.equal((await call('/catalog')).data.departures[0].available,2);
     assert.equal((await call('/bookings/'+winner.id,undefined,index===0?b:a)).status,403);
+    assert.equal((await call('/bookings/'+winner.id,{action:'cancel'},index===0?b:a)).status,403);
     assert.equal((await call('/bookings/'+winner.id,undefined,winningKey)).data.booking.simulated,true);
     assert.equal((await call('/bookings/'+winner.id,{action:'cancel'},winningKey)).data.booking.status,'cancelled');
     assert.equal((await call('/bookings/'+winner.id,{action:'cancel'},winningKey)).data.booking.status,'cancelled');

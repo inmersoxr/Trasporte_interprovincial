@@ -1,3 +1,7 @@
+# Bloque activo · auditoría de transporte EN PRUEBAS
+
+Conecta pospuesto a solicitud del propietario. Diagnóstico integral de transporte y refuerzo de permisos, transacciones, pagos simulados, QR y cabeceras. Ver [auditoría](docs/TRANSPORT_SECURITY_AUDIT.md) y [continuidad](CURRENT_STATE.md).
+
 # Bloque activo — operación y cierre B5 EN PRUEBAS
 
 Novedades/gastos por viaje y perfiles privados completados localmente; regresión145 en curso. Evidencia única docs/OPERATION_COMPLETION.md; pendientes humanos/externos en docs/FINAL_ACCEPTANCE.md.

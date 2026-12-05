@@ -5,13 +5,14 @@ import worker from '../worker.mjs';
 const request = (path = '/health', method = 'GET') =>
   new Request(`https://dev.example${path}`, { method });
 const env = {
-  DB: { prepare: () => ({ bind: () => ({ first: async () => ({ version: '0055_conecta_inventory' }) }) }) },
+  DB: { prepare: () => ({ bind: () => ({ first: async () => ({ version: '0058_transport_security' }) }) }) },
   BUCKET: { list: async () => ({ objects: [] }) }
 };
 test('health verifies both bindings without cache', async () => {
   const response = await worker.fetch(request(), env);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.equal((await response.json()).ok, true);
 });
 test('missing bindings or schema fail closed without leaking internal error', async () => {

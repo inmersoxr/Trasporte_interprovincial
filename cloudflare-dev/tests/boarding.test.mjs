@@ -5,7 +5,7 @@ test('Alpha boarding binds ticket to its service/time and records once; ordinary
  const r=await runtime({developmentAuth:false});try{
   const owner=await verifiedActor(r,'boarding-owner'),passenger=await verifiedActor(r,'boarding-passenger');
   const op=(await owner.call('/operators',{name:'Operador de prueba'})).data.id;
-  const vehicle=(await owner.call('/vehicles',{operatorId:op,type:'van',model:'Van de prueba',capacity:4})).data.id;
+  const vehicle=(await owner.call('/vehicles',{operatorId:op,type:'bus',model:'Bus de prueba',capacity:100})).data.id;
   await seedReviewedOperator(r.db,op,vehicle);
   const route=(await owner.call('/route-offers',{operatorId:op,vehicleId:vehicle,origin:'Cuenca',destination:'Guayaquil',serviceType:'shared',priceCents:1500,pickupPoint:'Referencia de prueba en Cuenca',dropoffPoint:'Referencia de prueba en Guayaquil'})).data.id;
   const departure=(await owner.call('/departures',{operatorId:op,offerId:route,departAt:new Date(Date.now()+15*60000).toISOString()})).data.id;
@@ -26,11 +26,16 @@ test('Alpha boarding binds ticket to its service/time and records once; ordinary
   assert.ok(after.passengers[0].boardedAt);assert.equal((await r.db.prepare("SELECT COUNT(*) n FROM standard_operational_events WHERE event='boarded'").first()).n,1);
   assert.equal((await owner.call('/operations',board)).status,409);
   assert.equal((await passenger.call('/bookings/'+ticket.id)).data.booking.passengers[0].boardedAt,after.passengers[0].boardedAt);
+  const group=await passenger.call('/bookings',{departureId:departure,seatNumbers:Array.from({length:99},(_,i)=>i+2),passengers:Array(99).fill('Pasajero de grupo'),contactPhone:'+593981112233',quotedPriceCents:1500});
+  assert.equal(group.status,200,JSON.stringify(group.data));
+  const lastTicket={...board,code:group.data.booking.qrCodes[98]};
+  assert.equal((await owner.call('/operations',lastTicket)).status,200);
+  assert.equal((await owner.call('/operations',lastTicket)).status,409);
   const started=await owner.call('/operations',{operatorId:op,kind:'departure',id:departure,action:'start'});assert.equal(started.status,200);
   const path='/trips/'+started.data.liveId,ownView=await owner.call(path),passengerView=await passenger.call(path);
   assert.equal(ownView.data.permissions.control,true);assert.equal(passengerView.data.permissions.passenger,true);
-  const anonymous=await r.mf.dispatchFetch(APP_ORIGIN+'/api'+path);assert.equal((await anonymous.json()).permissions.control,false);
-  const stale=await r.mf.dispatchFetch(APP_ORIGIN+'/api'+path,{headers:{Cookie:COOKIE+'='+'a'.repeat(64)}});assert.equal(stale.status,200);assert.equal((await stale.json()).permissions.control,false);
+  const anonymous=await r.mf.dispatchFetch(APP_ORIGIN+'/api'+path);assert.equal(anonymous.status,404);
+  const stale=await r.mf.dispatchFetch(APP_ORIGIN+'/api'+path,{headers:{Cookie:COOKIE+'='+'a'.repeat(64)}});assert.equal(stale.status,404);
   const sos=await passenger.call(path+'/commands',{action:'sos',expectedRevision:passengerView.data.trip.revision});assert.equal(passengerView.data.source,'operations');assert.equal(passengerView.data.snapshot,null);assert.equal(sos.status,409);
  }finally{await r.mf.dispose();}
 });

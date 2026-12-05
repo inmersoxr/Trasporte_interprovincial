@@ -38,18 +38,24 @@ export async function handleReservations(request, env, core) {
   if(match[1]) {
     const b=await view(match[1]);
     if(body.action!=='cancel')throw failure('Acción no válida');
+    const staffScope="EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')) AND EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.write'))";
+    const staffArgs=[user.id,b.operatorId,user.id,b.operatorId];
+    const staff=!!await stmt(db,'SELECT 1 WHERE '+staffScope,staffArgs).first();
+    const ownBooking=b.customer_id===user.id&&b.sales_channel!=='office';
+    if(!staff&&!ownBooking)throw failure('Tu función no permite cancelar este boleto',403);
     if(b.status==='cancelled')return {booking:b};
     const departure=await stmt(db,'SELECT status FROM departures WHERE id=?',[b.departure_id]).first();
-    const isOwner=!!await stmt(db,"SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')",[user.id,b.operatorId]).first();
-    if((departure&&departure.status!=='published'||b.serviceStatus==='running')&&!isOwner)throw failure('La operadora debe gestionar la cancelación del viaje iniciado',409);
+    if((departure&&departure.status!=='published'||b.serviceStatus==='running')&&!staff)throw failure('La operadora debe gestionar la cancelación del viaje iniciado',409);
     if(b.serviceStatus==='completed'||departure?.status==='completed')throw failure('Servicio ya finalizado',409);
     if(b.passengers.some(p=>p.boardedAt))throw failure('No se puede cancelar un pasajero embarcado',409);
     try{
       await db.batch([
         stmt(db,`UPDATE bookings SET status='cancelled' WHERE id=? AND status='confirmed'
          AND NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='completed')
-         AND (NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='running')
-          OR EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')))`,[b.id,user.id,b.operatorId]),
+         AND NOT EXISTS(SELECT 1 FROM departures d WHERE d.id=bookings.departure_id AND d.status='completed')
+         AND ((${staffScope}) OR (customer_id=? AND sales_channel<>'office'
+          AND NOT EXISTS(SELECT 1 FROM departures d WHERE d.id=bookings.departure_id AND d.status<>'published')
+          AND NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='running'))) `,[b.id,...staffArgs,user.id]),
         stmt(db,"UPDATE seat_claims SET status='released' WHERE booking_id=? AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id,b.id]),
         stmt(db,"UPDATE standard_vehicle_slots SET active=0 WHERE booking_id=? AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id,b.id]),
         stmt(db,"UPDATE payments SET status='refunded' WHERE booking_id=? AND status='paid' AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id,b.id]),
