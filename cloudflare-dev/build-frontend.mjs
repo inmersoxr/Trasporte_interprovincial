@@ -8,6 +8,7 @@ const output = new URL('./out/', import.meta.url);
 await rm(output, { recursive: true, force: true });
 await mkdir(new URL('public/', output), { recursive: true });
 await cp(new URL('admin/',import.meta.url),new URL('admin-public/',output),{recursive:true});
+for (const asset of ['directory.css','directory.mjs']) await cp(new URL('conecta/'+asset,import.meta.url),new URL('admin-public/'+asset,output));
 await cp(new URL('account/email-ui.mjs',import.meta.url),new URL('admin-public/email-ui.mjs',output));
 await writeFile(new URL('reference-route.mjs', output), 'export default '+await readFile(new URL('shared/route.json', root),'utf8')+';\n');
 for (const file of await readdir(root)) {
@@ -24,7 +25,7 @@ for(const page of ['about','privacy','terms']){
  await mkdir(new URL('public/'+page+'/',output),{recursive:true});
  await cp(new URL('legal/'+page+'.html',import.meta.url),new URL('public/'+page+'/index.html',output));
 }
-for(const app of ['pilot','join'])await cp(new URL(app+'/',import.meta.url),new URL('public/'+app+'/',output),{recursive:true});
+for(const app of ['pilot','join','conecta'])await cp(new URL(app+'/',import.meta.url),new URL('public/'+app+'/',output),{recursive:true});
 await cp(new URL('business/', import.meta.url), new URL('public/business/', output), { recursive: true });
 await cp(new URL('company/', import.meta.url), new URL('public/company/', output), { recursive: true });
 await cp(new URL('account/', import.meta.url), new URL('public/account/', output), { recursive: true });

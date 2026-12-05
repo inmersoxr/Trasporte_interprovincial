@@ -1,3 +1,4 @@
+import { conecta } from './standard-conecta.mjs';
 import {handlePilot} from './standard-pilot.mjs';
 import {enterpriseAlerts} from './premium-enterprise.mjs';
 import {companyIdentity} from './standard-company-identity.mjs';
@@ -10,7 +11,7 @@ import {handleAuth} from './identity.mjs';
 import {verifiedIdentity,stmt,rows,hash,failure,integer,text,command} from './standard-api.mjs';
 import { handleStandard } from './standard-api.mjs';
 // Isolated development API. The original demo Worker/ledger are never imported.
-const REVISION = 'transport-operations-v1';
+const REVISION = 'conecta-directory-v1';
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -24,7 +25,7 @@ export default {
     if(path.startsWith('/auth/')){try{return await handleAuth(request,env,{identity,stmt,rows,hash,failure});}catch(error){return json({error:error.status?error.message:'No se pudo completar el acceso'},error.status||503);}}
     if (path.startsWith('/api/')) {
       try {
-        const result = path.startsWith('/api/pilot/')?await handlePilot(request,env,{identity,stmt,rows,hash,failure,integer,text,command}):path==='/api/company-identity'?await companyIdentity(request,env,{identity,stmt,rows,hash,failure}):path.startsWith('/api/gps/')?await handleGps(request,env,{identity,stmt,rows,hash,failure}):path.startsWith('/api/platform/')?await handlePlatform(request,env,{identity,stmt,rows,hash,failure,integer,text,command}):await handleStandard(request, env);
+        const result = /^\/api\/(platform\/)?conecta\//.test(path)?await conecta(request,env,{identity,stmt,rows,failure,command}):path.startsWith('/api/pilot/')?await handlePilot(request,env,{identity,stmt,rows,hash,failure,integer,text,command}):path==='/api/company-identity'?await companyIdentity(request,env,{identity,stmt,rows,hash,failure}):path.startsWith('/api/gps/')?await handleGps(request,env,{identity,stmt,rows,hash,failure}):path.startsWith('/api/platform/')?await handlePlatform(request,env,{identity,stmt,rows,hash,failure,integer,text,command}):await handleStandard(request, env);
         if(request.method==='POST'&&env.VAPID_PUBLIC_KEY&&/^\/api\/(private-|bookings|departure-change|booking-change|private-service-change|operations)/.test(path)&&ctx?.waitUntil)ctx.waitUntil(dispatchPush(env));
         return result instanceof Response ? result : result ? json(result) : json({ error: 'Not found' }, 404);
       } catch (error) {
@@ -41,10 +42,10 @@ export default {
     try {
       const migration = await env.DB.prepare(
         'SELECT version FROM schema_migrations WHERE version = ?'
-      ).bind('0053_private_service_drivers').first();
+      ).bind('0055_conecta_inventory').first();
       // List one object only; never publish object names or content.
       await env.BUCKET.list({ limit: 1 });
-      if (!migration || migration.version !== '0053_private_service_drivers') throw new Error('Migration missing');
+      if (!migration || migration.version !== '0055_conecta_inventory') throw new Error('Migration missing');
       return json({ service: 'RutasEC development', environment: 'development',
         revision: REVISION, ok: true, d1: true, r2: true,
         schema: migration.version, payments: 'disabled' });

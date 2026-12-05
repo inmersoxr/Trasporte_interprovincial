@@ -1,0 +1,11 @@
+:root{color-scheme:dark;background:#181c22;color:#f7f7f5;font:16px system-ui}
+*{box-sizing:border-box}
+header,main{max-width:68rem;margin:auto;padding:1.2rem}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #46505d}
+a{color:#ffd94b}
+article,form{background:#232a32;border:1px solid #46505d;border-radius:.8rem;padding:1rem;margin:1rem 0;overflow-wrap:anywhere}
+label{display:grid;gap:.35rem;margin:.65rem 0}
+input,select,textarea,button{font:inherit;padding:.65rem;border-radius:.4rem;max-width:100%}
+textarea{min-height:5rem}
+button{cursor:pointer;background:#ffd94b;color:#1d2025;border:0;margin:.4rem .4rem .4rem 0}
+:focus-visible{outline:3px solid #ffd94b;outline-offset:3px}
