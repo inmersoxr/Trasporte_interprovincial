@@ -7,9 +7,26 @@ export function mountHomeAds(header,campaigns){
   next.type='button';next.setAttribute('aria-label','Siguiente anuncio');
   region.append(link,next);header.append(region);
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  let items=[],active=0,snapshot;
+  let items=[],active=0,snapshot,displayed;
+  const exposures=new Map();
+  function interaction(ad,event,touch){
+    if(!ad.sponsored||!ad.id)return;
+    fetch('/standard-api/api/conecta/home-ad-event',{method:'POST',keepalive:true,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({id:touch,adId:ad.id,kind:event})}).catch(()=>{});
+  }
+  link.addEventListener('click',()=>{
+    if(!displayed?.ad.sponsored)return;
+    interaction(displayed.ad,'click',displayed.touch);
+    try{sessionStorage.setItem('conecta-ad-touch',displayed.touch);}catch{}
+  });
   function show(index){
     const ad=items[index];active=index;
+    const existing=exposures.get(ad.id);
+    displayed={ad,touch:existing||crypto.randomUUID()};
+    if(ad.sponsored&&!existing){
+      exposures.set(ad.id,displayed.touch);
+      interaction(ad,'view',displayed.touch);
+    }
     const text=node('span'),marker=node('small',ad.sponsored?'Publicidad':'Destacado');
     text.append(marker,node('strong',ad.title),node('small',ad.actionLabel));
     link.replaceChildren();

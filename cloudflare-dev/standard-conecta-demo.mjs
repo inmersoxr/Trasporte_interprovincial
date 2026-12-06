@@ -2,6 +2,33 @@
 const source='Piloto ficticio CONECTA';
 const actor='897d52b2-32d5-4d24-a038-000000000001';
 const assets='/assets/conecta/';
+const expansion=[
+  ['cuenca','Cuenca',[-2.9001,-79.0059],'cuenca-cinematic','Macas',250,1600,'Paseo por el Barranco',
+    'Posada Río Tinto','Cazuelas del Barranco','Rutas del Tomebamba','Huerto de las Terrazas','Taller Nube de Paja'],
+  ['guayaquil','Guayaquil',[-2.1894,-79.8891],'guayaquil-cinematic','Cuenca',250,1750,'Caminata de río y arquitectura',
+    'Hostal Portal del Guayas','Cuchara del Manglar','Circuitos de la Ría','Mirador del Estuario','Oficios del Puerto'],
+  ['quito','Quito',[-0.1807,-78.4678],'quito-cinematic','Baños de Agua Santa',225,1500,'Patios y volcanes de Quito',
+    'Posada Lomas del Centro','Fogón de la Loma','Senderos del Pichincha','Galería Patio de Luz','Papel y Montaña'],
+  ['puyo','Puyo',[-1.4923,-78.0036],'road-cinematic','Baños de Agua Santa',120,850,'Bosque y río del Pastaza',
+    'Refugio Sendero Verde','Mesa de la Chonta','Rumbos de la Niebla','Jardín de la Lluvia','Fibras del Pastaza'],
+  ['macas','Macas',[-2.3075,-78.1114],'road-cinematic','Puyo',195,1350,'Orquídeas y miradores del Upano',
+    'Alojamiento Cauce del Upano','Sabores de la Selva Alta','Caminos del Upano','Sendero Dos Cordilleras','Tejidos de la Ribera']
+];
+function regionalPilot([key,city,coords,photo,origin,duration,transport,tour,hotel,kitchen,agency,attraction,shop]){
+  const image='/assets/'+photo+'.webp';
+  return {key,city,coords,image,origin,duration,transport,
+    description:'Transporte, gastronomía y recorridos locales en '+city+'.',
+    campaign:'Descubre '+city,package:'Escapada a '+city,
+    places:[
+      ['carrier',key+'-conexion','Conexión '+city+' · Demo','Traslado compartido desde '+origin+'.','/assets/minivan.webp'],
+      ['hotel',key+'-posada-demo',hotel,'Posada ficticia con desayuno, habitaciones dobles y recepción.',assets+'hotel.webp','room','Habitación doble',4400,4],
+      ['restaurant',key+'-cocina-demo',kitchen,'Restaurante ficticio con menú local y reserva por turnos.',assets+'restaurant.webp','table','Almuerzo regional',1250,12],
+      ['agency',key+'-rutas-demo',agency,'Agencia ficticia con guía local y salidas de grupo.',image,'tour',tour,2350,10],
+      ['attraction',key+'-visita-demo',attraction,'Atractivo ficticio con entrada programada.',image,'entry','Visita por horario',550,14],
+      ['shop',key+'-taller-demo',shop,'Tienda ficticia de artesanías y recuerdos con retiro presencial.',image],
+      ['gad','gad-'+key+'-demo','GAD '+city+' · demostración','Perfil territorial ficticio con campañas e indicadores.',image]
+    ]};
+}
 const territories=[
   {key:'banos',city:'Baños de Agua Santa',image:assets+'banos.webp',coords:[-1.3964,-78.4245],
     description:'Cascadas, termas y senderos del corredor del Pastaza.',origin:'Cuenca',duration:330,transport:1850,
@@ -26,7 +53,8 @@ const territories=[
       ['attraction','mirador-marea','Mirador de la Marea','Visita panorámica con horario de ingreso.', '/assets/manta-cinematic.webp','entry','Entrada al mirador',450,14],
       ['shop','tramas-del-puerto','Tramas del Puerto','Comercio ficticio de bolsos tejidos y recuerdos costeros.','/assets/manta-cinematic.webp'],
       ['gad','gad-manta-demo','GAD Manta · demostración','Administración territorial ficticia para probar campañas e indicadores.','/assets/manta-cinematic.webp']
-    ]}
+    ]},
+  ...expansion.map(regionalPilot)
 ];
 const routeCities=[
   ['cuenca','Cuenca','cuenca-cinematic',[-2.9001,-79.0059]],['quito','Quito','quito-cinematic',[-0.1807,-78.4678]],
@@ -38,11 +66,13 @@ const routeCities=[
   ['puyo','Puyo',null,[-1.4923,-78.0036]],['tena','Tena',null,[-0.9938,-77.8135]],
   ['guayaquil','Guayaquil','guayaquil-cinematic',[-2.1894,-79.8891]]
 ];
+const territoryNumber={banos:1,manta:2,cuenca:3,guayaquil:4,quito:5,puyo:6,macas:7};
+export const demoTerritories=Object.keys(territoryNumber);
 function identifier(key,slot){
-  return '897d52b2-32d5-4d24-a038-'+String((key==='banos'?1:2)*10000000000+slot).padStart(12,'0');
+  return '897d52b2-32d5-4d24-a038-'+String(territoryNumber[key]*10000000000+slot).padStart(12,'0');
 }
 
-export async function publishConectaDemo(env, now=new Date()){
+export async function publishConectaDemo(env,now=new Date(),keys=demoTerritories){
   if(env.CONECTA_DEMO_CATALOG!=='true')return {enabled:false};
   const db=env.DB,st=(sql,...values)=>db.prepare(sql).bind(...values);
   const today=new Date(now.getTime()-5*3600000).toISOString().slice(0,10);
@@ -55,7 +85,7 @@ export async function publishConectaDemo(env, now=new Date()){
     '897d52b2-32d5-4d24-a039-'+String(i+1).padStart(12,'0'),slug,name,
     'Ficha territorial para explorar las etapas de los recorridos de CONECTA.',source,
     JSON.stringify({coords,...(asset?{photo:'/assets/'+asset+'.webp'}:{})}))));
-  for(const territory of territories){
+  for(const territory of territories.filter(item=>keys.includes(item.key))){
     const id=slot=>identifier(territory.key,slot);
     const city=id(1),carrier=id(110),branch=id(200),vehicle=id(201),driver=id(202),route=id(203);
     const dayNumber=date=>Math.floor(Date.parse(date)/86400000);
@@ -72,6 +102,11 @@ export async function publishConectaDemo(env, now=new Date()){
     for(const [index,[kind,slug,name,description,photo,serviceKind,serviceName,price,capacity]] of territory.places.entries()){
       const place=id(10+index),operator=id(110+index),service=id(30+index);
       places.push(createOperator(operator,name),createPlace(place,slug,kind,name,description,photo,territory.coords,operator,kind==='carrier'?operator:null,territory.key==='banos'&&kind==='agency'?1:0),link(place,territory.key));
+      const job={hotel:'Recepción',restaurant:'Cocina',agency:'Guía',attraction:'Admisiones',shop:'Atención de tienda'}[kind];
+      if(job)places.push(st(`INSERT OR IGNORE INTO premium_employees(id,operator_id,full_name,job_title,base_pay_cents)
+        VALUES(?,?,?,?,0)`,id(500+index),operator,job+' · personal ficticio de '+territory.city,job));
+      if(kind==='shop')places.push(st(`INSERT OR IGNORE INTO conecta_products(id,entity_id,name,price_cents,available)
+        SELECT ?,id,?,?,? FROM conecta_entities WHERE id=?`,id(351),'Recuerdo artesanal',850,25,place));
       if(!serviceKind)continue;
       places.push(st(`INSERT OR IGNORE INTO conecta_services(id,entity_id,name,kind,price_cents)
         SELECT ?,id,?,?,? FROM conecta_entities WHERE id=?`,service,serviceName,serviceKind,price,place));
@@ -89,11 +124,16 @@ export async function publishConectaDemo(env, now=new Date()){
       }
       if(serviceKind==='table'){
         for(let table=1;table<=3;table++)appendResource(320+table,'table','Mesa '+table,null);
-        const dishes=territory.key==='banos'?['Locro de la casa','Trucha con papas','Jugo de mora']:['Viche manabita','Pescado en salsa de maní','Jugo de maracuyá'];
+        const dishes={
+          banos:['Locro de la casa','Trucha con papas','Jugo de mora'],manta:['Viche manabita','Pescado en salsa de maní','Jugo de maracuyá'],
+          cuenca:['Mote pillo','Sopa de quinua','Horchata'],guayaquil:['Bolón','Encebollado','Jugo de naranja'],
+          quito:['Locro de papa','Fritada','Jugo de taxo'],puyo:['Maito','Ensalada de palmito','Jugo de guayusa'],
+          macas:['Ayampaco','Yuca con hierbas','Agua de guayusa']
+        }[territory.key];
         dishes.forEach((dish,i)=>appendResource(331+i,'menu_item',dish,[500,980,250][i]));
       }
       if(serviceKind==='tour'){
-        appendResource(341,'guide',territory.key==='banos'?'Marina Veloz · guía ficticia':'Damián Coral · guía ficticio',null);
+        appendResource(341,'guide',territory.key==='banos'?'Marina Veloz · guía ficticia':territory.key==='manta'?'Damián Coral · guía ficticio':'Guía ficticio de '+territory.city,null);
         inventory.push(st(`INSERT OR IGNORE INTO conecta_tour_guides(service_id,starts_at,guide_id)
           SELECT a.service_id,a.starts_at,r.id FROM conecta_slots a JOIN conecta_resources r ON r.id=?
           WHERE a.service_id=? AND a.starts_at IN(SELECT value FROM json_each(?))`,
@@ -111,7 +151,7 @@ export async function publishConectaDemo(env, now=new Date()){
       st('INSERT OR IGNORE INTO pilot_vehicles(vehicle_id,operator_id) VALUES(?,?)',vehicle,carrier),
       st(`INSERT OR IGNORE INTO standard_drivers(id,operator_id,full_name,phone,identity_number,license_number,license_category,
         license_expires_on,last_request,fingerprint,last_nonce) VALUES(?,?,?,'',?,?,'D','2099-01-01',?,'demo',?)`,
-        driver,carrier,territory.key==='banos'?'Simón Bruma · conductor ficticio':'Amelia Marea · conductora ficticia',
+        driver,carrier,territory.key==='banos'?'Simón Bruma · conductor ficticio':territory.key==='manta'?'Amelia Marea · conductora ficticia':'Conductor ficticio de '+territory.city,
         'DEMO-'+territory.key,'DEMO-D-'+territory.key,driver,driver),
       st(`INSERT OR IGNORE INTO route_offers(id,operator_id,origin,destination,service_type,vehicle_type,price_cents,pickup_point,dropoff_point)
         VALUES(?,?,?,?,'shared','van',?,?,?)`,route,carrier,territory.origin,territory.city,territory.transport,'Terminal · punto de encuentro ficticio','Terminal · llegada ficticia'),
@@ -134,7 +174,7 @@ export async function publishConectaDemo(env, now=new Date()){
           SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM standard_vehicle_slots WHERE departure_id=?)`,departure,vehicle,start,end,departure,departure),
         st(`INSERT OR IGNORE INTO conecta_packages(id,owner_id,agency_id,name,state,price_cents,capacity,components)
           SELECT ?,?,id,?,'published',?,4,? FROM conecta_entities WHERE id=?`,packageId,actor,territory.package+' · '+day,
-          territory.key==='banos'?9900:10800,JSON.stringify(components),id(13))
+          (territory.key==='banos'?9900:territory.key==='manta'?10800:11500),JSON.stringify(components),id(13))
       ]);
     }
     // Archive only expired fixture offers. Confirmed sales retain their original records.

@@ -1,3 +1,5 @@
+import {adConversion} from './standard-conecta-promotions.mjs';
+import {packageMove} from './standard-conecta-package-move.mjs';
 import {requireOrigin} from './identity.mjs';
 import {sharedBookingBatch,transportCancellationBatch} from './standard-reservations.mjs';
 
@@ -5,7 +7,7 @@ const agencyAccess="EXISTS(SELECT 1 FROM memberships m WHERE m.operator_id=e.ope
 const midnight=/^\d{4}-\d{2}-\d{2}$/;
 const instant=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const dayMs=86400000;
-const publicColumns='p.id,p.name,p.revision,p.price_cents,p.capacity-p.reserved available,p.components,e.name agency,e.operated_by_conecta';
+const publicColumns='p.id,p.name,p.revision,p.price_cents,p.capacity-p.reserved available,p.components,p.agency_id AS agencyId,e.name agency,e.operated_by_conecta';
 
 export async function packages(request,env,c,path){
   const {identity,stmt,rows,command,failure,integer,text}=c;
@@ -20,7 +22,7 @@ export async function packages(request,env,c,path){
     const items=await rows(db,`SELECT s.id serviceId,s.name,e.name provider,s.kind,s.price_cents priceCents,a.starts_at start,a.capacity-a.reserved available
       FROM conecta_slots a JOIN conecta_services s ON s.id=a.service_id JOIN conecta_entities e ON e.id=s.entity_id
       WHERE s.state='active' AND e.state='published' AND a.reserved<a.capacity AND a.starts_at>=?
-      ORDER BY a.starts_at,s.id LIMIT 200`,[new Date().toISOString().slice(0,10)]);
+      ORDER BY a.starts_at,s.id LIMIT 700`,[new Date().toISOString().slice(0,10)]);
     return {items};
   }
   const user=await identity(request,db);
@@ -29,10 +31,10 @@ export async function packages(request,env,c,path){
     const items=await rows(db,`SELECT p.* FROM conecta_packages p LEFT JOIN conecta_entities e ON e.id=p.agency_id
       WHERE (p.agency_id IS NULL AND ? IS NULL AND p.owner_id=?) OR (p.agency_id=? AND ${agencyAccess})
       ORDER BY p.name,p.id LIMIT 100`,[agency,user.id,agency,user.id]);
-    const sales=agency?[]:await rows(db,`SELECT s.*,(SELECT json_group_array(json_object('bookingId',i.booking_id,'ticketId',i.ticket_id,'state',COALESCE(b.state,t.status)))
+    const sales=agency?[]:await rows(db,`SELECT s.*,p.agency_id,(SELECT json_group_array(json_object('bookingId',i.booking_id,'ticketId',i.ticket_id,'state',COALESCE(b.state,t.status)))
       FROM conecta_package_items i LEFT JOIN conecta_bookings b ON b.id=i.booking_id
       LEFT JOIN bookings t ON t.id=i.ticket_id WHERE i.sale_id=s.id) items FROM conecta_package_sales s
-      WHERE s.traveler_id=? ORDER BY s.created_at DESC,s.id LIMIT 100`,[user.id]);
+      JOIN conecta_packages p ON p.id=s.package_id WHERE s.traveler_id=? ORDER BY s.created_at DESC,s.id LIMIT 100`,[user.id]);
     return {items,sales};
   }
   if(request.method!=='POST')throw failure('Operación no disponible',405);
@@ -100,6 +102,7 @@ export async function packages(request,env,c,path){
       [id,user.id,agency,name,state,price,capacity,JSON.stringify(components),JSON.stringify(terms)]));
     return commit(id,ops);
   }
+  if(path==='reschedule-package')return packageMove(env,c,user,b,{run,get,guard,commit});
   if(path==='cancel-package'){
     const saleId=text(b.id,'Reserva',80);
     const sale=await get('SELECT * FROM conecta_package_sales WHERE id=? AND traveler_id=?',[saleId,user.id]);
@@ -107,7 +110,7 @@ export async function packages(request,env,c,path){
     if(sale.state==='cancelled')return {id:sale.id};
     const associated=await rows(db,`SELECT i.booking_id,i.ticket_id,d.operator_id FROM conecta_package_items i
       LEFT JOIN standard_booking_details d ON d.booking_id=i.ticket_id WHERE i.sale_id=?`,[saleId]);
-    const ops=[guard("EXISTS(SELECT 1 FROM conecta_package_sales WHERE id=? AND traveler_id=? AND state='confirmed')",[sale.id,user.id])];
+    const ops=[guard("EXISTS(SELECT 1 FROM conecta_package_sales WHERE id=? AND traveler_id=? AND state='confirmed' AND revision=?)",[sale.id,user.id,sale.revision])];
     for(const item of associated){
       if(item.booking_id){
         ops.push(guard("EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND traveler_id=? AND state IN('confirmed','cancelled'))",[item.booking_id,user.id]));
@@ -137,7 +140,7 @@ export async function packages(request,env,c,path){
         requestId:b.requestId+':'+index},c,env,{inventoryCheck:true});
       if(pack.agency_id&&prepared.quantity!==quantity)throw failure('Selecciona un asiento por viajero');
       parts.push(...prepared.operations);
-      links.push(run('INSERT INTO conecta_package_items(sale_id,ticket_id) VALUES(?,?)',[id,prepared.id]));
+      links.push(run('INSERT INTO conecta_package_items(sale_id,ticket_id,position) VALUES(?,?,?)',[id,prepared.id,index]));
       cost+=prepared.amountCents;
       continue;
     }
@@ -166,7 +169,7 @@ export async function packages(request,env,c,path){
         [bookingId,service.id,user.id,units,amount,JSON.stringify(names.map(name=>name.trim()))]),
       guard('EXISTS('+availability+')',required),
       run('INSERT INTO conecta_booking_slots SELECT ?,?,value FROM json_each(?)',[bookingId,service.id,JSON.stringify(times)]));
-    links.push(run('INSERT INTO conecta_package_items(sale_id,booking_id) VALUES(?,?)',[id,bookingId]));
+    links.push(run('INSERT INTO conecta_package_items(sale_id,booking_id,position) VALUES(?,?,?)',[id,bookingId,index]));
   }
   const price=pack.agency_id?pack.price_cents*quantity:cost;
   if(parts.length+links.length>150)throw failure('La reserva tiene demasiados turnos o noches. Divide el itinerario en dos.');
@@ -180,5 +183,5 @@ export async function packages(request,env,c,path){
     (p.state='published' AND e.state='published' AND p.capacity-p.reserved>=?)))`,[pack.id,pack.revision,user.id,quantity])];
   if(pack.agency_id)ops.push(run('UPDATE conecta_packages SET reserved=reserved+? WHERE id=?',[quantity,pack.id]));
   return commit(id,[...ops,...parts,run('INSERT INTO conecta_package_sales(id,package_id,traveler_id,title,price_cents,quantity) VALUES(?,?,?,?,?,?)',
-    [id,pack.id,user.id,pack.name,price,quantity]),...links]);
+    [id,pack.id,user.id,pack.name,price,quantity]),...links,...adConversion(run,b.adTouch,'package',id,{packageId:pack.id})]);
 }

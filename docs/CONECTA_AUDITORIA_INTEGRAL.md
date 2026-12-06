@@ -72,3 +72,27 @@ Chromium comprobó la creación y publicación desde el formulario central, la a
 El commit `6085fa3` pasó el conjunto de backend, las suites de navegador y el despliegue del Worker, la administración y Cloudflare Pages. Health confirmó `conecta-promotions-v1`, esquema 0066, D1/R2 y pagos deshabilitados. Los dos módulos servidos en Pages coincidieron por hash con el build. La consola publicada contiene el formulario de anuncios. La creación y publicación se probaron en una sesión de administración aislada. No se publicó una campaña comercial en la cuenta del propietario.
 
 En la URL de Pages, una sesión de piloto compró un boleto a cada destino y recibió cuatro recomendaciones en la respuesta de confirmación y al reabrirlo. Las cancelaciones de prueba liberaron los asientos y ocultaron las recomendaciones de los boletos anulados. La conexión de Entity remoto sigue a la espera de una instancia HTTPS. [Ejecución de CI](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47683249079) · [Portada de CONECTA](https://conecta-rutasec-dev.pages.dev/standard/) · [Administración](https://rutasec-admin-dev.drbrownlabs.workers.dev/conecta).
+
+
+## Cierre funcional y expansión territorial
+
+Este anexo registra el incremento que sigue al dictamen del 6 de diciembre. El alcance de Premium Inteligente y el rediseño integral se conserva en la [planificación de la siguiente etapa](NEXT_STAGE_PREMIUM_INTELIGENTE_PILOTO_CUENCA.md).
+
+| Prioridad | Implementación | Evidencia |
+|---|---|---|
+| 1 · Recepción e itinerario | Recepción comparte inventario con el viajero. El pase QR valida hotel, fecha y estado. La salida envía la habitación a limpieza. La reprogramación conserva el contrato y el precio del paquete, con reversión de todo el cambio si falta cupo. Un traslado de transporte invalida el boleto anterior y emite otro. El itinerario reúne modalidades de transporte, servicios turísticos, paquetes y compras con cursor. | QR rechazado fuera de la empresa y al repetirlo. Reprogramación rechazada por falta de habitación, con reserva y boleto originales confirmados. Cambio posterior conserva el ID y queda en historial. Dos páginas del itinerario sin elementos repetidos y con aislamiento por cuenta. |
+| 2 · Contexto | El boleto usa la operación registrada. Antes prioriza alojamiento según fecha de salida. Durante el viaje y al llegar consulta oferta cercana. Después retira alojamiento de las sugerencias. La llegada cubre las primeras 24 horas desde el cierre real en seguimiento. | Los cuatro estados y la exclusión de hotel después del viaje se probaron con registros aislados. La recomendación y el mensaje viven en el boleto y en la aplicación. |
+| 3 · Empresa, comercio y publicidad | Catálogo, venta asistida, retiro, cancelación e inventario compartido para comercios. El equipo y los responsables reutilizan permisos empresariales. El GAD consulta salidas, boletos y ventas locales. Los anuncios de portada recogen vistas, clics y compras atribuidas hasta 24 horas después del clic. | Dos compradores compiten por el stock final. Acceso cruzado rechazado. Una interacción repetida cuenta una vez. Conversión y venta proceden de la operación registrada. La medición es para diagnóstico interno. |
+| 4 · Integraciones | Cada ciudad y ficha utiliza los buzones existentes. Las migraciones proyectan cambios de paquete y estados de compras con el contrato operativo y privado. | La aceptación de Cloudflare → Entity necesita el origen HTTPS y las dos credenciales separadas. Las pruebas de Scorpio, PostGIS y Núcleo registradas anteriormente se conservan. |
+
+### Territorios y administración
+
+Baños y Manta conservan sus fichas, perfiles y recorridos. Se incorporan Cuenca, Guayaquil, Quito, Puyo y Macas. Cada ciudad tiene hotel, restaurante, agencia, atractivo, comercio, transportista y GAD de demostración vinculados. Los establecimientos comparten el inventario de la aplicación y las rutas publican horarios con vehículos y conductores ficticios. Hay campañas y paquetes combinados. Las conexiones nuevas son Macas → Cuenca, Cuenca → Guayaquil, Baños → Quito, Baños → Puyo y Puyo → Macas.
+
+La administración puede dar de alta cualquier territorio y publicar fichas, relaciones, servicios, horarios o productos con la consola y API existentes. El catálogo semilla utiliza claves estables y el interruptor de demostración. Los perfiles gestionables se habilitan mediante el flujo existente de titularidad o administración de ficha de demostración. Los precios son ficticios y los pagos permanecen simulados.
+
+La [prueba integrada](../cloudflare-dev/tests/conecta-closure.test.mjs) verifica las 49 fichas relacionadas, las siete campañas, catálogo y cotización de los siete paquetes. Chromium abrió la ficha de cada ciudad, siguió el enlace a su hotel y comprobó el enlace a transporte a 390 y 1280 px. El build y nueve pruebas dirigidas pasaron. El registro de la publicación y la comprobación en Pages se incorpora tras CI.
+
+### Aceptaciones separadas
+
+La verificación de identidad externa, la política de MFA de cuentas privilegiadas, SRI, la entrega turística por correo o mensajería, la conciliación con pasarela y el piloto físico requieren aceptación o configuración separada. La publicidad permite alcance y vigencia por ficha, paquete o URL y medición interna. Presupuestos, facturación y segmentación publicitaria avanzada quedan fuera de esa medición. Los recursos actuales se conservan para que los vacíos de aceptación puedan comprobarse en su entorno correspondiente.

@@ -1,9 +1,9 @@
+import {adConversion} from './standard-conecta-promotions.mjs';
+import {itineraryTimeline} from './standard-conecta-timeline.mjs';
+import {civilDay,day,iso,moveReservation} from './standard-conecta-scheduling.mjs';
 import { serviceOperations } from './standard-conecta-service-ops.mjs';
 import { requireOrigin } from './identity.mjs';
 const categories = {hotel:'room',restaurant:'table',agency:'tour',attraction:'entry'};
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-const iso = value => typeof value==='string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString()===value;
-const day = value => typeof value==='string' && datePattern.test(value) && iso(value+'T00:00:00.000Z');
 const dayMs=86400000;
 
 export async function inventory(request,env,c,path,central=false) {
@@ -60,6 +60,7 @@ export async function inventory(request,env,c,path,central=false) {
   if(isGet && ['orders','tour-departures'].includes(path))return serviceOperations(path,null,{get,rows:list,scope:operates,user,fail,entityId:url.searchParams.get('entity')||''});
   if(isGet&&path==='coupons')return {items:await list(`SELECT c.* FROM conecta_coupons c JOIN conecta_entities e ON e.id=c.entity_id
     WHERE e.id=? AND ${owns} ORDER BY c.ends_on DESC,c.code LIMIT 100`,[url.searchParams.get('entity')||'',user.id])};
+  if(isGet&&path==='timeline')return itineraryTimeline(db,rows,bookingSQL,url.searchParams,user.id,fail);
   if(isGet && path==='itinerary') return {items:await rows(db,bookingSQL+" WHERE b.traveler_id=? AND b.channel='marketplace' ORDER BY b.created_at DESC LIMIT 100",[user.id])};
   if(isGet && path==='agenda'){
     const entity=url.searchParams.get('entity')||'';
@@ -145,7 +146,7 @@ export async function inventory(request,env,c,path,central=false) {
     const service=await get(`SELECT s.*,e.state entity_state,${owns} managed FROM conecta_services s
       JOIN conecta_entities e ON e.id=s.entity_id WHERE s.id=?`,[user.id,b.serviceId||'']);
     if(!service)fail('Servicio no disponible',404);
-    if(counter && (service.kind==='room'||!await get('SELECT 1 FROM conecta_entities e WHERE e.id=? AND '+operates,[service.entity_id,user.id])))fail('Sin acceso a la venta de mostrador',403);
+    if(counter && !await get('SELECT 1 FROM conecta_entities e WHERE e.id=? AND '+operates,[service.entity_id,user.id]))fail('Sin acceso a la venta de mostrador',403);
     if(path==='slot'&&!service.managed)fail('Sin acceso al inventario',403);
     let dates;
     if(service.kind==='room'){
@@ -164,9 +165,10 @@ export async function inventory(request,env,c,path,central=false) {
     }
     const quantity=int(b.quantity,1,100);
     const participants=b.participants??[];
+    const roomDesk=counter&&service.kind==='room';
     if(!Array.isArray(participants)||participants.length>quantity||
       participants.some(name=>typeof name!=='string'||!name.trim()||name.trim().length>100)||
-      (participants.length && !['tour','entry'].includes(service.kind))){
+      (participants.length && !roomDesk && !['tour','entry'].includes(service.kind))){
       fail('Revisa la lista de participantes');
     }
     const amount=quantity*dates.length*service.price_cents;
@@ -178,7 +180,7 @@ export async function inventory(request,env,c,path,central=false) {
     const couponArgs=coupon?[coupon.id,service.entity_id,coupon.percent,user.id]:null;
     if(couponCode&&(!coupon||!await get(couponScope,couponArgs)))fail('El cupón no está disponible',409);
     const total=coupon?Math.round(amount*(100-coupon.percent)/100):amount;
-    if(dates[0]<(service.kind==='room'?new Date().toISOString().slice(0,10):new Date().toISOString()))fail('Elige una fecha vigente');
+    if(dates[0]<(service.kind==='room'?civilDay(Date.now()):new Date().toISOString()))fail('Elige una fecha vigente');
     if(path==='quote-service'){
       const remaining=await get(`SELECT count(*) AS n FROM conecta_slots
         WHERE service_id=? AND starts_at IN (SELECT value FROM json_each(?)) AND capacity-reserved>=?`,
@@ -197,6 +199,7 @@ export async function inventory(request,env,c,path,central=false) {
       run('UPDATE conecta_coupons SET uses=uses+1 WHERE id=?',[coupon.id]));
     for(const start of dates)ops.push(core('EXISTS(SELECT 1 FROM conecta_slots WHERE service_id=? AND starts_at=? AND capacity-reserved>=?)',[service.id,start,quantity]),
       run('INSERT INTO conecta_booking_slots(booking_id,service_id,starts_at) VALUES(?,?,?)',[id,service.id,start]));
+    if(!counter)ops.push(...adConversion(run,b.adTouch,'service',id,{entityId:service.entity_id}));
     return save(ops,id);
   }
   if(path==='reschedule'){
@@ -206,29 +209,9 @@ export async function inventory(request,env,c,path,central=false) {
     const booking=await get(bookingSQL+" WHERE b.id=? AND b.traveler_id=? AND b.channel='marketplace'",[id,user.id]);
     if(!booking)fail('Reserva no disponible',404);
     if(booking.state!=='confirmed'||booking.is_package_component)fail('Esta reserva requiere gestionar su paquete o consultar a la empresa',409);
-    const version=int(b.revision,1,1000000000), room=booking.service_kind==='room';
-    const today=new Date(Date.now()-18000000).toISOString().slice(0,10),now=new Date().toISOString();
-    const minimum=room?today:now;
-    if(room?!day(b.start):!iso(b.start))fail('Selecciona una fecha válida');
-    if(b.start<minimum||!booking.starts_at||booking.starts_at<minimum)fail('La reserva o la nueva fecha ya pasó',409);
-    const dates=room?Array.from({length:booking.slot_count},(_,i)=>new Date(Date.parse(b.start)+i*dayMs).toISOString().slice(0,10)):[b.start];
-    const selected=JSON.stringify(dates),serviceId=booking.service_id;
-    return save([
-      core(`EXISTS(SELECT 1 FROM conecta_bookings b JOIN conecta_services s ON s.id=b.service_id
-        JOIN conecta_entities e ON e.id=s.entity_id WHERE b.id=? AND b.traveler_id=?
-        AND b.state='confirmed' AND b.channel='marketplace' AND b.schedule_revision=?
-        AND s.state='active' AND e.state='published'
-        AND NOT EXISTS(SELECT 1 FROM conecta_package_items i WHERE i.booking_id=b.id))`,[id,user.id,version]),
-      core(`(SELECT count(*) FROM conecta_slots a WHERE a.service_id=?
-        AND a.starts_at IN(SELECT value FROM json_each(?)) AND (a.capacity-a.reserved>=?
-          OR EXISTS(SELECT 1 FROM conecta_booking_slots old WHERE old.booking_id=? AND old.starts_at=a.starts_at)))=?`,
-        [serviceId,selected,booking.quantity,id,dates.length]),
-      run('DELETE FROM conecta_booking_slots WHERE booking_id=? AND starts_at NOT IN(SELECT value FROM json_each(?))',[id,selected]),
-      run(`INSERT INTO conecta_booking_slots(booking_id,service_id,starts_at)
-        SELECT ?,?,n.value FROM json_each(?) n WHERE NOT EXISTS(
-          SELECT 1 FROM conecta_booking_slots old WHERE old.booking_id=? AND old.starts_at=n.value)`,[id,serviceId,selected,id]),
-      run('UPDATE conecta_bookings SET schedule_revision=schedule_revision+1 WHERE id=?',[id])
-    ],id);
+    if(int(b.revision,1,1000000000)!==booking.schedule_revision)fail('La fecha cambió en otra sesión',409);
+    return save([core('NOT EXISTS(SELECT 1 FROM conecta_package_items WHERE booking_id=?)',[id]),
+      ...moveReservation(booking,b.start,user.id,run,core,fail)],id);
   }
   if(path==='admit'){
     const pass=typeof b.pass==='string'&&/^RUTASEC-CONECTA:([a-f0-9-]{36})$/i.exec(b.pass.trim());
@@ -243,7 +226,7 @@ export async function inventory(request,env,c,path,central=false) {
     if(path!=='admit'&&requiresPass&&b.state==='checked_in')fail('Valida el pase de la actividad para registrar la entrada',409);
     if(path==='admit'){
       const place=await get('SELECT entity_id FROM conecta_services WHERE id=?',[booking.service_id]);
-      if(place.entity_id!==b.entityId||!requiresPass)fail('Pase no válido para esta actividad',403);
+      if(place.entity_id!==b.entityId||!(requiresPass||booking.service_kind==='room'))fail('Pase no válido para esta actividad',403);
     }
     const transitions={cancelled:'confirmed',checked_in:'confirmed',completed:'checked_in'};
     const from=transitions[b.state];
@@ -255,8 +238,10 @@ export async function inventory(request,env,c,path,central=false) {
     const scope=managed.allowed ? core(canOperate,grant)
       : core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND traveler_id=?)',[booking.id,user.id]);
     const ops=[scope,core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND state=?)',[booking.id,from])];
-    if(path==='admit')ops.push(core(`EXISTS(SELECT 1 FROM conecta_booking_slots
-      WHERE booking_id=? AND abs(unixepoch(starts_at)-unixepoch('now'))<=7200)`,[booking.id]));
+    if(path==='admit'){
+      const window=booking.service_kind==='room'?"starts_at=date('now','-5 hours')":"abs(unixepoch(starts_at)-unixepoch('now'))<=7200";
+      ops.push(core('EXISTS(SELECT 1 FROM conecta_booking_slots WHERE booking_id=? AND '+window+')',[booking.id]));
+    }
     if(booking.service_kind==='table' && b.state==='completed')ops.push(core("NOT EXISTS(SELECT 1 FROM conecta_orders WHERE booking_id=? AND state<>'closed')",[booking.id]));
     if(booking.service_kind==='room' && b.state==='checked_in'){
       ops.push(core("(SELECT count(*) FROM conecta_rooms WHERE service_id=? AND state='ready')>=?",[booking.service_id,booking.quantity]));

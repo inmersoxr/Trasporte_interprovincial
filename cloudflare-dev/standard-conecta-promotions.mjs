@@ -1,3 +1,4 @@
+import {requireOrigin} from './identity.mjs';
 const internalOrigin='https://conecta.invalid';
 const pages=new Set(['/standard/','/conecta/','/miniapp/']);
 const placeTarget="EXISTS(SELECT 1 FROM conecta_entities WHERE slug=? AND state='published')";
@@ -65,4 +66,35 @@ export async function saveHomeAd(db,c,user,body,commit){
   }else operations.push(run(`INSERT INTO conecta_home_ads
     (id,title,action_label,image_url,target_kind,target_value,starts_on,ends_on,priority,state) VALUES(?,?,?,?,?,?,?,?,?,?)`,[id,...fields]));
   return commit('home-ad',operations,id);
+}
+
+const touchId=value=>typeof value==='string'&&/^[a-f0-9-]{36}$/i.test(value);
+
+export async function recordHomeAd(request,env,c){
+  const {failure,stmt}=c;
+  if(request.method!=='POST')throw failure('Operación no disponible',405);
+  if(env.ALLOW_DEVELOPMENT_AUTH!=='true')requireOrigin(request,failure);
+  const raw=await request.text();if(raw.length>500)throw failure('Solicitud no válida');
+  let b;try{b=JSON.parse(raw);}catch{throw failure('Solicitud no válida');}
+  if(!b||!touchId(b.id)||!touchId(b.adId)||!['view','click'].includes(b.kind))throw failure('Interacción no válida');
+  const view=b.kind==='view',click=!view;
+  await stmt(env.DB,`INSERT INTO conecta_ad_touches(id,ad_id,shown_at,clicked_at)
+    SELECT ?,id,CASE WHEN ? THEN CURRENT_TIMESTAMP END,CASE WHEN ? THEN CURRENT_TIMESTAMP END FROM conecta_home_ads
+    WHERE id=? AND state='published' AND (starts_on IS NULL OR starts_on<=date('now','-5 hours'))
+    AND (ends_on IS NULL OR ends_on>=date('now','-5 hours'))
+    ON CONFLICT(id) DO UPDATE SET shown_at=coalesce(conecta_ad_touches.shown_at,excluded.shown_at),
+      clicked_at=coalesce(conecta_ad_touches.clicked_at,excluded.clicked_at)
+    WHERE conecta_ad_touches.ad_id=excluded.ad_id`,[b.id,Number(view),Number(click),b.adId]).run();
+  return {saved:true};
+}
+
+export function adConversion(run,touch,kind,id,target){
+  if(!touchId(touch))return [];
+  return [run(`INSERT OR IGNORE INTO conecta_ad_conversions(touch_id,kind,reference_id)
+    SELECT t.id,?,? FROM conecta_ad_touches t JOIN conecta_home_ads a ON a.id=t.ad_id
+    WHERE t.id=? AND t.clicked_at>=datetime('now','-1 day') AND
+     ((a.target_kind='package' AND a.target_value=?)
+      OR (a.target_kind='place' AND EXISTS(SELECT 1 FROM conecta_entities e WHERE e.slug=a.target_value AND
+        (e.id=? OR EXISTS(SELECT 1 FROM conecta_relations l WHERE l.source_id=? AND l.target_id=e.id AND l.kind='located_in')))))`,
+    [kind,id,touch,target.packageId||'',target.entityId||'',target.entityId||''])];
 }

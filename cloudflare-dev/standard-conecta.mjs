@@ -1,4 +1,5 @@
-import {readHomeAds,saveHomeAd} from './standard-conecta-promotions.mjs';
+import {commerce} from './standard-conecta-commerce.mjs';
+import {readHomeAds,saveHomeAd,recordHomeAd} from './standard-conecta-promotions.mjs';
 import {operatorCreation} from './standard-api.mjs';
 import {territory} from './standard-conecta-territory.mjs';
 import {packages} from './standard-conecta-packages.mjs';
@@ -20,11 +21,14 @@ export async function conecta(request, env, c) {
   const central = url.pathname.startsWith('/api/platform/');
   const isGet = request.method === 'GET';
   const slug = url.searchParams.get('slug');
+  if(!central&&path==='home-ad-event')return recordHomeAd(request,env,c);
   if(!central&&isGet&&path==='home-ads')return readHomeAds(db,rows);
+  if(['products','products-admin','product-sales','product','product-buy','product-cancel','product-fulfill','business-metrics'].includes(path))
+    return commerce(request,env,c,path,central);
   if((central?['moderation','moderate','delegate-territory']:['territory','campaign','campaigns','review','reviews']).includes(path))
     return territory(request,env,c,path,central);
-  if(!central&&['packages','my-packages','save-package','buy-package','cancel-package','quote-package','package-services'].includes(path))return packages(request,env,c,path);
-  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit','coupon','coupons','quote-service','reschedule'].includes(path)) return inventory(request,env,c,path,central);
+  if(!central&&['packages','my-packages','save-package','buy-package','cancel-package','reschedule-package','quote-package','package-services'].includes(path))return packages(request,env,c,path);
+  if (['services','itinerary','timeline','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit','coupon','coupons','quote-service','reschedule'].includes(path)) return inventory(request,env,c,path,central);
   const fail = (message, status) => { throw failure(message, status); };
   if (!central && isGet && path === 'directory') {
     if (slug) {
@@ -47,13 +51,16 @@ export async function conecta(request, env, c) {
   const admin = central && await get('SELECT role FROM platform_admins WHERE user_id=?', [user.id]);
   if (central && !admin) fail('Acceso de administración requerido',403);
   if(central&&isGet&&path==='home-ads')return {items:await rows(db,
-    'SELECT * FROM conecta_home_ads ORDER BY updated_at DESC,id LIMIT 100',[])};
+    `SELECT a.*,(SELECT count(*) FROM conecta_ad_touches t WHERE t.ad_id=a.id AND t.shown_at IS NOT NULL) impressions,
+     (SELECT count(*) FROM conecta_ad_touches t WHERE t.ad_id=a.id AND t.clicked_at IS NOT NULL) clicks,
+     (SELECT count(*) FROM conecta_ad_conversions c JOIN conecta_ad_touches t ON t.id=c.touch_id WHERE t.ad_id=a.id) conversions
+     FROM conecta_home_ads a ORDER BY updated_at DESC,id LIMIT 100`,[])};
   if (central && isGet && path === 'directory') {
     const list = await rows(db,'SELECT * FROM conecta_entities WHERE slug>? ORDER BY slug LIMIT 51',[url.searchParams.get('after')||'']);
     return {items:list.slice(0,50),next:list.length>50?list[49].slug:null};
   }
   if (!central && isGet && path === 'profile') {
-    const profile = await get(`SELECT e.id,e.revision FROM conecta_entities e JOIN memberships m
+    const profile = await get(`SELECT e.id,e.revision,e.operator_id FROM conecta_entities e JOIN memberships m
       ON m.operator_id=e.operator_id WHERE e.slug=? AND m.user_id=? AND m.role='owner'`,[slug||'',user.id]);
     const companies = await rows(db,`SELECT o.id,o.display_name FROM operators o JOIN memberships m
       ON m.operator_id=o.id WHERE m.user_id=? AND m.role='owner' ORDER BY o.display_name LIMIT 100`,[user.id]);

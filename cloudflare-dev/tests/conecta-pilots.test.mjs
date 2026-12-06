@@ -14,15 +14,16 @@ test('Explicit demo activation produces bookable pilot catalogs and a failed dat
     await publishConectaDemo(enabled);
     const published=(await r.call('/conecta/directory?kind=city')).data.items;
     assert.ok(['cuenca','macas','puyo','tena'].every(slug=>published.some(item=>item.slug===slug)));
-    const cities=published.filter(item=>['banos','manta'].includes(item.slug));
-    assert.deepEqual(cities.map(city=>city.slug),['banos','manta']);
-    assert.equal((await r.call('/conecta/campaigns')).data.items.length,2);
+    const pilotSlugs=['banos','cuenca','guayaquil','macas','manta','puyo','quito'];
+    const cities=published.filter(item=>pilotSlugs.includes(item.slug));
+    assert.deepEqual(cities.map(city=>city.slug),pilotSlugs);
+    assert.equal((await r.call('/conecta/campaigns')).data.items.length,7);
     const packages=(await r.call('/conecta/packages')).data.items;
     assert.ok(packages.some(item=>item.name.startsWith('Fin de semana')&&item.operated_by_conecta===1));
     assert.ok(packages.some(item=>item.name.startsWith('Costa manabita')));
     const catalog=await r.call('/catalog');
     assert.equal(catalog.status,200,JSON.stringify(catalog));
-    assert.deepEqual([...new Set(catalog.data.departures.map(item=>item.destination))].sort(),['Baños de Agua Santa','Manta']);
+    assert.deepEqual([...new Set(catalog.data.departures.map(item=>item.destination))].sort(),['Baños de Agua Santa','Cuenca','Guayaquil','Macas','Manta','Puyo','Quito']);
     for(const city of cities){
       const {related}=(await r.call('/conecta/directory?slug='+city.slug)).data;
       assert.equal(related.length,7);

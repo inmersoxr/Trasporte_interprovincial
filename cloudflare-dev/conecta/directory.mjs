@@ -13,6 +13,12 @@ function button(label, fn) {
   return b;
 }
 async function api(path, body) {
+  if(!central&&body&&['booking','buy-package','product-buy'].includes(path)&&body.channel!=='counter'){
+    try{
+      const touch=sessionStorage.getItem('conecta-ad-touch');
+      if(touch)body={...body,adTouch:touch};
+    }catch{}
+  }
   const response = await fetch(base+path,body ? {
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
   } : {});
@@ -99,6 +105,7 @@ function homeAds(parent){
     for(const ad of items){
       const card=el('details');
       card.append(el('summary',ad.title+' · '+({draft:'Borrador',published:'Publicado',archived:'Retirado'})[ad.state]));
+      card.append(el('p',ad.impressions+' impresiones · '+ad.clicks+' clics · '+ad.conversions+' compras atribuidas'));
       editor(card,ad);body.append(card);
     }
   }
@@ -124,8 +131,12 @@ function gadPanel(parent,entity,profile){
   const section=el('details'),content=el('div');
   section.append(el('summary','Gestión territorial'),content);
   async function refresh(){
-    const {targets,campaigns,metrics}=await api('territory?'+new URLSearchParams({entity:entity.id}));
+    const {targets,campaigns,metrics,transport}=await api('territory?'+new URLSearchParams({entity:entity.id}));
     content.replaceChildren(el('p',metrics.fiches+' fichas publicadas · '+metrics.bookings+' reservas · '+metrics.completed+' completadas en 30 días'));
+    if(transport)content.append(el('p',transport.departures+' salidas publicadas · '+transport.tickets+' boletos · '+transport.productSales+' ventas de comercios'));
+    form(content,titleFields(entity),'Actualizar ficha de GAD',async data=>{
+      await api('profile',{...data,id:entity.id,revision:profile.profile.revision});await render();
+    });
     const decision={pending:'En revisión',published:'Publicada',rejected:'Rechazada',withdrawn:'Retirada'};
     for(const item of campaigns)content.append(el('p',item.title+' · '+item.target+' · '+decision[item.state]));
     if(targets.length)form(content,[
@@ -290,6 +301,7 @@ async function listing(container, after='',kind='') {
       status.textContent='Relación guardada.';
     });
     card.append(relations);
+    if(e.kind==='shop')shopWorkspace(card,e,true);
     if(e.source==='Piloto ficticio CONECTA'&&e.operator_id)card.append(button('Habilitar gestión con mi cuenta',async()=>{
       await api('demo-manage',{id:e.id,requestId:crypto.randomUUID()});
       status.textContent='Acceso guardado. Entra con esta cuenta en la app y abre Mis empresas.';
@@ -324,40 +336,28 @@ async function bookingList(parent,path,entity) {
   section.append(el('summary',path==='agenda'?'Agenda de mi empresa':'Mi itinerario'));
   const list=el('section');
   section.append(list);
-  async function refresh(){
-    const {items}=await api(path+(entity?"?"+new URLSearchParams({entity:entity.id}):""));
-    list.replaceChildren();
-    const timeline=[];
-    if(path==='itinerary'){
-      const sources=[
-        ['/standard-api/api/bookings','bookings', trip=>({title:[trip.origin,trip.destination].filter(Boolean).join(' → '),date:trip.service_at,href:'/standard/?'+new URLSearchParams({ticket:trip.id})})],
-        ['/standard-api/api/private-requests','requests', trip=>trip.booking?({title:[trip.origin,trip.destination].filter(Boolean).join(' → '),date:trip.booking.service_at,href:'/standard/?'+new URLSearchParams({private:'1',request:trip.id})}):null]
-      ];
-      const results=await Promise.allSettled(sources.map(async ([url,key,transform])=>{
-        const response=await fetch(url);
-        if(!response.ok)throw Error('Historial no disponible');
-        return ((await response.json())[key]||[]).map(transform).filter(Boolean);
-      }));
-      for(const result of results){
-        if(result.status==='rejected'){
-          list.append(el('p','No se pudo cargar una parte del historial de transporte.'));
-          continue;
-        }
-        for(const trip of result.value){
-          const article=el('article'),a=el('a','Ver reserva de transporte');
-          a.href=trip.href;
-          article.append(el('h3',trip.title||'Reserva de transporte'),el('p',trip.date||''),a);
-          timeline.push({article,date:trip.date});
-        }
-      }
-    }
+  async function refresh(cursor=null){
+    const itinerary=path==='itinerary',parameters=new URLSearchParams();
+    if(entity)parameters.set('entity',entity.id);
+    if(cursor)parameters.set('cursor',cursor);
+    const {items,next}=await api((itinerary?'timeline':path)+'?'+parameters);
+    if(!cursor)list.replaceChildren();
+    list.querySelector('[data-more]')?.remove();
     for(const b of items){
       const article=el('article');
+      if(itinerary&&b.source!=='service'){
+        const link=el('a',({package:'Gestionar paquete',shop:'Ver comercio'})[b.source]||'Ver reserva de transporte');
+        link.href=b.source==='shop'?'/conecta/?'+new URLSearchParams({slug:b.reference}):b.source==='package'?'/conecta/?'+new URLSearchParams({sale:b.id})
+          :'/standard/?'+new URLSearchParams(b.source==='custom'?{private:'1',request:b.reference}:{ticket:b.reference});
+        article.append(el('h3',b.title),el('p',(states[b.state]||b.state)+' · '+schedule(b.service_at||b.added.replace(' ','T')+'Z')+' · '+money(b.amount)),link);
+        list.append(article);
+        continue;
+      }
       article.append(el('h3',b.establishment+' · '+b.service),el('p',states[b.state]+' · '+schedule(b.starts_at)+' · '+money(b.total_cents)));
-      if(['tour','entry'].includes(b.service_kind)){
+      if(['room','tour','entry'].includes(b.service_kind)){
         const participants=JSON.parse(b.participants||'[]');
         if(participants.length)article.append(el('p',participants.join(', ')));
-        if(b.state==='confirmed'&&(path==='itinerary'||b.channel==='counter')){
+        if(b.state==='confirmed'&&(itinerary||b.channel==='counter')){
           const code='RUTASEC-CONECTA:'+b.id,panel=el('details'),qr=el('div');
           panel.append(el('summary','Pase de entrada'),qr,el('p',code));
           if(window.QRCode)new window.QRCode(qr,{text:code,width:144,height:144});
@@ -404,11 +404,12 @@ async function bookingList(parent,path,entity) {
         });
         article.append(review);
       }
-      timeline.push({article,date:b.starts_at});
+      list.append(article);
     }
-    timeline.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-    list.append(...timeline.map(item=>item.article));
-    if(!timeline.length&&!list.children.length)list.append(el('p','Todavía no hay reservas.'));
+    if(next){
+      const more=button('Cargar más',()=>refresh(next));more.dataset.more='';list.append(more);
+    }
+    if(!items.length&&!list.children.length)list.append(el('p','Todavía no hay reservas.'));
   }
   section.addEventListener('toggle',()=>{if(section.open)refresh().catch(e=>list.replaceChildren(el('p',e.message)));});
   parent.append(section);
@@ -460,7 +461,7 @@ function participantNames(value){return String(value||'').split(/\r?\n/).map(nam
 function serviceBoard(parent,entity){
   const panel=el('details'),body=el('section'),restaurant=entity.kind==='restaurant';
   const entityQuery='?'+new URLSearchParams({entity:entity.id});
-  panel.append(el('summary',restaurant?'Comandas y servicio':'Operación de actividades'),
+  panel.append(el('summary',restaurant?'Comandas y servicio':entity.kind==='hotel'?'Recepción y pase de hospedaje':'Operación de actividades'),
     button('Actualizar operación',()=>refresh()));
   let scanner;
   if(!restaurant){
@@ -555,6 +556,82 @@ function serviceBoard(parent,entity){
   });
   parent.append(panel);
 }
+function businessSummary(parent,entity,profile){
+  if(!profile?.profile)return;
+  const view=el('details'),content=el('div');
+  view.append(el('summary','Ventas de mi empresa'),content);
+  view.addEventListener('toggle',async()=>{
+    if(!view.open)return;
+    try{
+      const metrics=await api('business-metrics?'+new URLSearchParams({entity:entity.id}));
+      content.replaceChildren(el('p',metrics.transactions+' operaciones · '+metrics.counter+' ventas de mostrador en los últimos 30 días'),
+        el('p','Importe simulado vigente · '+money(metrics.activeCents)));
+      if(metrics.staff.length){
+        const teamList=el('ul');
+        metrics.staff.forEach(person=>teamList.append(el('li',person.full_name+' · '+person.job_title)));
+        content.append(el('h3','Personal activo'),teamList);
+      }
+      if(profile.profile.operator_id){
+        const team=el('a','Gestionar equipo y permisos');
+        team.href='/pilot/?'+new URLSearchParams({operator:profile.profile.operator_id,panel:'team'});
+        content.append(team);
+      }
+    }catch(error){content.replaceChildren(el('p',error.message));}
+  });
+  parent.append(view);
+}
+
+function shopWorkspace(parent,entity,managed,canOperate=managed){
+  const panel=el('details'),body=el('section');
+  panel.append(el('summary',central?'Catálogo del comercio':'Productos y pedidos'),body);
+  const entityQuery='?'+new URLSearchParams({entity:entity.id});
+  async function refresh(){
+    const {items}=await api((managed?'products-admin':'products')+entityQuery);
+    body.replaceChildren();
+    function edit(parent,item={}){
+      form(parent,[['name','Producto','input',item.name],['priceCents','Precio en centavos','input',item.price_cents,'number'],
+        ['available','Existencias','input',item.available,'number'],['active','Venta disponible',[['yes','Sí'],['no','No']],item.active===0?'no':'yes']],
+        item.id?'Actualizar producto':'Agregar producto',async data=>{
+          await api('product',{...data,entityId:entity.id,id:item.id,revision:item.revision,available:Number(data.available),
+            priceCents:Number(data.priceCents),active:data.active==='yes'});
+          await refresh();
+        });
+    }
+    if(managed){const create=el('details');create.append(el('summary','Nuevo producto'));edit(create);body.append(create);}
+    for(const item of items){
+      const card=el('article');
+      card.append(el('h3',item.name),el('p',money(item.price_cents)+' · '+item.available+' disponibles'));
+      if(managed)edit(card,item);
+      if(!central&&item.active&&item.available){
+        const buy=channel=>async data=>{
+          await api('product-buy',{...data,productId:item.id,quantity:Number(data.quantity),channel,quotedPriceCents:item.price_cents});
+          await refresh();status.textContent='Pedido registrado con pago simulado. Retiro en el establecimiento.';
+        };
+        form(card,[['quantity','Unidades','input','1','number']],'Reservar para retiro',buy('marketplace'));
+        if(canOperate)form(card,[['quantity','Unidades de mostrador','input','1','number']],'Registrar venta directa',buy('counter'));
+      }
+      body.append(card);
+    }
+    if(!central){
+      const orderList=await api('product-sales'+(canOperate?entityQuery:'')).catch(()=>null);
+      if(!orderList)return;
+      const orders=orderList.items.filter(row=>row.entity_id===entity.id);
+      if(orders.length)body.append(el('h3',canOperate?'Pedidos del comercio':'Mis pedidos'));
+      for(const sale of orders){
+        const row=el('p',sale.label+' · '+sale.quantity+' · '+states[sale.state]);
+        if(canOperate&&sale.state==='confirmed')row.append(button('Marcar entregado',async()=>{
+          await api('product-fulfill',{id:sale.id,requestId:crypto.randomUUID()});await refresh();
+        }));
+        if(sale.state==='confirmed')row.append(button('Cancelar pedido',async()=>{
+          await api('product-cancel',{id:sale.id,requestId:crypto.randomUUID()});await refresh();
+        }));
+        body.append(row);
+      }
+    }
+  }
+  panel.addEventListener('toggle',()=>{if(panel.open)refresh().catch(error=>body.replaceChildren(el('p',error.message)));});
+  parent.append(panel);
+}
 async function services(parent,entity,managed,canOperate=managed){
   const {items,slots}=await api('services?'+new URLSearchParams({entity:entity.id}));
   if(canOperate&&['restaurant','agency'].includes(entity.kind))await resourceList(parent,entity,managed);
@@ -614,10 +691,10 @@ async function services(parent,entity,managed,canOperate=managed){
         status.textContent=channel==='booking'?'Reserva confirmada. Puedes verla en Mis reservas.':'Venta simulada registrada en la agenda.';
       };
       if(!central)form(card,[...fields,['coupon','Cupón opcional']],'Confirmar reserva con pago simulado',submit('booking'));
-      if(!central&&canOperate&&item.kind!=='room'){
+      if(!central&&canOperate){
         const desk=el('details');
         desk.append(el('summary','Venta de mostrador'));
-        form(desk,fields,'Registrar venta simulada',submit('counter-booking'));
+        form(desk,[...fields,...(item.kind==='room'?[['participants','Huésped principal']]:[])],'Registrar venta simulada',submit('counter-booking'));
         card.append(desk);
       }
     }
@@ -696,7 +773,8 @@ async function circuitGuide(parent){
 function packagePanel(parent,agency,manage){
   const panel=el('details'),body=el('section');
   const targeted=agency?null:query.get('package');
-  panel.open=!!targeted;
+  const focusedSale=agency?null:query.get('sale');
+  panel.open=!!(targeted||focusedSale);
   panel.append(el('summary',agency?'Paquetes de la agencia':'Planifica tu ruta y encuentra paquetes'),body);
   async function refresh(){
     const query=agency?'?'+new URLSearchParams({agency:agency.id}):'';
@@ -823,7 +901,7 @@ function packagePanel(parent,agency,manage){
         }else checkout(article,pack);
         body.append(article);
       }
-      for(const sale of mine.sales){
+      for(const sale of mine.sales.filter(item=>!focusedSale||item.id===focusedSale)){
         const receipt=el('article'),items=JSON.parse(sale.items);
         const label=sale.state==='cancelled'?'Cancelado':items.some(i=>i.state==='cancelled')?'Reserva con cambios':'Confirmado';
         receipt.append(el('h3',sale.title),el('p',label+' · '+money(sale.price_cents)));
@@ -833,6 +911,16 @@ function packagePanel(parent,agency,manage){
             link.href='/standard/?'+new URLSearchParams({ticket:component.ticketId});
             const row=el('p');row.append(link);receipt.append(row);
           }
+        }
+        const alternatives=(sale.agency_id?published.filter(p=>p.agencyId===sale.agency_id&&p.price_cents*sale.quantity===sale.price_cents&&p.available>=sale.quantity):mine.items)
+          .filter(p=>p.id!==sale.package_id);
+        if(sale.state==='confirmed'&&alternatives.length){
+          const move=el('details');move.append(el('summary','Cambiar fecha del paquete'));
+          form(move,[['targetId','Otra salida',alternatives.map(p=>[p.id,p.name])]],'Trasladar todas las reservas',async data=>{
+            await api('reschedule-package',{...data,id:sale.id,revision:sale.revision});
+            await refresh();status.textContent='Paquete reprogramado. Los boletos de los trayectos que cambiaron se volvieron a emitir.';
+          });
+          receipt.append(move);
         }
         if(sale.state==='confirmed')receipt.append(button('Cancelar paquete',async()=>{
           if(!confirm('¿Liberar todos los cupos y cancelar los componentes del paquete?'))return;
@@ -928,8 +1016,10 @@ async function render() {
         claim.append(el('p','Entra con una cuenta titular de una empresa de RutasEC para enviar una solicitud.'));
       }
       root.append(claim);
-      if(profile?.serviceAccess&&['restaurant','agency','attraction'].includes(entity.kind))serviceBoard(root,entity);
-      await services(root,entity,!!profile?.profile,!!profile?.serviceAccess);
+      if(profile?.serviceAccess&&['hotel','restaurant','agency','attraction'].includes(entity.kind))serviceBoard(root,entity);
+      if(entity.kind==='shop')shopWorkspace(root,entity,!!profile?.profile,!!profile?.serviceAccess);
+      else await services(root,entity,!!profile?.profile,!!profile?.serviceAccess);
+      businessSummary(root,entity,profile);
       if(profile?.profile&&['hotel','restaurant','agency','attraction'].includes(entity.kind))couponPanel(root,entity);
       if(profile?.serviceAccess)await bookingList(root,'agenda',entity);
       if(entity.kind==='agency')packagePanel(root,entity,!!profile?.profile);

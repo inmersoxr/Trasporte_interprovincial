@@ -38,7 +38,7 @@ export async function territory(request,env,c,path,central){
   }
   if(!central&&isGet&&path==='territory'){
     if(!await get(territoryAccess,[ref,user.id]))throw failure('Acceso territorial requerido',403);
-    const [targets,campaigns,metrics]=await Promise.all([
+    const [targets,campaigns,metrics,transport]=await Promise.all([
       rows(db,`SELECT DISTINCT e.id,e.name,e.kind,e.slug FROM conecta_gad_targets t JOIN conecta_entities e ON e.id=t.target_id
         WHERE t.gad_id=? AND EXISTS(`+territoryAccess+') ORDER BY e.name LIMIT 200',[ref,ref,user.id]),
       rows(db,`SELECT c.id,c.title,c.state,c.starts_on,c.ends_on,e.name AS target FROM conecta_campaigns c
@@ -48,9 +48,18 @@ export async function territory(request,env,c,path,central){
           JOIN scope t ON t.target_id=s.entity_id WHERE b.created_at>=date('now','-30 days'))
         SELECT (SELECT count(*) FROM scope) fiches,
           count(CASE WHEN state<>'cancelled' THEN 1 END) bookings,
-          count(CASE WHEN state='completed' THEN 1 END) completed FROM reservations`,[ref,ref,user.id])
+          count(CASE WHEN state='completed' THEN 1 END) completed FROM reservations`,[ref,ref,user.id]),
+      get(`WITH scope AS (SELECT DISTINCT city_id,target_id FROM conecta_gad_targets WHERE gad_id=? AND EXISTS(`+territoryAccess+`)),
+       cities AS (SELECT DISTINCT e.name FROM scope x JOIN conecta_entities e ON e.id=x.city_id),
+       carrier AS (SELECT DISTINCT e.transport_operator_id AS id FROM scope x JOIN conecta_entities e ON e.id=x.target_id WHERE e.transport_operator_id IS NOT NULL),
+       trips AS (SELECT d.id FROM departures d JOIN route_offers r ON r.id=d.offer_id
+        WHERE r.destination IN(SELECT name FROM cities) AND r.operator_id IN(SELECT id FROM carrier) AND d.status='published' AND d.depart_at>=date('now'))
+       SELECT (SELECT count(*) FROM trips) departures,
+       (SELECT count(*) FROM bookings b JOIN trips d ON d.id=b.departure_id WHERE b.status='confirmed') tickets,
+       (SELECT count(*) FROM conecta_product_sales s JOIN conecta_products p ON p.id=s.product_id
+        WHERE p.entity_id IN(SELECT target_id FROM scope) AND s.state<>'cancelled' AND s.created_at>=date('now','-30 days')) productSales`,[ref,ref,user.id])
     ]);
-    return {targets,campaigns,metrics};
+    return {targets,campaigns,metrics,transport};
   }
   if(isGet||request.method!=='POST')throw failure('Operación no disponible',405);
   if(central&&admin.role!=='owner')throw failure('La cuenta de auditoría es de solo lectura',403);

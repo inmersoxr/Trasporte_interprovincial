@@ -14,7 +14,7 @@ export async function handleReservations(request, env, core) {
   async function view(id) {
     const b = await stmt(db, `SELECT b.*,COALESCE(seg.origin,r.origin) AS origin,COALESCE(seg.destination,r.destination) AS destination,seg.boarding_stop AS boardingStop,seg.alighting_stop AS alightingStop,COALESCE(c.operator_name,o.display_name) AS operatorName,COALESCE(c.vehicle_model,v.model) AS vehicle,v.capacity,
       c.passenger_phone AS contactPhone,c.passenger_email AS contactEmail,COALESCE(seg.pickup_point,c.pickup_point,r.pickup_point) AS pickupPoint,COALESCE(seg.dropoff_point,c.dropoff_point,r.dropoff_point) AS dropoffPoint,COALESCE(c.vehicle_plate,v.plate) AS vehiclePlate,pf.phone AS operatorPhone,
-      (SELECT json_extract(pe.payload_json,'$.method') FROM payment_events pe WHERE pe.payment_id=p.id AND pe.kind='simulated_method' LIMIT 1) AS simulatedPaymentMethod,m.operator_id AS operatorId,m.vehicle_id AS vehicleId,p.status AS paymentStatus,t.id AS liveId,t.service_status AS serviceStatus
+      (SELECT json_extract(pe.payload_json,'$.method') FROM payment_events pe WHERE pe.payment_id=p.id AND pe.kind='simulated_method' LIMIT 1) AS simulatedPaymentMethod,m.operator_id AS operatorId,m.vehicle_id AS vehicleId,p.status AS paymentStatus,t.id AS liveId,t.service_status AS serviceStatus,t.finished_at AS journeyFinishedAt
       FROM bookings b JOIN route_offers r ON r.id=b.offer_id JOIN standard_booking_details m ON m.booking_id=b.id
       JOIN operators o ON o.id=m.operator_id JOIN vehicles v ON v.id=m.vehicle_id JOIN payments p ON p.booking_id=b.id
       LEFT JOIN standard_booking_segments seg ON seg.booking_id=b.id LEFT JOIN standard_booking_contacts c ON c.booking_id=b.id LEFT JOIN standard_operator_profiles pf ON pf.operator_id=o.id
@@ -23,8 +23,9 @@ export async function handleReservations(request, env, core) {
     if ((b.customer_id!==user.id||b.sales_channel==='office') && !await stmt(db,"SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')",[user.id,b.operatorId]).first()) throw failure('Boleto privado',403);
     b.passengers=await rows(db,'SELECT position,name,seat_number AS seatNumber,boarded_at AS boardedAt FROM standard_passengers WHERE booking_id=? AND cancelled_at IS NULL ORDER BY position',[id]);
     const eligible=b.status==='confirmed'&&b.sales_channel!=='office'&&b.customer_id===user.id;
-    const context=eligible?await optionalDestinationContext(db,rows,b.destination,b.service_at,user.id):{destinationPlace:null,destinationRecommendations:[]};
-    return {...b,...context,simulated:true,paymentMethodLabel:({credit:'Tarjeta de crédito',debit:'Tarjeta de débito',transfer:'Transferencia bancaria'})[b.simulatedPaymentMethod]||'Pago',paymentLabel:b.paymentStatus==='refunded'?'Cancelación registrada':'Reserva confirmada',
+    const context=eligible?await optionalDestinationContext(db,rows,b.destination,b.service_at,user.id,{status:b.serviceStatus,finishedAt:b.journeyFinishedAt}):{destinationPlace:null,destinationRecommendations:[]};
+    const {journeyFinishedAt,...receipt}=b;
+    return {...receipt,...context,simulated:true,paymentMethodLabel:({credit:'Tarjeta de crédito',debit:'Tarjeta de débito',transfer:'Transferencia bancaria'})[b.simulatedPaymentMethod]||'Pago',paymentLabel:b.paymentStatus==='refunded'?'Cancelación registrada':'Reserva confirmada',
       qrCodes:b.passengers.map(p=>`RUTASEC-STANDARD:${b.id}:${p.position}`)};
   }
   if(request.method==='GET'&&!fixed) {

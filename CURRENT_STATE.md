@@ -1,25 +1,17 @@
 # Estado operativo · CONECTA
 
-Rama `codex/cloudflare-standard-junior`, checkout `/workspace/rutasec-active`. Se conserva transporte Standard/Premium, el despliegue histórico de GitHub Pages y las ramas main y mockup-v2.
+Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La base `dcfa4f2` incorpora la planificación de la etapa posterior de Premium Inteligente y UX. Se preservan Standard, Premium, el mockup V2 y los despliegues históricos.
 
-## Catálogo piloto y cambio de fecha · VALIDADOS y desplegados
+## Cierre funcional y siete territorios · EN PRUEBAS
 
-Versión `e514978`. [Cloudflare Pages de CONECTA](https://conecta-rutasec-dev.pages.dev/standard/) y [Actions 47680272053](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47680272053). Pasaron la regresión, las suites de navegador, el despliegue del Worker existente y la publicación del proyecto CONECTA de Pages. Health `conecta-pilots-v1`, D1/R2 operativos, esquema 0065 y pagos deshabilitados.
+Prioridades 1–4 de la [auditoría del 6 de diciembre](docs/CONECTA_AUDITORIA_INTEGRAL.md). Recepción registra ventas y entradas con QR en el inventario común. Los paquetes se trasladan entre salidas compatibles en una transacción con revisión e historial. El itinerario integra transporte, reservas, paquetes y compras con paginación por cuenta. El boleto ajusta recomendaciones según el estado de viaje y una estancia vigente.
 
-Baños y Manta tienen catorce fichas ficticias operativas en total y dos campañas. Las fichas enlazan hoteles, restaurantes, agencias, atractivos, comercios, transporte y GAD. Hay vehículos, conductores, horarios, precios, menús, guías y habitaciones. Las dos fotografías generadas de los hoteles responden 200. La cabecera publica enlaces a ambos destinos. Un catálogo nacional de etapas complementa los dos pilotos reservables. El cargador se activa explícitamente en desarrollo y no modifica registros de otros operadores.
+Los siete pilotos son Baños, Manta, Cuenca, Guayaquil, Quito, Puyo y Macas. Cada uno tiene siete fichas relacionadas, transporte de demostración, horarios, equipos, cupos, campañas, experiencias y paquetes. Administración conserva el alta de ciudades, entidades, relaciones, servicios, franjas y anuncios desde la consola. El comercio comparte inventario entre la web y el mostrador. El GAD y la empresa leen cifras de su ámbito. La medición de anuncios distingue impresiones, clics y operaciones atribuidas.
 
-La reserva individual mantiene su identificador, duración, total y cupón al cambiar de fecha. Si se agota la nueva franja, conserva la reserva y el cupo anteriores. Se comprobó la carrera de disponibilidad y el reintento en D1 aislada. En Pages, una cuenta de piloto ficticia reservó, cambió la fecha, volvió a leer el mismo ID y anuló la prueba. Chromium a 390 px verificó la cabecera, ficha, foto y cambio de fecha.
+Las migraciones 0067 y 0068 amplían D1. El cargador de desarrollo solo añade datos demo faltantes con claves estables y se ejecuta en lotes por territorio. Las pruebas dirigidas verificaron conflictos y rollback de paquetes, permisos y QR, competencia por existencias, atribución, paginación y navegación de los siete pilotos a 390 y 1280 px. [Prueba integrada](cloudflare-dev/tests/conecta-closure.test.mjs).
 
-Una sesión en Pages compró y canceló un paquete de cinco componentes en cada piloto y verificó el destino del boleto. Los productos propios de CONECTA se publican desde la cuenta de una agencia. Se conservan roles de servicio, mostrador, comandas, guías, pase turístico, moderación y gestión territorial. [Funcionalidad y evidencia](docs/CONECTA_ECUADOR.md) · [Matriz V2](docs/CONECTA_PARIDAD_V2.md).
+La publicación usa [Cloudflare Pages de desarrollo](https://conecta-rutasec-dev.pages.dev/standard/) y [administración de desarrollo](https://rutasec-admin-dev.drbrownlabs.workers.dev/conecta). La versión anterior `6085fa3` permanece documentada con health `conecta-promotions-v1` y esquema 0066. El incremento comprueba `conecta-seven-pilots-v1`, esquema 0068 y pagos deshabilitados. La evidencia tras publicación se registra en la auditoría.
 
-## Entity Core · VALIDADO localmente
+## Integraciones y aceptación externa
 
-Core temporal confirmó las siete fichas vinculadas por piloto y el buzón operativo completo. Los recorridos anteriores validaron también Scorpio 6.0.2, PostgreSQL/PostGIS y la lectura de disponibilidad de Núcleo. Pages sirve la interfaz y delega el tráfico a rutasec-api-dev mediante una conexión de servicio. El Core remoto requiere un origen HTTPS independiente y credenciales de directorio y operaciones. [Contratos y pruebas](docs/PROPUESTA_INTEGRACION_ENTITY.md).
-
-## Transporte y aceptación externa
-
-Se conserva el endurecimiento de transportes de `d25fc4d` y la aprobación de sus regresiones. El piloto físico de vehículos, cámara y personal, la verificación de titulares y la integración de servicios externos se registran en los criterios separados. [Auditoría](docs/TRANSPORT_SECURITY_AUDIT.md) · [Aceptación](docs/FINAL_ACCEPTANCE.md).
-
-## Auditoría integral, publicidad y boleto · VALIDADOS y desplegados
-
-Commit `6085fa3`, health `conecta-promotions-v1` y esquema 0066. Pasaron backend, navegador y publicación en Pages y administración. Desde Pages se compró y volvió a abrir un boleto por territorio, con cuatro recomendaciones correctas en ambos casos. La consola central contiene Publicidad de la portada. El formulario y sus permisos se validaron con cuentas aisladas. No se publicó un anuncio comercial en nombre del dueño. La auditoría traza acuerdos, 12 fases V2, 171 tareas y Ground. [Dictamen y evidencias](docs/CONECTA_AUDITORIA_INTEGRAL.md) · [Ejecución de CI](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47683249079).
+D1 mantiene la autoridad transaccional y los buzones de Entity Core. La publicación y el sincronizador conservan el contrato con Scorpio, PostGIS y Núcleo. El enlace en Cloudflare requiere un Core HTTPS y credenciales separadas de directorio y operaciones. La verificación real de identidad, los controles privilegiados y el piloto físico se registran por separado. [Contratos y pruebas previas](docs/PROPUESTA_INTEGRACION_ENTITY.md) · [Aceptación](docs/FINAL_ACCEPTANCE.md).

@@ -9,7 +9,10 @@ export function renderDestinationRecommendations(booking){
   panel.className='ticket-recommendations';
   const heading=node('h4','Qué hacer en '+destination.name),browse=node('a','Explorar '+destination.name);
   browse.href=placeHref(destination.slug);
+  const stages={before:'Antes de salir',during:'Durante el viaje',arrival:'Al llegar',after:'Después del viaje'};
+  const stage=stages[booking.destinationStage];
   panel.append(heading);
+  if(stage)panel.append(node('p',stage));
   const items=booking.destinationRecommendations||[];
   if(items.length){
     const list=node('ul');

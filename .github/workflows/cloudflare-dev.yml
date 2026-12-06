@@ -44,6 +44,8 @@ jobs:
           cache-dependency-path: cloudflare-dev/package-lock.json
       - run: npm ci
       - run: npm test
+        env:
+          CONECTA_CLOSURE_BROWSER: "true"
       - run: npm run build
       - run: node --check out/worker.mjs && node --check out/public/sw.js
       - name: Verify Alpha across independent browser sessions

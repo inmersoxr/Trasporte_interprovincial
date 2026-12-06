@@ -1,4 +1,4 @@
-import {publishConectaDemo} from './standard-conecta-demo.mjs';
+import {publishConectaDemo,demoTerritories} from './standard-conecta-demo.mjs';
 import {publishEntityContext,publishEntityOperations,entityInventoryCapability} from './standard-entity.mjs';
 import { conecta } from './standard-conecta.mjs';
 import {handlePilot} from './standard-pilot.mjs';
@@ -13,7 +13,7 @@ import {handleAuth} from './identity.mjs';
 import {verifiedIdentity,stmt,rows,hash,failure,integer,text,command} from './standard-api.mjs';
 import { handleStandard } from './standard-api.mjs';
 // Isolated development API. The original demo Worker/ledger are never imported.
-const REVISION = 'conecta-promotions-v1';
+const REVISION = 'conecta-seven-pilots-v1';
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -23,9 +23,14 @@ export default {
   async scheduled(event,env,ctx){
     ctx.waitUntil(scheduledTasks(event,env).then(()=>runJob(env,'maintenanceAlerts',()=>enterpriseAlerts(env))));
     if(env.CONECTA_DEMO_CATALOG==='true'){
-      const job=await env.DB.prepare("SELECT last_success FROM standard_background_jobs WHERE job='conectaDemo'").first();
-      if(job?.last_success?.slice(0,10)!==new Date(event.scheduledTime).toISOString().slice(0,10))
-        ctx.waitUntil(runJob(env,'conectaDemo',()=>publishConectaDemo(env,new Date(event.scheduledTime))));
+      const scheduled=new Date(event.scheduledTime),day=scheduled.toISOString().slice(0,10);
+      const {results}=await env.DB.prepare(`SELECT job FROM standard_background_jobs
+        WHERE job LIKE 'conectaDemo:%' AND substr(last_success,1,10)=?`).bind(day).all();
+      const done=new Set(results.map(row=>row.job));
+      const pending=demoTerritories.filter(key=>!done.has('conectaDemo:'+key));
+      const offset=pending.length?Math.floor(event.scheduledTime/60000)%pending.length:0;
+      const keys=[...pending.slice(offset),...pending.slice(0,offset)].slice(0,2);
+      ctx.waitUntil(Promise.all(keys.map(key=>runJob(env,'conectaDemo:'+key,()=>publishConectaDemo(env,scheduled,[key])))));
     }
     if(env.ENTITY_BASE_URL && env.ENTITY_API_TOKEN)ctx.waitUntil(runJob(env,'entityContext',()=>publishEntityContext(env)));
     if(env.ENTITY_BASE_URL && env.ENTITY_OPERATIONS_API_TOKEN)ctx.waitUntil(runJob(env,'entityOperations',()=>publishEntityOperations(env)));
@@ -54,10 +59,10 @@ export default {
     try {
       const migration = await env.DB.prepare(
         'SELECT version FROM schema_migrations WHERE version = ?'
-      ).bind('0066_conecta_promotions').first();
+      ).bind('0068_conecta_marketplace').first();
       // List one object only; never publish object names or content.
       await env.BUCKET.list({ limit: 1 });
-      if (!migration || migration.version !== '0066_conecta_promotions') throw new Error('Migration missing');
+      if (!migration || migration.version !== '0068_conecta_marketplace') throw new Error('Migration missing');
       return json({ service: 'RutasEC development', environment: 'development',
         revision: REVISION, ok: true, d1: true, r2: true,
         schema: migration.version, payments: 'disabled' });
