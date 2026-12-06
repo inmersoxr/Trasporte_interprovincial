@@ -4,10 +4,11 @@ import {returnPath} from './account/return-path.mjs';
 import {contactPhone} from './standard-contact.mjs';
 // Pinned development origin; production must use separate OAuth configuration.
 export const APP_ORIGIN='https://rutasec-web-dev.drbrownlabs.workers.dev';
+export const PAGES_ORIGIN='https://conecta-rutasec-dev.pages.dev';
 export const ADMIN_ORIGIN='https://rutasec-admin-dev.drbrownlabs.workers.dev';
 export const COOKIE='__Host-rutasec_session',STATE_COOKIE='__Host-rutasec_oauth';
 export function cookie(request,name){return request.headers.get('Cookie')?.split(';').map(p=>p.trim()).find(p=>p.startsWith(name+'='))?.slice(name.length+1)||'';}
-export function requireOrigin(request,failure){if(![APP_ORIGIN,ADMIN_ORIGIN].includes(request.headers.get('Origin'))||request.headers.get('Origin')!==new URL(request.url).origin)throw failure('Origen no permitido',403);}
+export function requireOrigin(request,failure){if(![APP_ORIGIN,ADMIN_ORIGIN,PAGES_ORIGIN].includes(request.headers.get('Origin'))||request.headers.get('Origin')!==new URL(request.url).origin)throw failure('Origen no permitido',403);}
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 const decode=value=>Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
@@ -34,8 +35,8 @@ export async function handleAuth(request,env,c,network=fetch){const {identity,st
   await db.batch([stmt(db,'UPDATE users SET display_name=? WHERE id=?',[body.displayName.trim(),user.id]),stmt(db,`INSERT INTO standard_passenger_profiles(user_id,phone) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET phone=excluded.phone,updated_at=CURRENT_TIMESTAMP`,[user.id,phone]),stmt(db,"INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action) VALUES(?,?,'account_profile',?,'updated')",[crypto.randomUUID(),user.id,user.id])]);
   return response({updated:true});
  }
- const origin=url.origin===ADMIN_ORIGIN?ADMIN_ORIGIN:APP_ORIGIN,adminOrigin=origin===ADMIN_ORIGIN;
- const configured=!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET),callback=origin+(adminOrigin?'/platform-api':'/standard-api')+'/auth/google/callback';
+ const origin=[ADMIN_ORIGIN,PAGES_ORIGIN].includes(url.origin)?url.origin:APP_ORIGIN,adminOrigin=origin===ADMIN_ORIGIN;
+ const configured=!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&(origin!==PAGES_ORIGIN||env.PAGES_GOOGLE_ENABLED==='true')),callback=origin+(adminOrigin?'/platform-api':'/standard-api')+'/auth/google/callback';
  if(path==='/auth/config'&&request.method==='GET')return response({google:configured,email:mailReady(env),pilotRegistration:env.PILOT_REGISTRATION_ENABLED==='true'&&!adminOrigin,emailMissing:[...(!env.AUTH_EMAIL_FROM?['AUTH_EMAIL_FROM']:[]),...(!env.AUTH_EMAIL?.send&&!env.RESEND_API_KEY?['AUTH_EMAIL binding or RESEND_API_KEY']:[])],missingGoogleConfiguration:['GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET'].filter(name=>!env[name]),push:!!(env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY),apple:false,environment:'development'});
  if(path==='/auth/session'&&request.method==='GET'){
   const developmentAuth=env.ALLOW_DEVELOPMENT_AUTH==='true';

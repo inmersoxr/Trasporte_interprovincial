@@ -8,7 +8,8 @@
     "ALLOW_DEVELOPMENT_AUTH": "false",
     "PILOT_REGISTRATION_ENABLED": "true",
     "PILOT_PREMIUM_ENABLED": "true",
-    "PILOT_OPERATIONS_ENABLED": "true"
+    "PILOT_OPERATIONS_ENABLED": "true",
+    "CONECTA_DEMO_CATALOG": "true"
   },
   "d1_databases": [
     {

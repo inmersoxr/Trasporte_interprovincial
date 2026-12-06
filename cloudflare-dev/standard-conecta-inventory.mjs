@@ -43,8 +43,10 @@ export async function inventory(request,env,c,path,central=false) {
     return {items,slots};
   }
   if(central && !['service','slot','rooms','room','room-ready','resources'].includes(path)) fail('Operación no disponible',404);
-  const bookingSQL=`SELECT b.*,s.name service,s.kind service_kind,e.name establishment,e.operator_id,e.kind entity_kind,
-    (SELECT min(starts_at) FROM conecta_booking_slots WHERE booking_id=b.id) starts_at
+  const bookingSQL=`SELECT b.*,s.name service,s.kind service_kind,e.id entity_id,e.name establishment,e.operator_id,e.kind entity_kind,
+    (SELECT min(starts_at) FROM conecta_booking_slots WHERE booking_id=b.id) starts_at,
+    (SELECT count(*) FROM conecta_booking_slots WHERE booking_id=b.id) slot_count,
+    EXISTS(SELECT 1 FROM conecta_package_items i WHERE i.booking_id=b.id) is_package_component
     FROM conecta_bookings b JOIN conecta_services s ON s.id=b.service_id JOIN conecta_entities e ON e.id=s.entity_id`;
   if(isGet && path==='rooms'){
     return {items:await rows(db,`SELECT r.* FROM conecta_rooms r JOIN conecta_services s ON s.id=r.service_id
@@ -196,6 +198,37 @@ export async function inventory(request,env,c,path,central=false) {
     for(const start of dates)ops.push(core('EXISTS(SELECT 1 FROM conecta_slots WHERE service_id=? AND starts_at=? AND capacity-reserved>=?)',[service.id,start,quantity]),
       run('INSERT INTO conecta_booking_slots(booking_id,service_id,starts_at) VALUES(?,?,?)',[id,service.id,start]));
     return save(ops,id);
+  }
+  if(path==='reschedule'){
+    const id=typeof b.id==='string'?b.id:'';
+    const prior=await get('SELECT entity_id FROM standard_commands WHERE request_id=? AND user_id=?',[b.requestId||'',user.id]);
+    if(prior)return save([],prior.entity_id);
+    const booking=await get(bookingSQL+" WHERE b.id=? AND b.traveler_id=? AND b.channel='marketplace'",[id,user.id]);
+    if(!booking)fail('Reserva no disponible',404);
+    if(booking.state!=='confirmed'||booking.is_package_component)fail('Esta reserva requiere gestionar su paquete o consultar a la empresa',409);
+    const version=int(b.revision,1,1000000000), room=booking.service_kind==='room';
+    const today=new Date(Date.now()-18000000).toISOString().slice(0,10),now=new Date().toISOString();
+    const minimum=room?today:now;
+    if(room?!day(b.start):!iso(b.start))fail('Selecciona una fecha válida');
+    if(b.start<minimum||!booking.starts_at||booking.starts_at<minimum)fail('La reserva o la nueva fecha ya pasó',409);
+    const dates=room?Array.from({length:booking.slot_count},(_,i)=>new Date(Date.parse(b.start)+i*dayMs).toISOString().slice(0,10)):[b.start];
+    const selected=JSON.stringify(dates),serviceId=booking.service_id;
+    return save([
+      core(`EXISTS(SELECT 1 FROM conecta_bookings b JOIN conecta_services s ON s.id=b.service_id
+        JOIN conecta_entities e ON e.id=s.entity_id WHERE b.id=? AND b.traveler_id=?
+        AND b.state='confirmed' AND b.channel='marketplace' AND b.schedule_revision=?
+        AND s.state='active' AND e.state='published'
+        AND NOT EXISTS(SELECT 1 FROM conecta_package_items i WHERE i.booking_id=b.id))`,[id,user.id,version]),
+      core(`(SELECT count(*) FROM conecta_slots a WHERE a.service_id=?
+        AND a.starts_at IN(SELECT value FROM json_each(?)) AND (a.capacity-a.reserved>=?
+          OR EXISTS(SELECT 1 FROM conecta_booking_slots old WHERE old.booking_id=? AND old.starts_at=a.starts_at)))=?`,
+        [serviceId,selected,booking.quantity,id,dates.length]),
+      run('DELETE FROM conecta_booking_slots WHERE booking_id=? AND starts_at NOT IN(SELECT value FROM json_each(?))',[id,selected]),
+      run(`INSERT INTO conecta_booking_slots(booking_id,service_id,starts_at)
+        SELECT ?,?,n.value FROM json_each(?) n WHERE NOT EXISTS(
+          SELECT 1 FROM conecta_booking_slots old WHERE old.booking_id=? AND old.starts_at=n.value)`,[id,serviceId,selected,id]),
+      run('UPDATE conecta_bookings SET schedule_revision=schedule_revision+1 WHERE id=?',[id])
+    ],id);
   }
   if(path==='admit'){
     const pass=typeof b.pass==='string'&&/^RUTASEC-CONECTA:([a-f0-9-]{36})$/i.exec(b.pass.trim());

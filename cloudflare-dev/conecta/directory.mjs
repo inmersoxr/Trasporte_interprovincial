@@ -260,6 +260,10 @@ async function listing(container, after='',kind='') {
       status.textContent='Relación guardada.';
     });
     card.append(relations);
+    if(e.source==='Piloto ficticio CONECTA'&&e.operator_id)card.append(button('Habilitar gestión con mi cuenta',async()=>{
+      await api('demo-manage',{id:e.id,requestId:crypto.randomUUID()});
+      status.textContent='Acceso guardado. Entra con esta cuenta en la app y abre Mis empresas.';
+    }));
     if(e.kind==='gad')form(card,[['operatorId','ID de la organización delegada','input',e.operator_id||'']], 'Guardar delegación territorial',async data=>{
       await api('delegate-territory',{...data,id:e.id,revision:e.revision});
       await render();
@@ -336,6 +340,30 @@ async function bookingList(parent,path,entity) {
         await api('transition',{id:b.id,state,requestId:crypto.randomUUID()});
         await refresh();
       }));
+      if(path==='itinerary'&&b.state==='confirmed'&&!b.is_package_component&&b.starts_at){
+        const move=el('details'),room=b.service_kind==='room';
+        move.append(el('summary','Cambiar fecha'));
+        if(room)move.append(el('p',b.slot_count+' noches · '+money(b.total_cents)));
+        move.addEventListener('toggle',async()=>{
+          if(!move.open||move.querySelector('form, [data-no-dates]'))return;
+          try{
+            const data=await api('services?'+new URLSearchParams({entity:b.entity_id}));
+            const dates=data.slots.filter(slot=>slot.service_id===b.service_id&&slot.available>=b.quantity&&slot.starts_at!==b.starts_at);
+            if(!dates.length){
+              const empty=el('p','Por ahora no hay fechas alternativas con cupo.');
+              empty.dataset.noDates='';move.append(empty);return;
+            }
+            if(move.querySelector('form'))return;
+            form(move,[['start',room?'Nueva entrada':'Nuevo turno',dates.map(slot=>[slot.starts_at,schedule(slot.starts_at)])]],
+              'Confirmar cambio de fecha',async selection=>{
+              await api('reschedule',{...selection,id:b.id,revision:b.schedule_revision});
+              await refresh();
+              status.textContent='Reserva actualizada. Conservas el mismo pase y el mismo total.';
+            });
+          }catch(error){status.textContent=error.message;}
+        });
+        article.append(move);
+      }
       if(path==='itinerary'&&b.state==='completed'){
         const review=el('details');
         review.append(el('summary','Escribir reseña'));

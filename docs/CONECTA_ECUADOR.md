@@ -62,3 +62,15 @@ El inventario y las operaciones están verificados en software con datos fictici
 ### Despliegue de desarrollo
 
 El commit `8120c3e` pasó la regresión de CI y el despliegue de API, web y consola administrativa. Health informó `conecta-tourism-v1`, migración 0064, D1 y R2 operativos y pagos deshabilitados. La consulta pública del directorio, paquetes y campañas devolvió listas vacías. El recorrido con fichas, servicios y cupos de Baños y Manta sigue verificado con el catálogo sintético del entorno de pruebas. El Worker remoto requiere una instancia Entity alcanzable con sus credenciales para publicar el contexto de desarrollo. [GitHub Actions](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47603371727) · [Despliegue](https://rutasec-web-dev.drbrownlabs.workers.dev/conecta/).
+
+### Catálogos piloto y cambio de fecha
+
+El Worker de desarrollo activa explícitamente `CONECTA_DEMO_CATALOG`. Publica Baños y Manta con dos operadoras ficticias, vehículos y conductores, hoteles, cocinas, agencias, guías, atractivos, comercios y dos GAD de demostración. Los perfiles conservan nombres y fotografías ilustrativas. Las portadas de Casa Helechos y Casa Marea son generadas. Las otras fichas reutilizan recursos visuales de referencia con los créditos ya documentados. Las campañas de ambos GAD se muestran en la cabecera y enlazan sus fichas. Los recorridos Amazonas, Spondylus, Cascadas y Volcanes enlazan etapas de directorio.
+
+El catálogo agrega un horizonte de 21 días y conserva las reservas y las modificaciones de fechas existentes. Los IDs de demostración son fijos. La carga no crea credenciales de usuario ni administración global. Desde la consola, un titular de administración ya autenticado puede habilitar gestión de esas empresas para su propia cuenta, con registro de auditoría. CONECTA Viajes y la agencia externa publican desde el espacio de una agencia.
+
+En Mi itinerario, Cambiar fecha mueve una reserva turística individual confirmada dentro del mismo servicio. Conserva duración, precio, cupón y pase, y libera el inventario original solo si todo el nuevo intervalo admite la reserva. La revisión protege de cambios simultáneos. Los componentes de un paquete conservan el régimen de cancelación conjunta.
+
+El proyecto independiente `conecta-rutasec-dev` usa Cloudflare Pages para la interfaz y una conexión de servicio a `rutasec-api-dev`. Conserva la sesión con el mismo origen mediante la API enlazada. El registro de piloto funciona con teléfono. OAuth en Pages requiere registrar la devolución de ese origen por separado. Entity Core conserva su infraestructura FastAPI y contextual independiente. Pages sirve la interfaz y enruta las llamadas a la API de CONECTA. El publicador de Entity requiere una URL HTTPS del servicio y sus credenciales públicas y operativas.
+
+Validación dirigida con dos cuentas, repetición del cargador, flota y catálogo de ambos destinos, campañas, propiedad de fichas, reserva, choque por todas las habitaciones, reintento y traslado sin cambiar el identificador ni el importe.

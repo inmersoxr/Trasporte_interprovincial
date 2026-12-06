@@ -22,7 +22,7 @@ export async function conecta(request, env, c) {
   if((central?['moderation','moderate','delegate-territory']:['territory','campaign','campaigns','review','reviews']).includes(path))
     return territory(request,env,c,path,central);
   if(!central&&['packages','my-packages','save-package','buy-package','cancel-package','quote-package','package-services'].includes(path))return packages(request,env,c,path);
-  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit','coupon','coupons','quote-service'].includes(path)) return inventory(request,env,c,path,central);
+  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit','coupon','coupons','quote-service','reschedule'].includes(path)) return inventory(request,env,c,path,central);
   const fail = (message, status) => { throw failure(message, status); };
   if (!central && isGet && path === 'directory') {
     if (slug) {
@@ -106,6 +106,14 @@ export async function conecta(request, env, c) {
       VALUES(?,?,?,?,?,?,?,?,?)`,[id,...values,operatorId,body.kind==='carrier'?operatorId:null]));
     if(body.cityId)ops.push(run("INSERT INTO conecta_relations(source_id,target_id,kind) VALUES(?,?,'located_in')",[id,body.cityId]));
     return commit('onboard',ops,id);
+  }
+  if(central&&path==='demo-manage'){
+    const target=await entity(clean(body.id,80,true));
+    if(!target||target.demo!==1||target.source!=='Piloto ficticio CONECTA'||!target.operator_id)fail('Empresa de demostración no disponible',404);
+    const operator=target.operator_id;
+    return commit('demo-manage',[adminGuard(),
+      assert("EXISTS(SELECT 1 FROM conecta_entities WHERE id=? AND operator_id=? AND demo=1 AND source='Piloto ficticio CONECTA')",[target.id,operator]),
+      run("INSERT OR IGNORE INTO memberships(user_id,operator_id,role) VALUES(?,?,'owner')",[user.id,operator])],target.id);
   }
   if (central && path === 'import') {
     if (!Array.isArray(body.items) || !body.items.length || body.items.length>40) fail('Importa entre 1 y 40 fichas por lote');

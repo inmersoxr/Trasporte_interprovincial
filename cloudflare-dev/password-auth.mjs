@@ -1,6 +1,6 @@
 import {Buffer} from 'node:buffer';
 import {scrypt,timingSafeEqual} from 'node:crypto';
-import {APP_ORIGIN,ADMIN_ORIGIN,COOKIE,requireOrigin,cookie} from './identity.mjs';
+import {APP_ORIGIN,ADMIN_ORIGIN,PAGES_ORIGIN,COOKIE,requireOrigin,cookie} from './identity.mjs';
 import {returnPath} from './account/return-path.mjs';
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
@@ -45,7 +45,7 @@ export async function handlePassword(request,env,c,network=fetch){const {stmt,ha
  if(request.method!=='POST')throw failure('Método no permitido',405);requireOrigin(request,failure);const raw=await request.text();if(raw.length>4096)throw failure('Solicitud demasiado grande',413);let b;try{b=JSON.parse(raw);}catch{throw failure('Solicitud no válida');}if(!b||typeof b!=='object'||Array.isArray(b))throw failure('Solicitud no válida');
  const ip=request.headers.get('CF-Connecting-IP')||'unknown';await rate(db,'email-ip:'+path,ip,path.endsWith('/login')?30:15,600000,c);
  if(path.startsWith('/auth/pilot/')){
-  if(env.PILOT_REGISTRATION_ENABLED!=='true'||url.origin!==APP_ORIGIN)throw failure('Registro no disponible aquí',403);
+  if(env.PILOT_REGISTRATION_ENABLED!=='true'||![APP_ORIGIN,PAGES_ORIGIN].includes(url.origin))throw failure('Registro no disponible aquí',403);
   if(path==='/auth/pilot/register'){
    const kind=b.kind==='email'?'email':b.kind==='phone'?'phone':null;if(!kind)throw failure('Selecciona teléfono o correo');
    const value=kind==='email'?normalizeEmail(b.email,failure):normalizePhone(b.phone,failure),key=await hash(value),table=kind==='email'?'auth_email_accounts':'auth_phone_accounts',column=kind==='email'?'email_hash':'phone_hash';
@@ -77,7 +77,7 @@ export async function handlePassword(request,env,c,network=fetch){const {stmt,ha
   if(purpose==='reset'&&!account||purpose==='verify'&&account)return reply({message:'Si el correo corresponde, recibirás un enlace para continuar. Revisa también la carpeta de spam.'});
   const name=typeof b.name==='string'&&b.name.trim()?b.name.trim().slice(0,120):'Usuario RutasEC',token=random(),tokenHash=await hash(token);
   await db.batch([stmt(db,'DELETE FROM auth_email_actions WHERE expires_at<?',[Date.now()-86400000]),stmt(db,'DELETE FROM auth_rate_limits WHERE bucket<?',[Date.now()-86400000]),stmt(db,'INSERT INTO auth_email_actions(token_hash,email_hash,email,purpose,user_id,display_name,version,expires_at) VALUES(?,?,?,?,?,?,?,?)',[tokenHash,emailHash,email,purpose,account?.user_id||null,name,account?.version||null,Date.now()+(purpose==='reset'?900000:3600000)])]);
-  const origin=url.origin===ADMIN_ORIGIN?ADMIN_ORIGIN:APP_ORIGIN,next=origin===APP_ORIGIN&&returnPath(b.returnTo),link=origin+(origin===ADMIN_ORIGIN?'/':'/account/')+(next?'?returnTo='+encodeURIComponent(next):'')+'#'+purpose+'='+token;
+  const origin=[ADMIN_ORIGIN,PAGES_ORIGIN].includes(url.origin)?url.origin:APP_ORIGIN,next=origin!==ADMIN_ORIGIN&&returnPath(b.returnTo),link=origin+(origin===ADMIN_ORIGIN?'/':'/account/')+(next?'?returnTo='+encodeURIComponent(next):'')+'#'+purpose+'='+token;
   try{await send(env,email,purpose,link,network);}catch{await stmt(db,'DELETE FROM auth_email_actions WHERE token_hash=? AND used_at IS NULL',[tokenHash]).run();throw failure('No se pudo enviar el correo. Inténtalo más tarde',503);}
   return reply({message:'Si el correo corresponde, recibirás un enlace para continuar. Revisa también la carpeta de spam.'});
  }

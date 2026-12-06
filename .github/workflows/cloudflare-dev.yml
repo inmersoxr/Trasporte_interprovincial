@@ -138,6 +138,36 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
       - run: curl --fail --retry 3 https://rutasec-web-dev.drbrownlabs.workers.dev/standard-api/health
+  pages-development:
+    if: github.ref == 'refs/heads/codex/cloudflare-standard-junior'
+    needs: deploy
+    runs-on: ubuntu-latest
+    environment: cloudflare-development
+    defaults:
+      run:
+        working-directory: cloudflare-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cloudflare-dev/package-lock.json
+      - run: npm ci
+      - name: Publish the separate CONECTA Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          npm run build
+          cp out/worker.mjs out/public/_worker.js
+          cp pages.wrangler.json out/wrangler.json
+          if ! npx wrangler pages project list --json | jq -e 'any(.[]; .name == "conecta-rutasec-dev")'; then
+            npx wrangler pages project create conecta-rutasec-dev --production-branch codex/cloudflare-standard-junior
+          fi
+          npx wrangler --cwd out pages deploy public --project-name conecta-rutasec-dev --branch codex/cloudflare-standard-junior
+          curl --fail --retry 6 --retry-all-errors https://conecta-rutasec-dev.pages.dev/standard-api/health
   restore-check:
     # Explicit opt-in only; no automatic exports on branch/PR updates.
     if: github.event_name == 'workflow_dispatch' && (inputs.verify_restore || inputs.save_private_backup)

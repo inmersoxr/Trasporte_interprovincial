@@ -1,3 +1,7 @@
+## CONECTA · Pilotos y cambio de fecha · 6 de diciembre de 2026
+
+Catálogos ficticios de Baños y Manta y recorrido de cambio de fecha con inventario atómico. Proyecto dedicado para la interfaz de Cloudflare Pages. Ver [alcance y validación](docs/CONECTA_ECUADOR.md).
+
 ## CONECTA · Turismo y territorio · 6 de diciembre de 2026
 
 Implementación y validación en software de paquetes, reservas y cancelación conjunta, alta empresarial, promoción territorial y directorio. Aceptación de D1 y Entity Core temporal con datos ficticios. Estado y evidencia en [CONECTA Ecuador](docs/CONECTA_ECUADOR.md).
