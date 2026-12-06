@@ -124,7 +124,7 @@ test('Seven pilots share inventory, package changes, hotel reception, journey an
     assert.equal(new Set(keys).size,keys.length);
     assert.ok([...page.items,...older.items].some(x=>x.source==='package'&&x.id===sale.id));
     if(process.env.CONECTA_CLOSURE_BROWSER==='true')await checkBrowser(r,traveler);
-    if(process.env.CONECTA_CLOSURE_ENTITY==='true')await checkEntity(r);
+    if(process.env.CONECTA_CLOSURE_ENTITY==='true')await checkEntity(r,{sale,previous,next,oldTicket,newTicket,product});
   }finally{await r.mf.dispose();}
 });
 
@@ -174,7 +174,7 @@ async function checkBrowser(r,traveler){
   }finally{await browser.close();}
 }
 
-async function checkEntity(r){
+async function checkEntity(r,{sale,previous,next,oldTicket,newTicket,product}){
   const env={...process.env,DB:r.db};
   const count=async table=>(await r.db.prepare('SELECT count(*) n FROM '+table).first()).n;
   for(let i=0;i<100&&await count('entity_outbox');i++)await publishEntityContext(env);
@@ -186,10 +186,34 @@ async function checkEntity(r){
     const graph=await client.graph(city.entity_id);
     assert.equal(graph.edges.filter(edge=>edge.type==='located_in'&&edge.target_id===city.entity_id).length,7,slug);
   }
-  for(let i=0;i<240;i++){
+  const linked=new Map(),expiry=[];
+  for(let i=0;i<700;i++){
     const {done}=await r.db.prepare('SELECT done FROM entity_operations_initial_load WHERE singleton=1').first();
-    if(done&&!(await count('entity_operations_outbox')))return;
-    await publishEntityOperations(env);
+    if(done&&!(await count('entity_operations_outbox')))break;
+    await publishEntityOperations(env,async(url,request)=>{
+      const response=await fetch(url,request);
+      const data=request.body?JSON.parse(request.body):{};
+      if(!response.ok)throw Error('Entity rejected operation at sequence '+data.provenance?.sequence+
+        ' ('+response.status+'): '+JSON.stringify((await response.clone().json()).detail));
+      if(data.entities){
+        const stored=(await response.clone().json()).entities;
+        data.entities.forEach((e,i)=>linked.set(e.key,stored[i]));
+      }
+      for(const relation of data.relations||[])if(relation.attributes?.ended_at)expiry.push(Date.parse(relation.valid_to));
+      return response;
+    });
   }
-  assert.fail('Entity operation backfill did not drain');
+  assert.equal(await count('entity_operations_outbox'),0);
+  assert.equal((await r.db.prepare('SELECT done FROM entity_operations_initial_load WHERE singleton=1').first()).done,1);
+  assert.equal(expiry.length,2);
+  const wait=Math.max(...expiry)-Date.now();
+  if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait+20));
+  const operations=entityClient({...env,ENTITY_API_TOKEN:env.ENTITY_OPERATIONS_API_TOKEN});
+  const graph=await operations.graph(linked.get(sale.id));
+  const targets=(kind)=>graph.edges.filter(edge=>edge.type===kind&&edge.source_id===linked.get(sale.id)).map(edge=>edge.target_id);
+  assert.deepEqual(targets('books_package'),[linked.get(next.id)]);
+  assert.ok(!targets('books_package').includes(linked.get(previous.id)));
+  assert.ok(targets('includes_booking').includes(linked.get(newTicket)));
+  assert.ok(!targets('includes_booking').includes(linked.get(oldTicket)));
+  assert.ok((await operations.graph(linked.get(product.id))).edges.some(edge=>edge.type==='offered_at'));
 }

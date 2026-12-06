@@ -61,14 +61,23 @@ async function drainOutbox(db,client,table,source,mapDirectory) {
   for (let i=0;i<10;i++) {
     const head = await db.prepare('SELECT seq,payload,request_id FROM '+table+' ORDER BY seq LIMIT 1').first();
     if (!head) return;
-    if (!head.request_id) {
-      const saved = await db.prepare('UPDATE '+table+' SET request_id=? WHERE seq=? AND request_id IS NULL RETURNING request_id')
-        .bind(crypto.randomUUID(),head.seq).first();
+    const payload = JSON.parse(head.payload);
+    // Legacy operational links without valid_from begin when Core ingests them.
+    // Close them after ingestion, keeping the observed transaction time in the link history.
+    const elapsedLinks = mapDirectory ? [] : (payload.relations||[]).filter(
+      link=>link.valid_to&&!link.valid_from&&!link.attributes?.ended_at
+    );
+    for(const link of elapsedLinks){
+      link.attributes={...link.attributes,ended_at:link.valid_to};
+      link.valid_to=new Date(Math.max(Date.parse(link.valid_to),Date.now()+2000)).toISOString();
+    }
+    if (!head.request_id || elapsedLinks.length) {
       // Another invocation may have initialized or delivered this exact row.
+      const saved = await db.prepare('UPDATE '+table+' SET request_id=?,payload=? WHERE seq=? AND request_id IS ? RETURNING request_id')
+        .bind(crypto.randomUUID(),JSON.stringify(payload),head.seq,head.request_id).first();
       if (!saved) continue;
       head.request_id = saved.request_id;
     }
-    const payload = JSON.parse(head.payload);
     const result = await client.entityize({
       request_id: head.request_id,
       source,
