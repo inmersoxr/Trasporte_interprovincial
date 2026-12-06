@@ -1,6 +1,6 @@
 # Estado operativo · CONECTA
 
-Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La base `dcfa4f2` incorpora la planificación de la etapa posterior de Premium Inteligente y UX. Se preservan Standard, Premium, el mockup V2 y los despliegues históricos.
+Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La planificación vigente separa el perfeccionamiento de [Premium y Super Premium](docs/NEXT_STAGE_PREMIUM_INTELIGENTE_PILOTO_CUENCA.md) de la [fase posterior de interfaz](docs/NEXT_STAGE_INTERFAZ.md) y del [piloto real](docs/PILOTO_EMPRESARIAL_CUENCA.md). Reutilizar las validaciones existentes y trabajar únicamente sobre brechas comprobadas. Se preservan Standard, Premium, el mockup V2 y los despliegues históricos.
 
 ## Cierre funcional y siete territorios · VALIDADOS en desarrollo
 
