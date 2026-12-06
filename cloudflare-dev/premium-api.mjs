@@ -1,4 +1,5 @@
 import {organizationAccess,requireCapability,hasCapability,transactionCapability} from './standard-organization-access.mjs';
+import {manageAgents} from './premium-agents.mjs';
 import {intelligence} from './premium-intelligence.mjs';
 import {enterprise} from './premium-enterprise.mjs';
 import {commercialPremium} from './standard-permissions.mjs';
@@ -28,7 +29,9 @@ export async function handlePremium(request,env,c) {
  if(path==='/api/premium/activate'||teamPaths.includes(path))await owner(db,user.id,operatorId);
  else if(request.method==='POST'&&!path.startsWith('/api/premium/enterprise')&&!path.startsWith('/api/premium/intelligence/'))await requireCapability(db,user.id,operatorId,path==='/api/premium/profile'?'company.edit':path.startsWith('/api/premium/expenses')||path.startsWith('/api/premium/documents/')?'finance.write':'maintenance.write',failure);
  const entitlement=await stmt(db,`SELECT t.plan,t.active,t.activated_at FROM premium_tenants t JOIN operators o ON o.id=t.operator_id WHERE t.operator_id=? AND (o.data_scope='qa' OR ${commercialPremium})`,[operatorId]).first();
- if(path.startsWith('/api/premium/intelligence/')){if(!entitlement?.active)throw failure('Premium no habilitado',403);return intelligence(request,env,c,user,operatorId,can,body);}
+ if(path.startsWith('/api/premium/intelligence/')){if(!entitlement?.active)throw failure('Premium no habilitado',403);
+  if(/\/(agents|agent-revoke|agent-decision)$/.test(path))return manageAgents(request,env,c,user,operatorId,body);
+  return intelligence(request,env,c,user,operatorId,can,body);}
  if(path.startsWith('/api/premium/enterprise')){if(!entitlement?.active)throw failure('Premium no habilitado',403);return enterprise(request,env,c,user,operatorId,role,body);}
  if(path==='/api/premium'&&request.method==='GET') {
   if(!entitlement?.active)return {enabled:false,canActivate:env.ALLOW_DEVELOPMENT_AUTH==='true',notice:'Solicita la habilitación del plan a la administración de RutasEC.',environment:'development',payments:'disabled'};

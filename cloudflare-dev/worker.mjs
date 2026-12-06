@@ -1,5 +1,6 @@
 import {publishConectaDemo,demoTerritories} from './standard-conecta-demo.mjs';
 import {publishEntityContext,publishEntityOperations,entityInventoryCapability} from './standard-entity.mjs';
+import {agentTools} from './premium-agents.mjs';
 import {businessCapability,deliverIntelligence} from './premium-intelligence.mjs';
 import { conecta } from './standard-conecta.mjs';
 import {handlePilot} from './standard-pilot.mjs';
@@ -14,7 +15,7 @@ import {handleAuth} from './identity.mjs';
 import {verifiedIdentity,stmt,rows,hash,failure,integer,text,command} from './standard-api.mjs';
 import { handleStandard } from './standard-api.mjs';
 // Isolated development API. The original demo Worker/ledger are never imported.
-const REVISION = 'conecta-premium-intelligence-v1';
+const REVISION = 'conecta-super-premium-agents-v1';
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -39,6 +40,10 @@ export default {
   },
   async fetch(request, env,ctx) {
     const path = new URL(request.url).pathname;
+    if(path==='/api/premium/agent-tools'){
+      try{return await agentTools(request,env,{hash,rows});}
+      catch{return json({error:'No se pudo completar la herramienta'},503);}
+    }
     if(path==='/internal/entity/business'){
       try{return await businessCapability(request,env,{command});}
       catch(error){return json({error:error.status?error.message:'No se pudo completar la capacidad'},error.status||503);}
@@ -65,10 +70,10 @@ export default {
     try {
       const migration = await env.DB.prepare(
         'SELECT version FROM schema_migrations WHERE version = ?'
-      ).bind('0070_premium_intelligence').first();
+      ).bind('0071_super_premium_agents').first();
       // List one object only; never publish object names or content.
       await env.BUCKET.list({ limit: 1 });
-      if (!migration || migration.version !== '0070_premium_intelligence') throw new Error('Migration missing');
+      if (!migration || migration.version !== '0071_super_premium_agents') throw new Error('Migration missing');
       return json({ service: 'RutasEC development', environment: 'development',
         revision: REVISION, ok: true, d1: true, r2: true,
         schema: migration.version, payments: 'disabled' });

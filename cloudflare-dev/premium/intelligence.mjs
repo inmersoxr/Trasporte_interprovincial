@@ -27,7 +27,6 @@ export function renderIntelligence(access){
   const current=await api(route+'context?operatorId='+encodeURIComponent(operator));
   if($('operator').value!==operator)return;
   body.replaceChildren(snapshot(current));
-  if(current.level!=='super_premium')return;
   const {preferences,reports}=await api(route+'reports?operatorId='+encodeURIComponent(operator));
   if($('operator').value!==operator)return;
   if(access.canManageIntelligence){
@@ -43,6 +42,7 @@ export function renderIntelligence(access){
    });};
    body.append(form);
   }
+  if(current.level==='super_premium'&&access.role==='owner')await agents(body,operator,load);
   for(const report of reports){
    const details=node('details',''),label={morning:'Resumen de la mañana',closing:'Cierre operativo',alert:'Alerta operativa'}[report.kind];
    details.append(node('summary',report.day+' · '+label+(report.acknowledged_at?' · Revisado':'')),snapshot(report.snapshot));
@@ -57,4 +57,41 @@ export function renderIntelligence(access){
  const refresh=()=>load().catch(error=>{if($('operator').value===operator)body.replaceChildren(node('p',error.message));});
  panel.ontoggle=()=>{if(panel.open)refresh();};
  if(panel.open||new URLSearchParams(location.search).has('intelligence')){if(panel.open)refresh();else panel.open=true;}
+}
+
+async function agents(body,operator,load){
+ const {agents:list,proposals}=await api(route+'agents?operatorId='+encodeURIComponent(operator));
+ if($('operator').value!==operator)return;
+ const panel=node('details',''),form=node('form',''),name=node('input',''),finance=node('input','');
+ panel.open=!!window.location.hash&&window.location.hash==='#agents';
+ name.required=true;name.maxLength=80;finance.type='checkbox';
+ panel.append(node('summary','Agentes de IA · Super Premium'),form);
+ form.append(change('Nombre del agente',name),change('Autorizar lectura financiera',finance),node('button','Vincular agente'));
+ form.onsubmit=event=>{event.preventDefault();run(async()=>{
+  const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+  const {id}=await post(route+'agents',{label:name.value,finance:finance.checked,secret});
+  await load();
+  const input=node('input','');input.readOnly=true;input.value=id+'.'+secret;
+  body.prepend(change('Credencial del agente. Cópiala ahora.',input),node('p','Herramientas: '+location.origin+'/standard-api/api/premium/agent-tools'));
+  input.select();
+ });};
+ for(const agent of list){
+  const row=node('p',agent.label+(!agent.active?' · Revocado':agent.last_seen_at?' · Conectado':' · Pendiente de conexión'));
+  if(agent.active){
+   const action=node('button','Revocar acceso');action.type='button';
+   action.onclick=()=>run(async()=>{await post(route+'agent-revoke',{id:agent.id});await load();});
+   row.append(action);
+  }
+  panel.append(row);
+ }
+ for(const proposal of proposals){
+  const row=node('p',proposal.agent+' solicita revisar el informe del '+proposal.day);
+  for(const [decision,label] of [['approved','Confirmar revisión'],['dismissed','Descartar']]){
+   const action=node('button',label);action.type='button';
+   action.onclick=()=>run(async()=>{await post(route+'agent-decision',{id:proposal.id,decision,confirm:true});await load();});
+   row.append(action);
+  }
+  panel.append(row);
+ }
+ body.append(panel);
 }

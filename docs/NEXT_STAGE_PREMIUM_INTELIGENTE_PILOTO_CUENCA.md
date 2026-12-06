@@ -2,6 +2,10 @@
 
 Directriz del propietario · 6 de diciembre de 2026. Esta especificación sustituye la planificación anterior que mezclaba inteligencia empresarial y UX/UI. El cierre funcional y los siete territorios ya están validados en desarrollo (c7890d2, esquema 0069, 153 pruebas backend y 11 suites de navegador). La siguiente etapa se centra exclusivamente en Premium y Super Premium. No iniciar la fase de interfaz ni el piloto físico como parte de esta etapa.
 
+## Alcance comercial aclarado
+
+Super Premium es la capacidad de conectar un agente de inteligencia artificial a la empresa. El titular elige el agente, define su acceso y puede revocarlo. El contexto operativo y los informes programados son prestaciones de Premium. El agente puede usar ese contexto con permisos propios y proponer acciones sujetas a autorización. [Implementación](PREMIUM_INTELLIGENCE.md).
+
 ## 1. Punto de partida y regla de reutilización
 
 No reconstruir los modelos del mundo, Entity Core, Entidadizador, Scorpio, PostGIS, Núcleo, D1, los módulos empresariales ni las integraciones ya implementadas. No iniciar otra auditoría general ni repetir campañas de pruebas ya validadas. Usar CURRENT_STATE.md, CONECTA_AUDITORIA_INTEGRAL.md, COMPANY_EXECUTION.md, PROPUESTA_INTEGRACION_ENTITY.md y el código existente como evidencia. Contrastar únicamente las dependencias y brechas directamente relacionadas con cada incremento. No declarar ausente una prestación sin revisar su implementación.

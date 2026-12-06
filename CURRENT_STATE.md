@@ -4,7 +4,7 @@ Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La plani
 
 ## Premium y Super Premium · EN PRUEBAS
 
-Fuente sobre `0aa91a8`. Contexto operativo de Premium. Informes, alertas, cierre programado, revisión y delegación empresarial de Super Premium. La migración 0070 reutiliza D1, entrega en la bandeja existente y añade el mapeo de identidad de organización confirmado por Core. Lectura operativa, lectura financiera separada y revisión con confirmación e idempotencia. [Implementación y verificaciones](docs/PREMIUM_INTELLIGENCE.md).
+Premium incluye contexto, informes, alertas y cierre programado. Super Premium permite al titular conectar un agente de IA a la empresa. La migración 0071 registra al agente, su credencial revocable y sus propuestas. El agente recibe herramientas de operación y de finanzas cuando el titular autoriza esa lectura. Las propuestas se deciden con confirmación humana. La migración 0070 conserva la entrega en la bandeja y el mapeo de organización en Entity Core. [Implementación y verificaciones](docs/PREMIUM_INTELLIGENCE.md).
 
 Publicación por la rama vigente. Núcleo remoto depende del Core HTTPS, las credenciales y el puente autenticado. Los trabajos de interfaz y el piloto real conservan su fase posterior.
 

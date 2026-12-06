@@ -5,10 +5,11 @@ import {transactionCapability} from './standard-organization-access.mjs';
 const dayMs=86400000, quarter=900000;
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
 const capabilities=new Map([['operations','reports.read'],['finance','finance.read'],['review','company.edit']]);
-export const intelligenceEntitled=operator=>active.replace('p.operator_id',operator);
-const active=`EXISTS(SELECT 1 FROM premium_intelligence_entitlements g JOIN premium_tenants t ON t.operator_id=g.operator_id
- JOIN operators o ON o.id=g.operator_id WHERE g.operator_id=p.operator_id AND g.active=1 AND t.active=1 AND
- (o.data_scope='qa' OR ${commercialPremium}))`;
+export function intelligenceEntitled(operator){return `EXISTS(SELECT 1 FROM premium_intelligence_entitlements g
+ WHERE g.operator_id=${operator} AND g.active=1) AND ${premiumEntitled(operator)}`;}
+export const premiumEntitled=operator=>`EXISTS(SELECT 1 FROM premium_tenants t JOIN operators o ON o.id=t.operator_id
+ WHERE t.operator_id=${operator} AND t.active=1 AND (o.data_scope='qa' OR ${commercialPremium}))`;
+const active=intelligenceEntitled('p.operator_id');
 const get=(db,sql,...args)=>db.prepare(sql).bind(...args).first();
 const validDay=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(startOfDay(day))&&businessDay(startOfDay(day))===day;
 
@@ -29,16 +30,17 @@ function visibleSnapshot(snapshot,finance){
 const assertion=(db,sql,...args)=>db.prepare('INSERT INTO premium_intelligence_assertions(id,valid) SELECT ?, EXISTS('+sql+')').bind(crypto.randomUUID(),...args);
 const licensed=(db,operator)=>assertion(db,'SELECT 1 FROM operators p WHERE p.id=? AND '+intelligenceEntitled('p.id'),operator);
 
-function reportReview(db,user,operator,reportId,body,c,delegation){
- return c.command(db,user,body,'premium_intelligence_review',[
-  transactionCapability(db,user.id,operator,'company.edit'),licensed(db,operator),
+export function reportReview(db,user,operator,reportId,delegation){
+ return [
+  transactionCapability(db,user.id,operator,'company.edit'),
+  assertion(db,'SELECT 1 WHERE '+premiumEntitled('?'),operator),
+  ...(delegation?[licensed(db,operator)]:[]),
   ...(delegation?[assertion(db,`SELECT 1 FROM premium_intelligence_delegations WHERE id=? AND actor_id=? AND operator_id=?
       AND revoked_at IS NULL AND expires_at>unixepoch('now')*1000`,delegation,user.id,operator)]:[]),
   db.prepare(`UPDATE premium_intelligence_reports SET acknowledged_at=coalesce(acknowledged_at,?),
-    acknowledged_by=coalesce(acknowledged_by,?) WHERE id=? AND operator_id=? AND acknowledged_at IS NULL
-    AND EXISTS(SELECT 1 FROM premium_intelligence_entitlements WHERE operator_id=? AND active=1)`)
-    .bind(Date.now(),user.id,reportId,operator,operator)
- ],reportId);
+    acknowledged_by=coalesce(acknowledged_by,?) WHERE id=? AND operator_id=? AND acknowledged_at IS NULL`)
+    .bind(Date.now(),user.id,reportId,operator)
+ ];
 }
 
 export async function intelligence(request,env,c,user,operator,can,body){
@@ -51,7 +53,6 @@ export async function intelligence(request,env,c,user,operator,can,body){
   if(!validDay(day)||Math.abs(now-startOfDay(day))>366*dayMs)throw failure('Fecha no válida');
   return {level:grant?.active?'super_premium':'premium',...(await businessContext(db,operator,day,now,can('finance.read')))};
  }
- if(!grant?.active)throw failure('Super Premium no habilitado para la empresa',403);
  if(path==='reports'&&request.method==='GET'){
   if(!can('reports.read'))throw failure('Sin acceso a informes de la empresa',403);
   const records=await c.rows(db,`SELECT id,day,kind,snapshot,created_at,acknowledged_at FROM premium_intelligence_reports
@@ -63,7 +64,7 @@ export async function intelligence(request,env,c,user,operator,can,body){
  if(request.method!=='POST'||!can('company.edit'))throw failure('Sin permiso para esta operación',403);
  const run=(sql,...args)=>db.prepare(sql).bind(...args);
  const guard=transactionCapability(db,user.id,operator,'company.edit');
- const scopeGuard=licensed(db,operator);
+ const scopeGuard=assertion(db,'SELECT 1 WHERE '+premiumEntitled('?'),operator);
  if(path==='preferences'){
   const morning=integer(body.morning,0,1438,'Hora del resumen'),evening=integer(body.evening,1,1439,'Hora del cierre');
   if(evening<=morning||typeof body.enabled!=='boolean'||typeof body.alerts!=='boolean')throw failure('Revisa la programación');
@@ -80,10 +81,11 @@ export async function intelligence(request,env,c,user,operator,can,body){
   return {id,revision:previous+1};
  }
  if(path==='delegate'){
+  if(!grant?.active)throw failure('Super Premium no habilitado para la empresa',403);
   const cap=capabilities.get(body.scope);
   if(!cap||!can(cap))throw failure('Alcance no autorizado',403);
   const minutes=integer(body.minutes,1,60,'Vigencia en minutos'),id=crypto.randomUUID();
-  return {id:await command(db,user,body,'premium_intelligence_delegate',[guard,scopeGuard,transactionCapability(db,user.id,operator,cap),
+  return {id:await command(db,user,body,'premium_intelligence_delegate',[guard,licensed(db,operator),transactionCapability(db,user.id,operator,cap),
    run('INSERT INTO premium_intelligence_delegations(id,operator_id,actor_id,scope,expires_at) VALUES(?,?,?,?,?)',
     id,operator,user.id,body.scope,now+minutes*60000)],id)};
  }
@@ -97,7 +99,7 @@ export async function intelligence(request,env,c,user,operator,can,body){
  if(path==='review'){
   if(body.confirm!==true||!await get(db,'SELECT 1 FROM premium_intelligence_reports WHERE operator_id=? AND id=?',operator,body.id||''))
    throw failure('Confirma un informe de tu empresa',400);
-  return {id:await reportReview(db,user,operator,body.id,body,c)};
+  return {id:await command(db,user,body,'premium_intelligence_review',reportReview(db,user,operator,body.id),body.id)};
  }
  throw failure('Ruta no encontrada',404);
 }
@@ -107,7 +109,7 @@ export async function deliverIntelligence(env,now=Date.now()){
  const run=(sql,...args)=>db.prepare(sql).bind(...args);
  const due=`SELECT p.*, CASE WHEN next_at<=? THEN next_at ELSE next_alert_at END AS due
   FROM premium_intelligence_preferences p WHERE enabled=1 AND retry_at<=?
-  AND (next_at<=? OR alerts=1 AND next_alert_at<=?) AND ${active} ORDER BY due,operator_id LIMIT 5`;
+  AND (next_at<=? OR alerts=1 AND next_alert_at<=?) AND ${premiumEntitled('p.operator_id')} ORDER BY due,operator_id LIMIT 5`;
  const {results}=await run(due,now,now,now,now).all();
  let failures=0;
  for(const p of results){
@@ -118,7 +120,7 @@ export async function deliverIntelligence(env,now=Date.now()){
    const report=await businessContext(db,operator,date,now,scheduled);
    const ids=scheduled?[kind]:report.recommendations.map(signal=>signal.code);
    const stillEnabled=`EXISTS(SELECT 1 FROM premium_intelligence_preferences p WHERE operator_id=? AND enabled=1
-    AND revision=? AND next_at=? AND next_alert_at=? AND ${active})`;
+    AND revision=? AND next_at=? AND next_alert_at=? AND ${premiumEntitled('p.operator_id')})`;
    const expected=[operator,p.revision,p.next_at,p.next_alert_at];
    const writes=ids.flatMap(key=>{
     const id='intelligence:'+operator+':'+date+':'+key;
@@ -176,8 +178,9 @@ export async function businessCapability(request,env,c){
  if(scope==='review'){
   if(params.confirm!==true||typeof params.reportId!=='string'||!await get(db,`SELECT 1 FROM premium_intelligence_reports WHERE id=? AND operator_id=?`,
    params.reportId,d.operator_id))return response({},404);
-  await reportReview(db,{id:d.actor_id},d.operator_id,params.reportId,{requestId:key,
-   delegationId:params.delegationId,reportId:params.reportId},c,params.delegationId);
+  const actor={id:d.actor_id};
+  await c.command(db,actor,{requestId:key,delegationId:params.delegationId,reportId:params.reportId},'premium_intelligence_review',
+   reportReview(db,actor,d.operator_id,params.reportId,params.delegationId),params.reportId);
   return response({confirmed:true,value:{id:params.reportId,reviewed:true}});
  }
  const day=params.day||businessDay(now);

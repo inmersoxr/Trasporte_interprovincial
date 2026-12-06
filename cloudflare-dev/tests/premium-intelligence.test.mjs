@@ -25,7 +25,7 @@ test('Premium context, Super Premium delivery and scoped Núcleo capabilities sh
   await ok(post('/premium/activate',{operatorId:foreign},other));
   assert.equal((await call(context,undefined,other)).status,403);
   assert.equal((await ok(call(context,undefined,owner))).level,'premium');
-  assert.equal((await call(reports,undefined,owner)).status,403);
+  assert.equal((await call(reports,undefined,owner)).status,200);
   assert.equal((await post('/platform/premium-intelligence',{operatorId:op,active:true})).status,403);
   await write("INSERT INTO platform_admins(user_id,role) VALUES(?,'owner')",ownerId).run();
   await ok(post('/platform/premium-intelligence',{operatorId:op,active:true}));
@@ -96,8 +96,8 @@ test('Premium context, Super Premium delivery and scoped Núcleo capabilities sh
   await ok(post(route+'revoke',{operatorId:op,id:delegationId}));
   assert.equal((await service('conecta.business.read',params)).status,403);
   await ok(post('/platform/premium-intelligence',{operatorId:op,active:false}));
-  assert.equal((await call(reports,undefined,owner)).status,403);
-  assert.equal((await ok(call('/notifications',undefined,owner))).items.filter(x=>x.kind==='premium_intelligence').length,0);
+  assert.equal((await call(reports,undefined,owner)).status,200);
+  assert.equal((await ok(call('/notifications',undefined,owner))).items.filter(x=>x.kind==='premium_intelligence').length,4);
  }finally{await r.mf.dispose();}
 });
 

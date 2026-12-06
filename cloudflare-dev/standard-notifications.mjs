@@ -1,6 +1,6 @@
-import {intelligenceEntitled} from './premium-intelligence.mjs';
+import {premiumEntitled} from './premium-intelligence.mjs';
 
-const intelligenceVisible=`(n.kind<>'premium_intelligence' OR (${intelligenceEntitled('n.operator_id')} AND EXISTS(
+const intelligenceVisible=`(n.kind<>'premium_intelligence' OR (${premiumEntitled('n.operator_id')} AND EXISTS(
  SELECT 1 FROM organization_capabilities c WHERE c.operator_id=n.operator_id AND c.user_id=n.user_id AND c.capability IN('*','reports.read'))))`;
 const allowedHost=host=>host==='fcm.googleapis.com'||host==='web.push.apple.com'||host==='updates.push.services.mozilla.com'||host.endsWith('.push.services.mozilla.com');
 const encode=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
