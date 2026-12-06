@@ -1,3 +1,4 @@
+import {publishEntityContext} from './standard-entity.mjs';
 import { conecta } from './standard-conecta.mjs';
 import {handlePilot} from './standard-pilot.mjs';
 import {enterpriseAlerts} from './premium-enterprise.mjs';
@@ -18,7 +19,10 @@ function json(body, status = 200) {
 }
 
 export default {
-  async scheduled(event,env,ctx){ctx.waitUntil(scheduledTasks(event,env).then(()=>runJob(env,'maintenanceAlerts',()=>enterpriseAlerts(env))));},
+  async scheduled(event,env,ctx){
+    ctx.waitUntil(scheduledTasks(event,env).then(()=>runJob(env,'maintenanceAlerts',()=>enterpriseAlerts(env))));
+    if(env.ENTITY_BASE_URL && env.ENTITY_API_TOKEN)ctx.waitUntil(runJob(env,'entityContext',()=>publishEntityContext(env)));
+  },
   async fetch(request, env,ctx) {
     const path = new URL(request.url).pathname;
     const identity = request => verifiedIdentity(request, env);

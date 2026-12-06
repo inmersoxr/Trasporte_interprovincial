@@ -1,3 +1,4 @@
+import { prioritizeEntityLinks } from './standard-entity.mjs';
 import { inventory } from './standard-conecta-inventory.mjs';
 import { requireOrigin } from './identity.mjs';
 
@@ -24,7 +25,7 @@ export async function conecta(request, env, c) {
       const related = await rows(db, `SELECT ${publicFields},r.kind AS relationship FROM conecta_relations r
         JOIN conecta_entities e ON e.id=CASE WHEN r.source_id=? THEN r.target_id ELSE r.source_id END
         WHERE e.state='published' AND (r.source_id=? OR r.target_id=?) ORDER BY e.name LIMIT 100`, [entity.id,entity.id,entity.id]);
-      return { entity, related };
+      return { entity, related:await prioritizeEntityLinks(env,entity,related) };
     }
     const kind = url.searchParams.get('kind') || '';
     const after = url.searchParams.get('after') || '';
