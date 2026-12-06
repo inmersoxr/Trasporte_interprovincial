@@ -473,3 +473,8 @@ Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f 
 ## Ejecución vigente por bloques — 2026-12-04
 
 Por autorización directa del propietario: docs/EXECUTION_BATCHES.md agrupa las76tareas restantes sin eliminar las171ni GROUND. Las dependencias de fase son técnicas para el software;08.17y aceptación física/externa pendientes no bloquean desarrollar/probar/publicar B1–B5. Conservar aceptación integral pendiente y criterios originales. No repetir ciclos completos por casilla.
+
+
+## Siguiente etapa planificada — Alter y piloto empresarial en Cuenca (2026-12-06)
+
+[Especificación de la siguiente etapa](docs/NEXT_STAGE_ALTER_PILOTO_CUENCA.md). Estado: PLANIFICADA / NO INICIAR AHORA. Ejecutar después del cierre funcional y expansión territorial vigentes. Incluye Premium inteligente, Super Premium, Alter/Entity, informes diarios y automatización empresarial, validación de los tres planes y piloto real en Cuenca. No altera prioridades actuales ni acredita implementación.
