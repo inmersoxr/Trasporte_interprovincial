@@ -34,3 +34,9 @@ El adaptador REST de la versión de Núcleo examinada no envía un encabezado Be
 ## Evidencia
 
 [Prueba dirigida](../cloudflare-dev/tests/premium-intelligence.test.mjs). Con datos aislados verifica la programación, aislamiento, persistencia, concurrencia, deduplicación, delegación, revisión e idempotencia. La [prueba de agentes](../cloudflare-dev/tests/premium-agents.test.mjs) verifica alta, herramientas autorizadas, aprobación humana, revocación y separación empresarial. La prueba opcional `PREMIUM_CORE_TEST=true` usa un adaptador HTTP local registrado en Entity Core y su integración de Núcleo. CI conserva la regresión exigida para publicar.
+
+## Publicación validada
+
+Cloudflare publicó el incremento de informes `bc67d9f` y la versión de agentes `f055eab`. Esta última aprobó 155 pruebas de backend y 11 suites existentes de navegador. Health confirmó `conecta-super-premium-agents-v1`, esquema 0071, D1/R2 y pagos deshabilitados. Desde Pages un operador de prueba consultó su contexto e informes, confirmó el límite de habilitación de Super Premium y comprobó el rechazo de herramientas sin credencial. Los recursos de la interfaz de Premium coincidieron con el build. [CI y publicación](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47709350909).
+
+En Chromium a 390 y 1280 px, un titular verificado aislado programó y recibió un informe, vinculó un agente con credencial propia, confirmó su propuesta y revocó el acceso. Las pruebas dirigidas cubrieron los permisos financieros, acceso cruzado, lectura no autorizada, deduplicación, recuperación de D1 y revisión idempotente. El Core temporal invocó mediante Núcleo la lectura empresarial y la revisión confirmada. El agente conectado en el ensayo fue un cliente de prueba de las herramientas. La ejecución de un modelo concreto queda en el agente elegido por la empresa. La conexión de Núcleo remoto depende del origen HTTPS, el puente autenticado y las credenciales respectivas.

@@ -2,11 +2,11 @@
 
 Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La planificación vigente separa el perfeccionamiento de [Premium y Super Premium](docs/NEXT_STAGE_PREMIUM_INTELIGENTE_PILOTO_CUENCA.md) de la [fase posterior de interfaz](docs/NEXT_STAGE_INTERFAZ.md) y del [piloto real](docs/PILOTO_EMPRESARIAL_CUENCA.md). Reutilizar las validaciones existentes y trabajar únicamente sobre brechas comprobadas. Se preservan Standard, Premium, el mockup V2 y los despliegues históricos.
 
-## Premium y Super Premium · EN PRUEBAS
+## Premium y Super Premium · VALIDADOS en desarrollo
 
 Premium incluye contexto, informes, alertas y cierre programado. Super Premium permite al titular conectar un agente de IA a la empresa. La migración 0071 registra al agente, su credencial revocable y sus propuestas. El agente recibe herramientas de operación y de finanzas cuando el titular autoriza esa lectura. Las propuestas se deciden con confirmación humana. La migración 0070 conserva la entrega en la bandeja y el mapeo de organización en Entity Core. [Implementación y verificaciones](docs/PREMIUM_INTELLIGENCE.md).
 
-Publicación por la rama vigente. Núcleo remoto depende del Core HTTPS, las credenciales y el puente autenticado. Los trabajos de interfaz y el piloto real conservan su fase posterior.
+La versión `f055eab` se publicó con esquema 0071. Pasaron 155 pruebas de backend y 11 suites de navegador. Pages confirmó el contexto Premium y la protección de las herramientas de agente. En el entorno aislado se vinculó un agente, se aprobó su propuesta y se revocó su acceso. [CI y publicación](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47709350909). Núcleo remoto depende del Core HTTPS, las credenciales y el puente autenticado. Los trabajos de interfaz y el piloto real conservan su fase posterior.
 
 ## Cierre funcional y siete territorios · VALIDADOS en desarrollo
 

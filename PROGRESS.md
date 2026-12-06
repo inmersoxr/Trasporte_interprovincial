@@ -1,6 +1,6 @@
 ## CONECTA · Premium y Super Premium · 6 de diciembre de 2026
 
-Premium incluye contexto e informes con alertas. Super Premium incorpora agentes de IA conectados por empresa, credenciales revocables, propuestas y confirmación humana. Migraciones 0070 y 0071. [Implementación y evidencias](docs/PREMIUM_INTELLIGENCE.md).
+Premium incluye contexto e informes con alertas. Super Premium incorpora agentes de IA conectados por empresa, credenciales revocables, propuestas y confirmación humana. Migraciones 0070 y 0071 publicadas con `f055eab`. [Implementación y evidencias](docs/PREMIUM_INTELLIGENCE.md).
 
 ## CONECTA · Cierre funcional y expansión a siete territorios · 6 de diciembre de 2026
 
