@@ -53,3 +53,22 @@ CONECTA permite demostrar y operar con datos ficticios el transporte, la reserva
 - Administrador abre **Publicidad de la portada**, elige tipo de destino y crea, publica, programa, modifica o retira el anuncio. La cabecera permanece visible en el modo pasajero. El enlace abre la ficha, paquete o URL seleccionada. El carrusel respeta movimiento reducido y permite avanzar manualmente.
 - El servidor toma la ciudad del trayecto comprado, incluido el destino del segmento cuando corresponde. El boleto presenta establecimientos del territorio con enlace a cada ficha. Se comprueban dos destinos, dueño del boleto, cancelación, recarga y disponibilidad. Si existe una reserva hotelera vigente para el día del billete, el panel conserva comida, tours y experiencias.
 - Evidencia funcional dirigida en Miniflare con D1 real y Chromium móvil/escritorio. La prueba de CI y el enlace público corresponden a verificaciones separadas. [Anuncios y boletos](../cloudflare-dev/tests/conecta-promotions.test.mjs).
+
+## Evidencia adicional y prioridades de cierre
+
+La revisión HTTP comprobó protección de marcos y política de contenido en la web y en administración, y respuestas sin caché para health, API y consola central. La revisión del lockfile con `npm audit` informó cero avisos en ese momento. Esta comprobación cubre las dependencias declaradas y no equivale a una prueba de seguridad exhaustiva del sistema.
+
+Chromium comprobó la creación y publicación desde el formulario central, la apertura del destino al pulsar el anuncio y el enlace profundo a un paquete publicado. La comprobación dirigida de modalidades privadas verificó recomendaciones en vehículo completo y tras elegir una cotización. La modalidad compartida se comprobó en dos destinos y con una estancia activa.
+
+| Prioridad para el siguiente cierre | Trabajo funcional | Criterio de aceptación |
+|---|---|---|
+| 1 · Recepción e itinerario | Pase hotelero de recepción, reprogramación de un paquete y paginación del itinerario combinado. | Entrada autorizada una sola vez. La reprogramación mantiene todos los cupos anteriores ante un conflicto. El historial mezcla transporte y turismo más allá de la primera página. |
+| 2 · Contexto | Reglas de antes, durante, llegada y después. | Los estados reales cambian las sugerencias y mensajes. Una reserva vigente evita recomendaciones duplicadas y las alternativas se pueden consultar libremente. |
+| 3 · Empresa y promoción | Flujos comerciales de tienda, herramientas turísticas de ventas, métricas de GAD y atribución de publicidad. | Cuenta empresarial ve solo sus datos. Las cifras se calculan de operaciones persistidas. Las campañas identifican patrocinio y conservan su vigencia. |
+| 4 · Integración y operación real | Entity remoto, verificación de contacto, MFA privilegiado y piloto físico. | El Worker drena el buzón al Core HTTPS. El equipo ejecuta recorridos propios con cámara y GPS. El manejo de incidentes y la recuperación tienen evidencia separada. |
+
+## Publicación y comprobación de salida
+
+El commit `6085fa3` pasó el conjunto de backend, las suites de navegador y el despliegue del Worker, la administración y Cloudflare Pages. Health confirmó `conecta-promotions-v1`, esquema 0066, D1/R2 y pagos deshabilitados. Los dos módulos servidos en Pages coincidieron por hash con el build. La consola publicada contiene el formulario de anuncios. La creación y publicación se probaron en una sesión de administración aislada. No se publicó una campaña comercial en la cuenta del propietario.
+
+En la URL de Pages, una sesión de piloto compró un boleto a cada destino y recibió cuatro recomendaciones en la respuesta de confirmación y al reabrirlo. Las cancelaciones de prueba liberaron los asientos y ocultaron las recomendaciones de los boletos anulados. La conexión de Entity remoto sigue a la espera de una instancia HTTPS. [Ejecución de CI](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47683249079) · [Portada de CONECTA](https://conecta-rutasec-dev.pages.dev/standard/) · [Administración](https://rutasec-admin-dev.drbrownlabs.workers.dev/conecta).
