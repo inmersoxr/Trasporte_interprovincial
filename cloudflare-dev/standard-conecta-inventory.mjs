@@ -1,3 +1,4 @@
+import { serviceOperations } from './standard-conecta-service-ops.mjs';
 import { requireOrigin } from './identity.mjs';
 const categories = {hotel:'room',restaurant:'table',agency:'tour',attraction:'entry'};
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -10,6 +11,7 @@ export async function inventory(request,env,c,path,central=false) {
   const db=env.DB, url=new URL(request.url);
   const run=(sql,args=[])=>stmt(db,sql,args);
   const get=(sql,args=[])=>run(sql,args).first();
+  const list=(sql,args=[])=>rows(db,sql,args);
   const fail=(message,status)=>{throw failure(message,status);};
   const isGet=request.method==='GET';
   if(!central && isGet && path==='services'){
@@ -21,6 +23,10 @@ export async function inventory(request,env,c,path,central=false) {
       WHERE e.id=? AND e.state='published' AND s.state='active' AND a.starts_at>=? ORDER BY a.starts_at LIMIT 500`,[entity,new Date().toISOString().slice(0,10)]);
     return {items,slots};
   }
+  if(!central && isGet && path==='menu')return {items:await rows(db,`SELECT r.id,r.label,r.price_cents
+    FROM conecta_resources r JOIN conecta_entities e ON e.id=r.entity_id
+    WHERE e.id=? AND e.kind='restaurant' AND e.state='published' AND r.kind='menu_item' ORDER BY r.label LIMIT 200`,
+    [url.searchParams.get('entity')||''])};
   const user=await identity(request,db);
   if(central && !await get("SELECT 1 FROM platform_admins WHERE user_id=? AND role='owner'",[user.id])) fail('Acceso de administración requerido',403);
   const owns=central ? "EXISTS(SELECT 1 FROM platform_admins WHERE user_id=? AND role='owner')"
@@ -49,14 +55,19 @@ export async function inventory(request,env,c,path,central=false) {
     return {items:await rows(db,`SELECT r.* FROM conecta_resources r JOIN conecta_entities e ON e.id=r.entity_id
       WHERE e.id=? AND ${central?owns:operates} ORDER BY r.kind,r.label LIMIT 200`,[url.searchParams.get('entity')||'',user.id])};
   }
-  if(isGet && path==='itinerary') return {items:await rows(db,bookingSQL+' WHERE b.traveler_id=? ORDER BY b.created_at DESC LIMIT 100',[user.id])};
-  if(isGet && path==='agenda') return {items:await rows(db,bookingSQL+' WHERE '+operates+' ORDER BY b.created_at DESC LIMIT 100',[user.id])};
+  if(isGet && ['orders','tour-departures'].includes(path))return serviceOperations(path,null,{get,rows:list,scope:operates,user,fail,entityId:url.searchParams.get('entity')||''});
+  if(isGet && path==='itinerary') return {items:await rows(db,bookingSQL+" WHERE b.traveler_id=? AND b.channel='marketplace' ORDER BY b.created_at DESC LIMIT 100",[user.id])};
+  if(isGet && path==='agenda'){
+    const entity=url.searchParams.get('entity')||'';
+    return {items:await rows(db,bookingSQL+' WHERE '+operates+" AND (?='' OR e.id=?) ORDER BY b.created_at DESC LIMIT 100",[user.id,entity,entity])};
+  }
+  // POST mutations share authorization, idempotence and transaction handling.
   if(request.method!=='POST') fail('Operación no disponible',405);
   if(env.ALLOW_DEVELOPMENT_AUTH!=='true') requireOrigin(request,failure);
   const raw=await request.text();
   if(raw.length>10000) fail('Solicitud demasiado grande',413);
   let b;
-  try {b=JSON.parse(raw);}catch{fail('JSON no válido');}
+  try {b=JSON.parse(raw);}catch{fail('Solicitud no válida');}
   if(!b||typeof b!=='object'||Array.isArray(b)) fail('Solicitud no válida');
   const core=(sql,args)=>run('INSERT INTO conecta_assertions(id,ok) SELECT ?,('+sql+')',[crypto.randomUUID(),...args]);
   const entityOwner=id=>core('EXISTS(SELECT 1 FROM conecta_entities e WHERE e.id=? AND '+owns+')',[id,user.id]);
@@ -64,10 +75,11 @@ export async function inventory(request,env,c,path,central=false) {
   async function save(operations,id){
     try{return {id:await command(db,user,b,'conecta_'+path,operations,id)};}
     catch(error){
-      if(/CHECK constraint failed/.test(error.message)) fail('La disponibilidad, los permisos o el estado cambiaron.',409);
+      if(/CHECK constraint failed|UNIQUE constraint failed/.test(error.message)) fail('La disponibilidad, los permisos o el estado cambiaron.',409);
       throw error;
     }
   }
+  if(['order','order-status','tour-guide'].includes(path))return serviceOperations(path,b,{get,run,core,save,scope:operates,user,fail});
   if(path==='resources'){
     const entity=await get('SELECT e.kind FROM conecta_entities e WHERE e.id=? AND '+owns,[b.entityId||'',user.id]);
     if(!entity)fail('Sin acceso a la ficha',403);
@@ -108,10 +120,12 @@ export async function inventory(request,env,c,path,central=false) {
     }else ops.push(run('INSERT INTO conecta_services(id,entity_id,name,kind,price_cents) VALUES(?,?,?,?,?)',[id,entity.id,b.name.trim(),categories[entity.kind],price]));
     return save(ops,id);
   }
-  if(path==='slot'||path==='booking'){
+  if(path==='slot'||path==='booking'||path==='counter-booking'){
+    const counter=path==='counter-booking';
     const service=await get(`SELECT s.*,e.state entity_state,${owns} managed FROM conecta_services s
       JOIN conecta_entities e ON e.id=s.entity_id WHERE s.id=?`,[user.id,b.serviceId||'']);
     if(!service)fail('Servicio no disponible',404);
+    if(counter && (service.kind==='room'||!await get('SELECT 1 FROM conecta_entities e WHERE e.id=? AND '+operates,[service.entity_id,user.id])))fail('Sin acceso a la venta de mostrador',403);
     if(path==='slot'&&!service.managed)fail('Sin acceso al inventario',403);
     let dates;
     if(service.kind==='room'){
@@ -129,29 +143,51 @@ export async function inventory(request,env,c,path,central=false) {
         VALUES(?,?,?) ON CONFLICT(service_id,starts_at) DO UPDATE SET capacity=excluded.capacity`,[service.id,start,capacity]))],service.id);
     }
     const quantity=int(b.quantity,1,100);
+    const participants=b.participants??[];
+    if(!Array.isArray(participants)||participants.length>quantity||
+      participants.some(name=>typeof name!=='string'||!name.trim()||name.trim().length>100)||
+      (participants.length && !['tour','entry'].includes(service.kind))){
+      fail('Revisa la lista de participantes');
+    }
     const total=int(b.totalCents,0,30000000000);
     if(dates[0]<(service.kind==='room'?new Date().toISOString().slice(0,10):new Date().toISOString()))fail('Elige una fecha vigente');
     const id=crypto.randomUUID();
-    const ops=[core(`EXISTS(SELECT 1 FROM conecta_services s JOIN conecta_entities e ON e.id=s.entity_id
+    const ops=[...(counter?[core('EXISTS(SELECT 1 FROM conecta_entities e WHERE e.id=? AND '+operates+')',[service.entity_id,user.id])]:[]),
+      core(`EXISTS(SELECT 1 FROM conecta_services s JOIN conecta_entities e ON e.id=s.entity_id
       WHERE s.id=? AND s.state='active' AND e.state='published' AND s.price_cents*?*?=?)`,[service.id,quantity,dates.length,total]),
-      run('INSERT INTO conecta_bookings(id,service_id,traveler_id,quantity,total_cents) VALUES(?,?,?,?,?)',[id,service.id,user.id,quantity,total])];
+      run('INSERT INTO conecta_bookings(id,service_id,traveler_id,quantity,total_cents,channel,participants) VALUES(?,?,?,?,?,?,?)',[id,service.id,user.id,quantity,total,counter?'counter':'marketplace',JSON.stringify(participants.map(name=>name.trim()))])];
     for(const start of dates)ops.push(core('EXISTS(SELECT 1 FROM conecta_slots WHERE service_id=? AND starts_at=? AND capacity-reserved>=?)',[service.id,start,quantity]),
       run('INSERT INTO conecta_booking_slots(booking_id,service_id,starts_at) VALUES(?,?,?)',[id,service.id,start]));
     return save(ops,id);
   }
-  if(path==='transition'){
+  if(path==='admit'){
+    const pass=typeof b.pass==='string'&&/^RUTASEC-CONECTA:([a-f0-9-]{36})$/i.exec(b.pass.trim());
+    if(!pass||typeof b.entityId!=='string')fail('Pase de Conecta no válido');
+    b.id=pass[1];
+    b.state='checked_in';
+  }
+  if(path==='transition'||path==='admit'){
     const booking=await get(bookingSQL+' WHERE b.id=?',[b.id||'']);
     if(!booking)fail('Reserva no disponible',404);
+    const requiresPass=['tour','entry'].includes(booking.service_kind);
+    if(path!=='admit'&&requiresPass&&b.state==='checked_in')fail('Valida el pase de la actividad para registrar la entrada',409);
+    if(path==='admit'){
+      const place=await get('SELECT entity_id FROM conecta_services WHERE id=?',[booking.service_id]);
+      if(place.entity_id!==b.entityId||!requiresPass)fail('Pase no válido para esta actividad',403);
+    }
     const transitions={cancelled:'confirmed',checked_in:'confirmed',completed:'checked_in'};
     const from=transitions[b.state];
     if(!from)fail('Estado no válido');
     const canOperate = "EXISTS(SELECT 1 FROM organization_capabilities WHERE operator_id=? AND user_id=? AND capability IN ('*',?))";
     const grant=[booking.operator_id,user.id,'conecta.'+booking.entity_kind+'.operate'];
     const managed=await get('SELECT '+canOperate+' AS allowed',grant);
-    if(!managed.allowed && !(booking.traveler_id===user.id&&b.state==='cancelled'))fail('Sin acceso a esta reserva',403);
+    if(!managed.allowed && !(booking.channel==='marketplace'&&booking.traveler_id===user.id&&b.state==='cancelled'))fail('Sin acceso a esta reserva',403);
     const scope=managed.allowed ? core(canOperate,grant)
       : core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND traveler_id=?)',[booking.id,user.id]);
     const ops=[scope,core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND state=?)',[booking.id,from])];
+    if(path==='admit')ops.push(core(`EXISTS(SELECT 1 FROM conecta_booking_slots
+      WHERE booking_id=? AND abs(unixepoch(starts_at)-unixepoch('now'))<=7200)`,[booking.id]));
+    if(booking.service_kind==='table' && b.state==='completed')ops.push(core("NOT EXISTS(SELECT 1 FROM conecta_orders WHERE booking_id=? AND state<>'closed')",[booking.id]));
     if(booking.service_kind==='room' && b.state==='checked_in'){
       ops.push(core("(SELECT count(*) FROM conecta_rooms WHERE service_id=? AND state='ready')>=?",[booking.service_id,booking.quantity]));
       ops.push(run(`INSERT INTO conecta_stays(booking_id,room_id) SELECT ?,id FROM conecta_rooms

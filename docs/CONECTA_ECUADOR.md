@@ -36,3 +36,13 @@ La reanudación conserva las guardas del transporte 0058 y recupera 0056/0057 pa
 La migración 0059 introduce mesas, platos de menú y guías asociados a fichas. Administración central y titulares pueden registrar recursos. El personal autorizado por actividad puede consultarlos. Las pruebas dirigidas verifican creación central, segregación por categoría, duplicados y acceso ajeno. Todavía faltan comandas, asignación operativa de mesas y guías, participantes y el circuito de paquetes.
 
 El itinerario presenta reservas de Conecta, boletos y servicios privados personalizados confirmados en orden cronológico, consultando las API existentes con la sesión del viajero. Usa la primera página de cada fuente. Compilación y sintaxis comprobadas localmente; queda pendiente validar la navegación en navegador y publicar el incremento.
+
+## Bloque 2 · Gastronomía, agencias y atractivos
+
+Migración 0062 y paneles de ficha. El menú de un restaurante publicado es visible para el pasajero. La venta de mostrador y el marketplace reservan el mismo cupo de D1. Recepción vincula la reserva con una mesa y abre una comanda con cantidades, precios y descripciones guardados. Cocina, servicio y cierre avanzan por revisión. Una mesa admite una sola comanda activa y el cierre finaliza la reserva. La venta de mostrador queda en la agenda de la empresa.
+
+Las agencias consultan salidas, cupos y participantes de sus reservas. Pueden asignar o cambiar guía con control de concurrencia y conflicto de horario. Las reservas de tours y atractivos emiten un pase QR de grupo. El operador autorizado lo valida una sola vez en la ficha correspondiente, dentro de las dos horas antes o después del inicio. La pantalla permite cámara con el lector reutilizado de transporte y código manual. Cámara física pendiente de aceptación.
+
+Las comandas, sus vínculos de reserva, mesa y platos, sus estados y las asignaciones de guía con vigencia se publican en el espacio privado de Entity. El canal de venta y los nombres de participantes se mantienen en D1. El precio histórico de cada línea queda asociado a la comanda y se conserva fuera del grafo.
+
+Verificación local con identidades, datos y pagos de prueba. La suite dirigida comprueba la carrera de último cupo, aislamiento, transición de comanda, venta directa, asignación y reemplazo de guía, rechazo de pase ajeno y validación única. D1 publica a Entity Core real y el grafo devuelve las relaciones operativas. Chromium comprueba la ficha y la comanda a 390 px. La configuración pública de Entity sigue separada del entorno temporal.

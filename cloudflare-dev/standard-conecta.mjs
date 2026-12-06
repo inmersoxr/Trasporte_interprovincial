@@ -16,7 +16,7 @@ export async function conecta(request, env, c) {
   const central = url.pathname.startsWith('/api/platform/');
   const isGet = request.method === 'GET';
   const slug = url.searchParams.get('slug');
-  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources'].includes(path)) return inventory(request,env,c,path,central);
+  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit'].includes(path)) return inventory(request,env,c,path,central);
   const fail = (message, status) => { throw failure(message, status); };
   if (!central && isGet && path === 'directory') {
     if (slug) {

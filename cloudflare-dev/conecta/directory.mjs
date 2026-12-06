@@ -21,10 +21,11 @@ async function api(path, body) {
 }
 function form(parent, controls, label, submit) {
   const f = el('form');
-  for (const [name,title,options,value] of controls) {
+  for (const [name,title,options,value,inputType] of controls) {
     const l = el('label',title);
     const input = el(Array.isArray(options) ? 'select' : options || 'input');
     input.name = name;
+    if(inputType)input.type=inputType;
     if (Array.isArray(options)) for (const [key,text] of options) input.add(new Option(text,key));
     if (value !== undefined) input.value=value;
     l.append(input);
@@ -90,14 +91,21 @@ async function listing(container, after='') {
 }
 const money=cents=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(cents/100);
 const states={confirmed:'Confirmada',cancelled:'Cancelada',checked_in:'En atención',completed:'Completada'};
-const dateFields=[['start','Inicio (fecha de entrada o fecha/hora ISO UTC)'],['end','Salida (alojamiento)']];
-async function bookingList(parent, path) {
+const dateFields=kind=>kind==='room'?
+  [['start','Entrada','input',undefined,'date'],['end','Salida','input',undefined,'date']]:
+  [['start','Fecha y hora de Ecuador continental','input',undefined,'datetime-local']];
+const scheduleFormat=new Intl.DateTimeFormat('es-EC',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Guayaquil'});
+function schedule(value){
+  if(!value||value.length===10)return value||'';
+  return scheduleFormat.format(new Date(value));
+}
+async function bookingList(parent,path,entity) {
   const section=el('details');
   section.append(el('summary',path==='agenda'?'Agenda de mi empresa':'Mi itinerario'));
   const list=el('section');
   section.append(list);
   async function refresh(){
-    const {items}=await api(path);
+    const {items}=await api(path+(entity?"?"+new URLSearchParams({entity:entity.id}):""));
     list.replaceChildren();
     const timeline=[];
     if(path==='itinerary'){
@@ -125,8 +133,19 @@ async function bookingList(parent, path) {
     }
     for(const b of items){
       const article=el('article');
-      article.append(el('h3',b.establishment+' · '+b.service),el('p',states[b.state]+' · '+b.starts_at+' · '+money(b.total_cents)));
-      const actions=b.state==='confirmed'?(path==='agenda'?[['checked_in','Registrar entrada'],['cancelled','Cancelar']]:[['cancelled','Cancelar']]):b.state==='checked_in'&&path==='agenda'?[['completed','Registrar salida']]:[];
+      article.append(el('h3',b.establishment+' · '+b.service),el('p',states[b.state]+' · '+schedule(b.starts_at)+' · '+money(b.total_cents)));
+      if(['tour','entry'].includes(b.service_kind)){
+        const participants=JSON.parse(b.participants||'[]');
+        if(participants.length)article.append(el('p',participants.join(', ')));
+        if(b.state==='confirmed'&&(path==='itinerary'||b.channel==='counter')){
+          const code='RUTASEC-CONECTA:'+b.id,panel=el('details'),qr=el('div');
+          panel.append(el('summary','Pase de entrada'),qr,el('p',code));
+          if(window.QRCode)new window.QRCode(qr,{text:code,width:144,height:144});
+          article.append(panel);
+        }
+      }
+      const admits=['tour','entry'].includes(b.service_kind);
+      const actions=b.state==='confirmed'?(path==='agenda'&&!admits?[['checked_in','Registrar entrada'],['cancelled','Cancelar']]:[['cancelled','Cancelar']]):b.state==='checked_in'&&path==='agenda'&&b.service_kind!=='table'?[['completed','Registrar salida']]:[];
       for(const [state,label] of actions)article.append(button(label,async()=>{
         await api('transition',{id:b.id,state,requestId:crypto.randomUUID()});
         await refresh();
@@ -179,9 +198,121 @@ async function resourceList(parent,entity,managed){
   });
   parent.append(section);
 }
+const orderStates={kitchen:'En cocina',ready:'Lista',served:'Servida',closed:'Cerrada'};
+const orderActions={kitchen:['ready','Marcar lista'],ready:['served','Servir'],served:['closed','Cerrar comanda']};
+const participantsField=[['participants','Participantes, uno por línea (opcional)','textarea']];
+function participantNames(value){return String(value||'').split(/\r?\n/).map(name=>name.trim()).filter(Boolean);}
+
+function serviceBoard(parent,entity){
+  const panel=el('details'),body=el('section'),restaurant=entity.kind==='restaurant';
+  const entityQuery='?'+new URLSearchParams({entity:entity.id});
+  panel.append(el('summary',restaurant?'Comandas y servicio':'Operación de actividades'),
+    button('Actualizar operación',()=>refresh()));
+  let scanner;
+  if(!restaurant){
+    const admission=el('section');
+    const validate=async (pass,requestId=crypto.randomUUID())=>{
+      await api('admit',{pass,requestId,entityId:entity.id});
+      status.textContent='Entrada registrada.';
+      await refresh();
+    };
+    form(admission,[['pass','Código del pase']],'Validar entrada',data=>validate(data.pass,data.requestId));
+    const video=el('video'),cameraStatus=el('p'),stop=el('button','Cerrar cámara');
+    video.hidden=true;
+    stop.type='button';
+    stop.hidden=true;
+    const start=el('button','Escanear pase');
+    start.type='button';
+    // The scanner controls the start button while the camera is active.
+    start.onclick=async()=>{
+      start.disabled=true;
+      try{
+        const {cameraScanner}=await import('../standard/scanner.mjs');
+        if(!panel.open){start.disabled=false;return;}
+        scanner??=cameraScanner({video,state:cameraStatus,startButton:start,stopButton:stop,onCode:async code=>{
+          try{await validate(code);cameraStatus.textContent='Entrada registrada.';}
+          catch(error){cameraStatus.textContent=error.message;}
+        }});
+        await scanner.start();
+      }catch(error){cameraStatus.textContent=error.message;start.disabled=false;}
+    };
+    admission.append(start,stop,video,cameraStatus);
+    panel.append(admission);
+  }
+  panel.append(body);
+  async function refresh(){
+    const agenda=await api('agenda'+entityQuery);
+    body.replaceChildren();
+    if(!restaurant){
+      if(entity.kind==='agency'){
+        const [{items:departures},{items:resources}]=await Promise.all([api('tour-departures'+entityQuery),api('resources'+entityQuery)]);
+        const guides=resources.filter(r=>r.kind==='guide').map(r=>[r.id,r.label]);
+        for(const dep of departures){
+          const card=el('article');
+          card.append(el('h3',dep.name),el('p',schedule(dep.starts_at)+' · '+dep.reserved+' de '+dep.capacity+' plazas'));
+          if(dep.guide)card.append(el('p','Guía · '+dep.guide));
+          if(guides.length)form(card,[['guideId','Guía',guides,dep.guide_id||undefined]],dep.guide?'Cambiar guía':'Asignar guía',async data=>{
+            await api('tour-guide',{...data,serviceId:dep.service_id,startsAt:dep.starts_at,expectedGuideId:dep.guide_id});
+            await refresh();
+          });
+          for(const booking of agenda.items.filter(b=>b.service_id===dep.service_id&&b.starts_at===dep.starts_at&&b.state!=='cancelled')){
+            const participants=JSON.parse(booking.participants||'[]');
+            card.append(el('p',booking.quantity+' participantes · '+states[booking.state]+(participants.length?' · '+participants.join(', '):'')));
+          }
+          body.append(card);
+        }
+        if(!departures.length)body.append(el('p','Todavía no hay salidas.'));
+      }
+      return;
+    }
+    const [{items:orders},{items:resources}]=await Promise.all([api('orders'+entityQuery),api('resources'+entityQuery)]);
+    const served=new Set(orders.map(o=>o.booking_id)),busy=new Set(orders.filter(o=>o.state!=='closed').map(o=>o.table_id));
+    const tables=resources.filter(r=>r.kind==='table'&&!busy.has(r.id)).map(r=>[r.id,r.label]);
+    const menu=resources.filter(r=>r.kind==='menu_item');
+    const bookings=agenda.items.filter(b=>!served.has(b.id)&&['confirmed','checked_in'].includes(b.state))
+      .map(b=>[b.id,b.service+' · '+schedule(b.starts_at)+' · '+b.quantity+' plazas']);
+    if(tables.length&&menu.length&&bookings.length){
+      body.append(el('h3','Nueva comanda'));
+      form(body,[['bookingId','Reserva',bookings],['tableId','Mesa',tables],...menu.map(item=>['dish-'+item.id,item.label+' · '+money(item.price_cents),'input','0'])],
+        'Enviar a cocina',async data=>{
+          const items=menu.map(item=>({id:item.id,quantity:Number(data['dish-'+item.id])})).filter(item=>item.quantity!==0);
+          await api('order',{bookingId:data.bookingId,tableId:data.tableId,items,requestId:data.requestId});
+          await refresh();
+        });
+    }else if(!orders.length)body.append(el('p','Registra una mesa, un plato y una reserva para abrir una comanda.'));
+    for(const order of orders){
+      const card=el('article'),lines=el('ul');
+      card.append(el('h3',order.table_label),el('p',orderStates[order.state]),lines,el('p','Total de la comanda · '+money(order.total_cents)));
+      for(const line of order.lines)lines.append(el('li',line.quantity+' × '+line.label));
+      if(orderActions[order.state]){
+        const [state,label]=orderActions[order.state];
+        const requestId=crypto.randomUUID();
+        card.append(button(label,async()=>{
+          await api('order-status',{id:order.id,state,revision:order.revision,requestId});
+          await refresh();
+        }));
+      }
+      body.append(card);
+    }
+  }
+  panel.addEventListener('toggle',()=>{
+    if(panel.open)refresh().catch(error=>body.replaceChildren(el('p',error.message)));
+    else scanner?.stop();
+  });
+  parent.append(panel);
+}
 async function services(parent,entity,managed,canOperate=managed){
   const {items,slots}=await api('services?'+new URLSearchParams({entity:entity.id}));
   if(canOperate&&['restaurant','agency'].includes(entity.kind))await resourceList(parent,entity,managed);
+  if(!central&&entity.kind==='restaurant'){
+    const {items:menu}=await api('menu?'+new URLSearchParams({entity:entity.id}));
+    if(menu.length){
+      const section=el('section'),list=el('ul');
+      list.append(...menu.map(item=>el('li',item.label+' · '+money(item.price_cents))));
+      section.append(el('h2','Menú'),list);
+      parent.append(section);
+    }
+  }
   if(!items.length&&!managed)return;
   const section=el('section');
   section.append(el('h2','Servicios'));
@@ -199,26 +330,36 @@ async function services(parent,entity,managed,canOperate=managed){
     const dates=serviceSlots.filter(slot=>slot.available>0);
     if(central&&serviceSlots.length){
       const inventory=el('ul');
-      for (const slot of serviceSlots.slice(0,8))inventory.append(el('li',slot.starts_at+' · '+(slot.available===0?'Agotado':slot.available+' disponibles')+' · '+slot.reserved+' de '+slot.capacity+' reservados'));
+      for (const slot of serviceSlots.slice(0,8))inventory.append(el('li',schedule(slot.starts_at)+' · '+(slot.available===0?'Agotado':slot.available+' disponibles')+' · '+slot.reserved+' de '+slot.capacity+' reservados'));
       card.append(inventory);
     }
-    if(dates.length)card.append(el('p','Próxima disponibilidad: '+dates.slice(0,4).map(slot=>slot.starts_at+' ('+slot.available+')').join(', ')));
+    if(dates.length)card.append(el('p','Próxima disponibilidad: '+dates.slice(0,4).map(slot=>schedule(slot.starts_at)+' ('+slot.available+')').join(', ')));
     if(managed){
-      form(card,[...dateFields,['capacity','Capacidad por noche o turno']],'Guardar disponibilidad',async data=>{
-        await api('slot',{...data,serviceId:item.id,capacity:Number(data.capacity)});
+      form(card,[...dateFields(item.kind),['capacity','Capacidad por noche o turno']],'Guardar disponibilidad',async data=>{
+        if(!data.start)throw Error('Elige la fecha de disponibilidad.');
+        const start=item.kind==='room'?data.start:new Date(data.start+'-05:00').toISOString();
+        await api('slot',{...data,start,serviceId:item.id,capacity:Number(data.capacity)});
         await render();
       });
     }
     if(dates.length){
-      const available=dates.map(slot=>[slot.starts_at,slot.starts_at+' · '+slot.available+' disponibles']);
+      const available=dates.map(slot=>[slot.starts_at,schedule(slot.starts_at)+' · '+slot.available+' disponibles']);
       const when=[['start',item.kind==='room'?'Entrada':'Horario',available],...(item.kind==='room'?[['end','Salida (AAAA-MM-DD)']]:[])];
-      form(card,[...when,['quantity',item.kind==='room'?'Habitaciones':'Plazas','input','1']],'Confirmar reserva con pago simulado',async data=>{
+      const fields=[...when,['quantity',item.kind==='room'?'Habitaciones':'Plazas','input','1'],...(['tour','entry'].includes(item.kind)?participantsField:[])];
+      const submit=channel=>async data=>{
         const length=item.kind==='room'?(Date.parse(data.end)-Date.parse(data.start))/86400000:1;
         if(!Number.isInteger(length)||length<1||length>30)throw Error('Revisa la duración de la reserva.');
-        await api('booking',{...data,serviceId:item.id,quantity:Number(data.quantity),totalCents:length*item.price_cents*Number(data.quantity)});
-        status.textContent='Reserva confirmada. Puedes verla en Mis reservas.';
+        await api(channel,{...data,participants:participantNames(data.participants),serviceId:item.id,quantity:Number(data.quantity),totalCents:length*item.price_cents*Number(data.quantity)});
         await render();
-      });
+        status.textContent=channel==='booking'?'Reserva confirmada. Puedes verla en Mis reservas.':'Venta simulada registrada en la agenda.';
+      };
+      if(!central)form(card,fields,'Confirmar reserva con pago simulado',submit('booking'));
+      if(!central&&canOperate&&item.kind!=='room'){
+        const desk=el('details');
+        desk.append(el('summary','Venta de mostrador'));
+        form(desk,fields,'Registrar venta simulada',submit('counter-booking'));
+        card.append(desk);
+      }
     }
     section.append(card);
   }
@@ -287,8 +428,9 @@ async function render() {
         claim.append(el('p','Entra con una cuenta titular de una empresa de RutasEC para enviar una solicitud.'));
       }
       root.append(claim);
+      if(profile?.serviceAccess&&['restaurant','agency','attraction'].includes(entity.kind))serviceBoard(root,entity);
       await services(root,entity,!!profile?.profile,!!profile?.serviceAccess);
-      if(profile?.serviceAccess)await bookingList(root,'agenda');
+      if(profile?.serviceAccess)await bookingList(root,'agenda',entity);
     }
     return;
   }

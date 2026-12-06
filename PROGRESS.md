@@ -1,3 +1,7 @@
+# Conecta · Bloque 2 de turismo
+
+Operación de gastronomía, agencias y atractivos en el flujo del V2. Migración 0062, inventario compartido, ciclo de comanda, guía y pase, contexto privado en Entity. [Implementación y evidencia](docs/CONECTA_ECUADOR.md).
+
 # Entity en CONECTA · integración contextual verificada
 
 Core, Scorpio y PostGIS ejecutados juntos en entorno temporal. Directorio y operación por espacios separados, sincronización transaccional, lectura de Núcleo y aceptación software de Baños y Manta. [Evidencia](docs/PROPUESTA_INTEGRACION_ENTITY.md).
