@@ -475,6 +475,11 @@ Cierre08.09 VALIDADA(software): Fuente faecc73eaf4ab982fc9be8869f7c9e7486d6985f 
 Por autorización directa del propietario: docs/EXECUTION_BATCHES.md agrupa las76tareas restantes sin eliminar las171ni GROUND. Las dependencias de fase son técnicas para el software;08.17y aceptación física/externa pendientes no bloquean desarrollar/probar/publicar B1–B5. Conservar aceptación integral pendiente y criterios originales. No repetir ciclos completos por casilla.
 
 
-## Siguiente etapa planificada — Premium Inteligente y piloto empresarial en Cuenca (2026-12-06)
+## Secuencia vigente de las próximas etapas — 2026-12-06
 
-[Especificación de la siguiente etapa](docs/NEXT_STAGE_PREMIUM_INTELIGENTE_PILOTO_CUENCA.md). Estado: PLANIFICADA / NO INICIAR AHORA. Ejecutar después del cierre funcional y expansión territorial vigentes. Incluye una subfase obligatoria de auditoría, rediseño y validación UX/UI de la aplicación real, Premium inteligente, Super Premium, Núcleo/Entity, informes diarios y automatización empresarial, validación de los tres planes y piloto real en Cuenca. La aceptación funcional no sustituye la aceptación de experiencia e interfaz. No altera prioridades actuales ni acredita implementación.
+1. Cierre funcional y siete territorios: VALIDADO en desarrollo, c7890d2. Conservar evidencia y dependencias externas pendientes.
+2. **Siguiente etapa: Premium y Super Premium.** [Directriz de ejecución](docs/NEXT_STAGE_PREMIUM_INTELIGENTE_PILOTO_CUENCA.md). Perfeccionar prestaciones y enriquecer solo las brechas del modelo del mundo empresarial existente; ampliar capacidades de Núcleo, informes diarios, alertas y automatización. Reutilizar integración y pruebas ya validadas. No repetir auditorías generales ni reconstruir módulos. Pruebas dirigidas a cambios y CI exigido.
+3. **Fase posterior independiente: UX/UI.** [Observaciones del propietario](docs/NEXT_STAGE_INTERFAZ.md). No ejecutar junto con Premium/Super Premium ni sin instrucción del propietario.
+4. **Hito posterior: piloto real en Cuenca.** [Plan del piloto](docs/PILOTO_EMPRESARIAL_CUENCA.md). No confundir pruebas de software con aceptación física y comercial.
+
+Esta secuencia sustituye la planificación anterior que mezclaba las fases. No acredita implementación ni modifica código o despliegues.
