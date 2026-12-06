@@ -1,3 +1,4 @@
+import {renderDestinationRecommendations} from './destination-recommendations.mjs';
 import {standardCan} from '../company/access.mjs';
 import {hasAccess,signInFor} from '../account/session.mjs';
 import {api,status} from './app.mjs';
@@ -21,7 +22,10 @@ export async function loadPrivate(){
    catch(e){status(e.message);button.disabled=false;}
   };
   for(const r of requests)if(r.booking&&r.booking.status!=='cancelled'){
-   const target=document.querySelector(`[data-custom-booking="${r.booking.id}"]`),qr=document.createElement('div');qr.className='qr';target.append(qr);
+   const target=document.querySelector(`[data-custom-booking="${r.booking.id}"]`),qr=document.createElement('div');qr.className='qr';
+   const recommendations=renderDestinationRecommendations(r.booking);
+   if(recommendations)target.append(recommendations);
+   target.append(qr);
    if(!r.booking.boarded_at)new window.QRCode(qr,{text:'RUTASEC-CUSTOM:'+r.booking.id+':0',width:180,height:180});else{qr.className='';qr.textContent='GRUPO EMBARCADO · QR utilizado';}
    if(r.booking.status==='completed'){const rating=document.createElement('a');rating.href='/miniapp/?'+new URLSearchParams({operator:r.booking.operator_id,tab:'reviews'});rating.textContent='Valorar este viaje completado';rating.className='rating-invitation';target.append(rating);}
    if(r.booking.liveId){const link=document.createElement('a');link.href='#track/'+r.booking.liveId;link.textContent='Estado del servicio del grupo';target.append(link);}

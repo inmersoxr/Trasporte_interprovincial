@@ -1,3 +1,4 @@
+import {mountHomeAds} from './home-ads.mjs';
 import {hasAccess,signInFor} from '../account/session.mjs';
 import {navIcon} from '../company/navigation-icons.mjs';
 import {vehicleTypes} from './transport.mjs';
@@ -14,8 +15,10 @@ export function mountSearch(section,search){
   destinations.className='conecta-destinations';
   destinations.setAttribute('aria-label','Destinos en CONECTA');
   hero.append(destinations);
+  const campaignRequest=fetch('/standard-api/api/conecta/campaigns').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));
+  mountHomeAds(document.querySelector('.standard-shell > header'),campaignRequest);
   async function showDestinationPromotions(){
-    const campaigns=await fetch('/standard-api/api/conecta/campaigns').then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));
+    const campaigns=await campaignRequest;
     const links=new Map();
     for(const campaign of campaigns.items.filter(p=>p.kind==='city').slice(0,4)){
       links.set(campaign.slug,campaign.title);

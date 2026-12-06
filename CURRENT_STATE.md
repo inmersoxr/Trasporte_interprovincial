@@ -19,3 +19,7 @@ Core temporal confirmó las siete fichas vinculadas por piloto y el buzón opera
 ## Transporte y aceptación externa
 
 Se conserva el endurecimiento de transportes de `d25fc4d` y la aprobación de sus regresiones. El piloto físico de vehículos, cámara y personal, la verificación de titulares y la integración de servicios externos se registran en los criterios separados. [Auditoría](docs/TRANSPORT_SECURITY_AUDIT.md) · [Aceptación](docs/FINAL_ACCEPTANCE.md).
+
+## Auditoría integral, publicidad y boleto
+
+Auditoría trazada a los acuerdos, 12 fases V2, 171 tareas y Ground. Se agregó el panel central de anuncios con enlace directo y la recomendación automática del destino en el boleto. Ver [dictamen y evidencias](docs/CONECTA_AUDITORIA_INTEGRAL.md). La aceptación de campo, las brechas de paridad y los servicios externos conservan seguimiento separado.

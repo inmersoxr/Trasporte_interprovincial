@@ -1,3 +1,4 @@
+import {optionalDestinationContext} from './standard-conecta-destinations.mjs';
 import {pageCursor,nextPage,cursorClause} from './standard-pagination.mjs';
 // Competitive private market: offers never reserve a vehicle. Selection does.
 import {enrolled,pickupAvailable} from './standard-custom-settings.mjs';
@@ -19,8 +20,14 @@ export async function handleMarket(request,env,core){
    const offers=await rows(db,`SELECT f.*,o.display_name AS operatorName,v.model AS vehicle,v.capacity,v.type AS vehicleType,(SELECT COUNT(*) FROM standard_reviews z WHERE z.operator_id=f.operator_id AND z.status='visible') AS ratingCount,(SELECT AVG(rating) FROM standard_reviews z WHERE z.operator_id=f.operator_id AND z.status='visible') AS ratingAverage FROM standard_private_offers f
     JOIN private_requests r ON r.id=f.request_id JOIN operators o ON o.id=f.operator_id JOIN vehicles v ON v.id=f.vehicle_id WHERE r.customer_id=? AND r.id IN(SELECT value FROM json_each(?)) ORDER BY f.created_at,f.id`,[user.id,requestIds]);
    const bookings=await rows(db,'SELECT c.*,t.id AS liveId FROM standard_custom_bookings c LEFT JOIN standard_tracking t ON t.custom_booking_id=c.id WHERE c.customer_id=? AND c.request_id IN(SELECT value FROM json_each(?))',[user.id,requestIds]);
-   return {nextCursor:cursor,requests:requests.map(r=>({...r,offers:offers.filter(o=>o.request_id===r.id),booking:bookings.find(b=>b.request_id===r.id)||null,
-    expired:r.expires_at<=now,simulated:true})),notifications:'in-app demo',selection:'customer-choice'};
+   const detailed=await Promise.all(requests.map(async r=>{
+    const booking=bookings.find(b=>b.request_id===r.id);
+    const context=booking&&['confirmed','running','completed'].includes(booking.status)
+      ?await optionalDestinationContext(db,rows,r.destination,booking.service_at,user.id):{};
+    return {...r,offers:offers.filter(o=>o.request_id===r.id),booking:booking?{...booking,...context}:null,
+      expired:r.expires_at<=now,simulated:true};
+   }));
+   return {nextCursor:cursor,requests:detailed,notifications:'in-app demo',selection:'customer-choice'};
   }
   if(path==='/api/private-market'){
    const op=new URL(request.url).searchParams.get('operatorId');if(op){if(!/^[0-9a-f-]{36}$/i.test(op))throw failure('Operadora no válida');await owner(db,user.id,op);}

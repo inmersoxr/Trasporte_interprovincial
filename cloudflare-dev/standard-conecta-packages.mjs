@@ -12,8 +12,8 @@ export async function packages(request,env,c,path){
   const db=env.DB,url=new URL(request.url),run=(sql,args=[])=>stmt(db,sql,args),get=(sql,args=[])=>run(sql,args).first();
   if(request.method==='GET'&&path==='packages'){
     const items=await rows(db,`SELECT ${publicColumns} FROM conecta_packages p JOIN conecta_entities e ON e.id=p.agency_id
-      WHERE p.state='published' AND e.state='published' AND (?='' OR e.id=?) ORDER BY p.name,p.id LIMIT 100`,
-      [url.searchParams.get('agency')||'',url.searchParams.get('agency')||'']);
+      WHERE p.state='published' AND e.state='published' AND (?='' OR e.id=?) AND (?='' OR p.id=?) ORDER BY p.name,p.id LIMIT 100`,
+      [url.searchParams.get('agency')||'',url.searchParams.get('agency')||'',url.searchParams.get('package')||'',url.searchParams.get('package')||'']);
     return {items};
   }
   if(request.method==='GET'&&path==='package-services'){

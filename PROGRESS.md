@@ -1,3 +1,7 @@
+## CONECTA · Auditoría integral y contexto del boleto · 6 de diciembre de 2026
+
+Auditoría de alcance, entregas, pendientes y evidencia. Nuevo panel central de publicidad de portada y recomendaciones del destino en el boleto. [Informe](docs/CONECTA_AUDITORIA_INTEGRAL.md).
+
 ## CONECTA · Pilotos y cambio de fecha · 6 de diciembre de 2026
 
 Catálogos ficticios de Baños y Manta y recorrido de cambio de fecha con inventario atómico. Proyecto dedicado para la interfaz de Cloudflare Pages. Ver [alcance y validación](docs/CONECTA_ECUADOR.md).

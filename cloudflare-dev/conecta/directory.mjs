@@ -75,6 +75,36 @@ function importItems(value, mapping) {
     return Object.fromEntries(columns.map(key=>[key,cells[headers.indexOf(names[key]||key)]||'']));
   });
 }
+function homeAds(parent){
+  const panel=el('details'),body=el('div');
+  panel.append(el('summary','Publicidad de la portada'),body);
+  async function refresh(){
+    const {items}=await api('home-ads');
+    body.replaceChildren();
+    const editor=(container,ad={})=>{
+      const states=[['draft','Borrador'],['published','Publicado'],['archived','Retirado']];
+      form(container,[
+        ['title','Título del anuncio','input',ad.title],['actionLabel','Texto del enlace','input',ad.action_label||'Ver oferta'],
+        ['targetKind','Tipo de destino',[['place','Ficha'],['package','Paquete'],['url','Enlace']],ad.target_kind||'place'],
+        ['targetValue','Identificador de ficha, ID de paquete o URL HTTPS','input',ad.target_value],
+        ['imageUrl','Imagen opcional (ruta de assets o URL HTTPS)','input',ad.image_url],
+        ['startsOn','Visible desde (opcional)','input',ad.starts_on||'','date'],['endsOn','Visible hasta (opcional)','input',ad.ends_on||'','date'],
+        ['priority','Prioridad de 0 a 100','input',ad.priority??50,'number'],['state','Estado',states,ad.state||'draft']
+      ],ad.id?'Actualizar anuncio':'Guardar anuncio',async data=>{
+        await api('home-ads',{...data,id:ad.id,revision:ad.revision,priority:Number(data.priority)});
+        await refresh();status.textContent='Anuncio guardado.';
+      });
+    };
+    const create=el('details');create.append(el('summary','Crear anuncio'));editor(create);body.append(create);
+    for(const ad of items){
+      const card=el('details');
+      card.append(el('summary',ad.title+' · '+({draft:'Borrador',published:'Publicado',archived:'Retirado'})[ad.state]));
+      editor(card,ad);body.append(card);
+    }
+  }
+  panel.addEventListener('toggle',()=>{if(panel.open)refresh().catch(error=>body.replaceChildren(el('p',error.message)));});
+  parent.append(panel);
+}
 async function promotions(parent,entity) {
   const {items}=await api('campaigns'+(entity?'?'+new URLSearchParams({entity:entity.id}):''));
   if(!items.length)return;
@@ -665,11 +695,14 @@ async function circuitGuide(parent){
 }
 function packagePanel(parent,agency,manage){
   const panel=el('details'),body=el('section');
+  const targeted=agency?null:query.get('package');
+  panel.open=!!targeted;
   panel.append(el('summary',agency?'Paquetes de la agencia':'Planifica tu ruta y encuentra paquetes'),body);
   async function refresh(){
     const query=agency?'?'+new URLSearchParams({agency:agency.id}):'';
+    const publicQuery=targeted?'?'+new URLSearchParams({package:targeted}):query;
     const [{items:published},{items:slots},catalog,mine]=await Promise.all([
-      api('packages'+query),api('package-services'),fetch('/standard-api/api/catalog').then(res=>res.ok?res.json():{}).catch(()=>({})),
+      api('packages'+publicQuery),api('package-services'),fetch('/standard-api/api/catalog').then(res=>res.ok?res.json():{}).catch(()=>({})),
       (!agency||manage)?api('my-packages'+query).catch(()=>null):null
     ]);
     const trips=catalog.departures||[], choices=[
@@ -808,6 +841,7 @@ function packagePanel(parent,agency,manage){
         body.append(receipt);
       }
     }
+    if(targeted&&!published.length)body.append(el('p','Este paquete ya no está publicado.'));
     for(const pack of published){
       const article=el('article');
       article.append(el('h3',pack.name),el('p',(pack.operated_by_conecta?'Operado por CONECTA':pack.agency)+' · '+money(pack.price_cents)+' por viajero · '+pack.available+' cupos'));
@@ -851,6 +885,7 @@ async function render() {
     }
     root.append(queue);
     moderation(root);
+    homeAds(root);
   }
   if(!central){await bookingList(root,'itinerary');if(!slug){await promotions(root);circuitGuide(root);packagePanel(root);businessPanel(root);}}
   if(!central && slug) {

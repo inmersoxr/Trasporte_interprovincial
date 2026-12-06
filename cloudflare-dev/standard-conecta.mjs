@@ -1,3 +1,4 @@
+import {readHomeAds,saveHomeAd} from './standard-conecta-promotions.mjs';
 import {operatorCreation} from './standard-api.mjs';
 import {territory} from './standard-conecta-territory.mjs';
 import {packages} from './standard-conecta-packages.mjs';
@@ -19,6 +20,7 @@ export async function conecta(request, env, c) {
   const central = url.pathname.startsWith('/api/platform/');
   const isGet = request.method === 'GET';
   const slug = url.searchParams.get('slug');
+  if(!central&&isGet&&path==='home-ads')return readHomeAds(db,rows);
   if((central?['moderation','moderate','delegate-territory']:['territory','campaign','campaigns','review','reviews']).includes(path))
     return territory(request,env,c,path,central);
   if(!central&&['packages','my-packages','save-package','buy-package','cancel-package','quote-package','package-services'].includes(path))return packages(request,env,c,path);
@@ -44,6 +46,8 @@ export async function conecta(request, env, c) {
     JOIN memberships m ON m.operator_id=e.operator_id WHERE m.user_id=? AND m.role='owner' ORDER BY e.name LIMIT 100`,[user.id])};
   const admin = central && await get('SELECT role FROM platform_admins WHERE user_id=?', [user.id]);
   if (central && !admin) fail('Acceso de administración requerido',403);
+  if(central&&isGet&&path==='home-ads')return {items:await rows(db,
+    'SELECT * FROM conecta_home_ads ORDER BY updated_at DESC,id LIMIT 100',[])};
   if (central && isGet && path === 'directory') {
     const list = await rows(db,'SELECT * FROM conecta_entities WHERE slug>? ORDER BY slug LIMIT 51',[url.searchParams.get('after')||'']);
     return {items:list.slice(0,50),next:list.length>50?list[49].slug:null};
@@ -96,6 +100,7 @@ export async function conecta(request, env, c) {
       throw error;
     }
   }
+  if(central&&path==='home-ads')return saveHomeAd(db,c,user,body,commit);
   if(!central&&path==='onboard'){
     if(!['hotel','restaurant','agency','attraction','carrier','shop'].includes(body.kind))fail('Selecciona la actividad de tu empresa');
     const id=crypto.randomUUID(),operatorId=crypto.randomUUID(),values=fields({...body,source:'Alta de empresa'});

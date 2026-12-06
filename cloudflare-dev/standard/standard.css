@@ -77,3 +77,17 @@ html:has(.standard-shell:not(.is-operator)),body:has(.standard-shell:not(.is-ope
 .conecta-destinations{display:flex;flex-wrap:wrap;gap:.5rem;padding:.65rem 0}
 .conecta-destinations:empty{display:none}
 .conecta-destinations a{display:inline-block;padding:.45rem .75rem;border-radius:.5rem;color:inherit;border:1px solid currentColor}
+.standard-shell:not(.is-operator)>header:has(.home-ad-strip:not([hidden])){flex-wrap:wrap}
+.is-operator .home-ad-strip,.home-ad-strip[hidden]{display:none}
+.home-ad-strip{flex:1 1 230px;min-width:0;display:flex;align-items:stretch;border-radius:12px;background:#24231a;margin-inline-start:auto}
+.home-ad-strip a{flex:1;display:flex;gap:8px;align-items:center;min-width:0;padding:6px 8px;color:#ffe06a}
+.home-ad-strip a span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.home-ad-strip small{font-size:.7rem;color:#e8d694}
+.home-ad-strip img,.ticket-recommendations img{object-fit:cover;border-radius:7px;flex-shrink:0}
+.home-ad-strip button{padding:4px 12px;flex-shrink:0}
+.ticket-recommendations{margin:12px 0;padding:12px;background:#20272b;border-radius:12px}
+.ticket-recommendations h4{margin:0 0 8px}
+.ticket-recommendations ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;list-style:none;padding:0}
+.ticket-recommendations li a{display:flex;align-items:center;gap:8px;padding:6px;background:#141b20;border-radius:8px;text-decoration:none}
+.ticket-recommendations span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.ticket-recommendations small{color:#c2cbd0}

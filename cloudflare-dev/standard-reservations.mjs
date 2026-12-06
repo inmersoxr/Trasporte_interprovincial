@@ -1,3 +1,4 @@
+import {optionalDestinationContext} from './standard-conecta-destinations.mjs';
 import {tripSegment} from './standard-route-stops.mjs';
 import {createPrivate} from './standard-private.mjs';
 import {operatorScope} from './standard-catalog.mjs';
@@ -21,11 +22,9 @@ export async function handleReservations(request, env, core) {
     if (!b) throw failure('Boleto no encontrado',404);
     if ((b.customer_id!==user.id||b.sales_channel==='office') && !await stmt(db,"SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')",[user.id,b.operatorId]).first()) throw failure('Boleto privado',403);
     b.passengers=await rows(db,'SELECT position,name,seat_number AS seatNumber,boarded_at AS boardedAt FROM standard_passengers WHERE booking_id=? AND cancelled_at IS NULL ORDER BY position',[id]);
-    // Resolve the booked segment to a unique published city.
-    const destinations=b.status==='confirmed'&&b.sales_channel!=='office'?await rows(db,`SELECT slug,name FROM conecta_entities
-      WHERE kind='city' AND state='published' AND name=? ORDER BY id LIMIT 2`,[b.destination]):[];
-    const destinationPlace=destinations.length===1?destinations[0]:null;
-    return {...b,destinationPlace,simulated:true,paymentMethodLabel:({credit:'Tarjeta de crédito',debit:'Tarjeta de débito',transfer:'Transferencia bancaria'})[b.simulatedPaymentMethod]||'Pago',paymentLabel:b.paymentStatus==='refunded'?'Cancelación registrada':'Reserva confirmada',
+    const eligible=b.status==='confirmed'&&b.sales_channel!=='office'&&b.customer_id===user.id;
+    const context=eligible?await optionalDestinationContext(db,rows,b.destination,b.service_at,user.id):{destinationPlace:null,destinationRecommendations:[]};
+    return {...b,...context,simulated:true,paymentMethodLabel:({credit:'Tarjeta de crédito',debit:'Tarjeta de débito',transfer:'Transferencia bancaria'})[b.simulatedPaymentMethod]||'Pago',paymentLabel:b.paymentStatus==='refunded'?'Cancelación registrada':'Reserva confirmada',
       qrCodes:b.passengers.map(p=>`RUTASEC-STANDARD:${b.id}:${p.position}`)};
   }
   if(request.method==='GET'&&!fixed) {
