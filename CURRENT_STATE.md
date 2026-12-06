@@ -21,7 +21,7 @@ Configuración real de correo y Google ausente en la consulta pública. MFA, ver
 
 ## Conecta Ecuador · EN DESARROLLO
 
-Bloques 1 a 5 y criterios actualizados en [Conecta Ecuador](docs/CONECTA_ECUADOR.md). Se recuperaron los roles de servicio, el inventario de habitaciones y el circuito recepción, estancia, salida y limpieza. Se conservaron las guardas de transporte durante la resolución de conflictos. Pendientes el itinerario integrado de transporte, los espacios específicos de gastronomía y agencias, los productos turísticos propios y de agencia, GAD y la replicación integral en Baños y Manta.
+Bloques 1 a 5 y criterios actualizados en [Conecta Ecuador](docs/CONECTA_ECUADOR.md). Se recuperaron los roles de servicio, el inventario de habitaciones y el circuito recepción, estancia, salida y limpieza. Se conservaron las guardas de transporte durante la resolución de conflictos. El itinerario integrado, los espacios específicos, los paquetes de agencia y la promoción territorial se incorporaron por bloques con evidencia separada.
 
 Avance local adicional con 0059. Fichas de restaurante y agencia con inventario de recursos de mesa, menú y guías. El itinerario reúne reservas turísticas y de transporte por fecha. Cuatro pruebas dirigidas aprobadas y compilación local comprobada. Pendiente aceptación en navegador, flujo completo de gastronomía y agencias y despliegue.
 
@@ -34,3 +34,7 @@ Integración aprobada el 6 de diciembre. El esquema 0060 proyecta fichas públic
 El conjunto de pruebas corrió localmente con datos sintéticos. Los Workers publicados siguen usando su versión anterior mientras no se habilite un origen de Entity alcanzable y se configure el acceso de servicio. Los demás recorridos de negocio se detallan en [Conecta Ecuador](docs/CONECTA_ECUADOR.md) y la [matriz de paridad](docs/CONECTA_PARIDAD_V2.md).
 
 Bloque 2 · Comandas, mostrador y operación turística verificados en entorno temporal con 0062. Disponibilidad web y mostrador compartida, gestión de mesas y menú, cocina a cierre, guías versionados y pases por grupo con admisión única. Entity muestra las relaciones privadas de comanda y guía. [Evidencia](docs/CONECTA_ECUADOR.md). Los bloques posteriores, la cámara física y la publicación del Worker se registran por separado.
+
+## Turismo y territorio · EN PRUEBAS
+
+Migraciones 0063 y 0064, checkout conjunto y cancelación sobre los inventarios existentes. Itinerarios privados, paquetes de agencia con convenios y margen, identificación de paquetes propios por titularidad, alta empresarial, CSV, GAD, campañas y reseñas moderadas. Directorio y portada enlazan fichas publicadas. Pruebas dirigidas verifican cancelación, segregación, checkout de navegador y grafo de paquetes en Entity Core real. Baños y Manta verificados con cuentas distintas; Manta incluye paquete gastronómico y turístico. [Alcance y resultados](docs/CONECTA_ECUADOR.md). El origen temporal de Entity vive fuera del Worker remoto y no está habilitado para recibir llamadas desde éste.

@@ -1,8 +1,19 @@
 [
-  {"slug":"banos","kind":"city","name":"Baños de Agua Santa","description":"Explora cascadas, termas y experiencias de Tungurahua.","source":"Mockup V2 · Baños"},
+  {"slug":"banos","kind":"city","name":"Baños de Agua Santa","description":"Explora cascadas, termas y experiencias de Tungurahua.","source":"Mockup V2 · Baños","attributes":{"coords":[-1.3964,-78.4245]}},
   {"slug":"mirador-jardin-demo","kind":"hotel","name":"Mirador del Jardín Demo","description":"Alojamiento familiar con habitaciones dobles.","source":"Adaptación ficticia del catálogo V2"},
   {"slug":"mesa-pastaza-demo","kind":"restaurant","name":"Mesa del Pastaza Demo","description":"Gastronomía andina y servicio por turnos.","source":"Adaptación ficticia del catálogo V2"},
   {"slug":"senderos-pastaza-demo","kind":"agency","name":"Senderos del Pastaza Demo","description":"Salidas de naturaleza y aventura para grupos.","source":"Adaptación ficticia del catálogo V2"},
-  {"slug":"manta","kind":"city","name":"Manta","description":"Descubre el Pacífico y la gastronomía de Manabí.","source":"Mockup V2 · Manta"},
-  {"slug":"hotel-costa-demo","kind":"hotel","name":"Hotel Costa Demo","description":"Alojamiento de demostración para validar la expansión territorial.","source":"Mockup V2 · Manta"}
+  {"slug":"manta","kind":"city","name":"Manta","description":"Descubre el Pacífico y la gastronomía de Manabí.","source":"Mockup V2 · Manta","attributes":{"coords":[-0.9677,-80.7089]}},
+  {"slug":"hotel-costa-demo","kind":"hotel","name":"Hotel Costa Demo","description":"Alojamiento de demostración para validar la expansión territorial.","source":"Mockup V2 · Manta"},
+  {"slug":"salto-pastaza-demo","kind":"attraction","name":"Salto del Pastaza Demo","description":"Entrada por horario y cupo de grupo.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"gad-banos-demo","kind":"gad","name":"GAD de Baños Demo","description":"Ficha territorial de demostración.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"brisa-manabi-demo","kind":"restaurant","name":"Brisa de Manabí Demo","description":"Gastronomía de costa y servicio por turnos.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"pacifico-rutas-demo","kind":"agency","name":"Pacífico Rutas Demo","description":"Salidas en Manta con inventario y guías.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"mirador-costa-demo","kind":"attraction","name":"Mirador de la Costa Demo","description":"Acceso por turno y pase de grupo.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"gad-manta-demo","kind":"gad","name":"GAD de Manta Demo","description":"Ficha territorial de demostración.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"cuenca","kind":"city","name":"Cuenca","description":"Destino de los Andes y punto de partida de la Ruta Amazónica.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"sucua","kind":"city","name":"Sucúa","description":"Etapa de la ruta entre Cuenca y Macas.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"macas","kind":"city","name":"Macas","description":"Etapa de la ruta hacia Puyo.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"puyo","kind":"city","name":"Puyo","description":"Etapa de la ruta hacia Tena.","source":"Adaptación ficticia del catálogo V2"},
+  {"slug":"tena","kind":"city","name":"Tena","description":"Destino de la Ruta Amazónica.","source":"Adaptación ficticia del catálogo V2"}
 ]

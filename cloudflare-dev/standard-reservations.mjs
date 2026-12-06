@@ -2,8 +2,9 @@ import {tripSegment} from './standard-route-stops.mjs';
 import {createPrivate} from './standard-private.mjs';
 import {operatorScope} from './standard-catalog.mjs';
 import {bookingContacts} from './standard-contact.mjs';
+const staffScope="EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')) AND EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.write'))";
 export async function handleReservations(request, env, core) {
-  const { identity, stmt, rows, failure, command, integer, text } = core;
+  const { identity, stmt, rows, failure, command } = core;
   const user = await identity(request, env.DB), path = new URL(request.url).pathname;
   const fixed=path==='/api/private-route-bookings';
   const match = fixed?[path,undefined]:path.match(/^\/api\/bookings(?:\/([0-9a-f-]{36}))?$/i);
@@ -42,7 +43,6 @@ export async function handleReservations(request, env, core) {
   if(match[1]) {
     const b=await view(match[1]);
     if(body.action!=='cancel')throw failure('Acción no válida');
-    const staffScope="EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.all')) AND EXISTS(SELECT 1 FROM organization_capabilities WHERE user_id=? AND operator_id=? AND capability IN('*','bookings.write'))";
     const staffArgs=[user.id,b.operatorId,user.id,b.operatorId];
     const staff=!!await stmt(db,'SELECT 1 WHERE '+staffScope,staffArgs).first();
     const ownBooking=b.customer_id===user.id&&b.sales_channel!=='office';
@@ -53,22 +53,21 @@ export async function handleReservations(request, env, core) {
     if(b.serviceStatus==='completed'||departure?.status==='completed')throw failure('Servicio ya finalizado',409);
     if(b.passengers.some(p=>p.boardedAt))throw failure('No se puede cancelar un pasajero embarcado',409);
     try{
-      await db.batch([
-        stmt(db,`UPDATE bookings SET status='cancelled' WHERE id=? AND status='confirmed'
-         AND NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='completed')
-         AND NOT EXISTS(SELECT 1 FROM departures d WHERE d.id=bookings.departure_id AND d.status='completed')
-         AND ((${staffScope}) OR (customer_id=? AND sales_channel<>'office'
-          AND NOT EXISTS(SELECT 1 FROM departures d WHERE d.id=bookings.departure_id AND d.status<>'published')
-          AND NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='running'))) `,[b.id,...staffArgs,user.id]),
-        stmt(db,"UPDATE seat_claims SET status='released' WHERE booking_id=? AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id,b.id]),
-        stmt(db,"UPDATE standard_vehicle_slots SET active=0 WHERE booking_id=? AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id,b.id]),
-        stmt(db,"UPDATE payments SET status='refunded' WHERE booking_id=? AND status='paid' AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id,b.id]),
-        stmt(db,"INSERT OR IGNORE INTO payment_events(id,payment_id,provider_event_id,kind,payload_json) SELECT ?,id,?,'simulated_refund','{}' FROM payments WHERE booking_id=? AND status='refunded'",[crypto.randomUUID(),'cancel:'+b.id,b.id]),
-        stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,'booking',?,'cancelled_simulated_refund' WHERE EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[b.id+':cancel',b.operatorId,b.id,b.id])]);
+      await db.batch(transportCancellationBatch(db,user.id,b.id,b.operatorId,core));
     }catch(error){if(String(error.message).includes('already_boarded'))throw failure('Pasajero ya embarcado',409);throw error;}
     const result=await view(b.id);if(result.status!=='cancelled')throw failure('El servicio cambió en otra sesión',409);return {booking:result};
   }
   if(fixed)return {booking:await view(await createPrivate(db,user,body,core,env))};
+  const {id,operations}=await sharedBookingBatch(db,user,body,core,env);
+  let saved;
+  try{saved=await command(db,user,body,'booking',operations,id);}
+  catch(error){if(/seat_unavailable|UNIQUE constraint failed: seat_claims/.test(String(error.message)))throw failure('Uno de los asientos ya fue reservado',409);throw error;}
+  return {booking:await view(saved)};
+}
+
+// Prepare the same seat, contact, fare and payment writes for a booking or an atomic package.
+export async function sharedBookingBatch(db,user,body,core,env,{inventoryCheck=false}={}) {
+  const {stmt,rows,failure,integer,text}=core;
   if(typeof body.departureId!=='string')throw failure('Salida requerida');
   const d=await stmt(db,`SELECT d.*,r.operator_id,r.price_cents,COALESCE(dl.capacity,v.capacity) AS capacity FROM departures d JOIN route_offers r ON r.id=d.offer_id
     JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN standard_departure_layouts dl ON dl.departure_id=d.id JOIN operators o ON o.id=r.operator_id WHERE d.id=? AND d.status='published' AND r.active=1 AND v.status='active' AND o.status='approved' AND ${operatorScope(env)}`,[body.departureId]).first();
@@ -80,6 +79,10 @@ export async function handleReservations(request, env, core) {
   if(!Array.isArray(body.passengers)||body.passengers.length!==seats.length)throw failure('Pasajeros no válidos');
   const names=body.passengers.map(name=>text(name,'Nombre de pasajero',80)),id=crypto.randomUUID(),paymentId=crypto.randomUUID();
   if(body.simulatedPaymentMethod&&!['credit','debit','transfer'].includes(body.simulatedPaymentMethod))throw failure('Método de pago no válido');
+  if(inventoryCheck&&await stmt(db,`SELECT 1 FROM seat_claims WHERE departure_id=?
+    AND seat_number IN(SELECT value FROM json_each(?)) AND status IN('held','confirmed')
+    AND start_stop<? AND end_stop>? LIMIT 1`,[d.id,JSON.stringify(seats),segment.end,segment.start]).first())
+    throw failure('Al menos un asiento ya está ocupado',409);
   const operations=[
     stmt(db,"INSERT INTO bookings(id,customer_id,offer_id,departure_id,mode,service_at,passenger_count,amount_cents,status,confirmed_at) VALUES(?,?,?,?,'shared',?,?,?,'confirmed',CURRENT_TIMESTAMP)",[id,user.id,d.offer_id,d.id,new Date(Date.parse(d.depart_at)+segment.offset*60000).toISOString(),seats.length,segment.price*seats.length]),
     stmt(db,'INSERT INTO standard_booking_details(booking_id,operator_id,vehicle_id) VALUES(?,?,?)',[id,d.operator_id,d.vehicle_id]),
@@ -87,8 +90,21 @@ export async function handleReservations(request, env, core) {
   operations.push(...bookingContacts(db,user,body,env,id,d.offer_id,d.vehicle_id,core));
   if(stops.length)operations.push(stmt(db,'INSERT INTO standard_booking_segments(booking_id,boarding_stop,alighting_stop,origin,destination,pickup_point,dropoff_point,boarding_offset) VALUES(?,?,?,?,?,?,?,?)',[id,segment.start,segment.end,segment.origin,segment.destination,segment.pickup,segment.dropoff,segment.offset]));
   operations.push(stmt(db,"INSERT INTO standard_passengers(booking_id,position,name,seat_number) SELECT ?,CAST(key AS INTEGER),json_extract(value,'$.name'),json_extract(value,'$.seat') FROM json_each(?)",[id,JSON.stringify(seats.map((seat,i)=>({seat,name:names[i]})))]),stmt(db,"INSERT INTO seat_claims(id,departure_id,booking_id,seat_number,status,start_stop,end_stop) SELECT ?||':'||key,?,?,CAST(value AS INTEGER),'confirmed',?,? FROM json_each(?)",[id,d.id,id,segment.start,segment.end,JSON.stringify(seats)]));
-  let saved;
-  try{saved=await command(db,user,body,'booking',operations,id);}
-  catch(error){if(/seat_unavailable|UNIQUE constraint failed: seat_claims/.test(String(error.message)))throw failure('Uno de los asientos ya fue reservado',409);throw error;}
-  return {booking:await view(saved)};
+  return {id,operations,amountCents:segment.price*seats.length,quantity:seats.length};
+}
+
+export function transportCancellationBatch(db,userId,bookingId,operatorId,{stmt}) {
+  const staffArgs=[userId,operatorId,userId,operatorId];
+  return [
+        stmt(db,`UPDATE bookings SET status='cancelled' WHERE id=? AND status='confirmed'
+         AND NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='completed')
+         AND NOT EXISTS(SELECT 1 FROM departures d WHERE d.id=bookings.departure_id AND d.status='completed')
+         AND ((${staffScope}) OR (customer_id=? AND sales_channel<>'office'
+          AND NOT EXISTS(SELECT 1 FROM departures d WHERE d.id=bookings.departure_id AND d.status<>'published')
+          AND NOT EXISTS(SELECT 1 FROM standard_tracking t WHERE (t.booking_id=bookings.id OR t.departure_id=bookings.departure_id) AND t.service_status='running'))) `,[bookingId,...staffArgs,userId]),
+        stmt(db,"UPDATE seat_claims SET status='released' WHERE booking_id=? AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[bookingId,bookingId]),
+        stmt(db,"UPDATE standard_vehicle_slots SET active=0 WHERE booking_id=? AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[bookingId,bookingId]),
+        stmt(db,"UPDATE payments SET status='refunded' WHERE booking_id=? AND status='paid' AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[bookingId,bookingId]),
+        stmt(db,"INSERT OR IGNORE INTO payment_events(id,payment_id,provider_event_id,kind,payload_json) SELECT ?,id,?,'simulated_refund','{}' FROM payments WHERE booking_id=? AND status='refunded'",[crypto.randomUUID(),'cancel:'+bookingId,bookingId]),
+        stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,'booking',?,'cancelled_simulated_refund' WHERE EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='cancelled')",[bookingId+':cancel',operatorId,bookingId,bookingId]) ];
 }

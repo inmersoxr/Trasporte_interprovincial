@@ -10,6 +10,21 @@ export function mountSearch(section,search){
   const photos=[...hero.querySelectorAll('.hero-photo')],dots=[...hero.querySelectorAll('.hero-dot')];let scene=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const labels=[['Guayaquil','Malecón 2000'],['Cuenca','Catedral Nueva'],['Manta','Playa El Murciélago'],['Babahoyo','Malecón 9 de Octubre'],['Quito','Centro histórico']];
   function choose(index){scene=index;photos.forEach((p,i)=>{p.classList.toggle('is-active',i===index);p.setAttribute('aria-hidden',String(i!==index));});dots.forEach((b,i)=>{b.classList.toggle('is-active',i===index);b.setAttribute('aria-pressed',String(i===index));});hero.querySelector('#heroCity').textContent=labels[index][0];hero.querySelector('#heroLandmark').textContent=labels[index][1];}
+  const destinations=document.createElement('nav');
+  destinations.className='conecta-destinations';
+  destinations.setAttribute('aria-label','Destinos en CONECTA');
+  hero.append(destinations);
+  Promise.all([['banos','Baños de Agua Santa'],['manta','Manta'],['cuenca','Cuenca']].map(async ([slug])=>{
+    const result=await fetch('/standard-api/api/conecta/directory?'+new URLSearchParams({slug}));
+    return result.ok?(await result.json()).entity:null;
+  })).then(items=>{
+    for(const city of items.filter(Boolean)){
+      const link=document.createElement('a');
+      link.href='/conecta/?'+new URLSearchParams({slug:city.slug});
+      link.textContent='Viaja a '+city.name;
+      destinations.append(link);
+    }
+  }).catch(()=>{});
   dots.forEach((b,i)=>b.onclick=()=>choose(i));const pause=hero.querySelector('#carouselPause');function syncPause(){pause.setAttribute('aria-pressed',String(paused));pause.setAttribute('aria-label',paused?'Reanudar carrusel':'Pausar carrusel');}syncPause();pause.onclick=()=>{paused=!paused;syncPause();};setInterval(()=>{if(!paused&&!document.hidden&&!section.hidden)choose((scene+1)%photos.length);},6000);
 
   form.innerHTML='<div class="search-panel"><div class="places"><label class="field">¿Desde dónde?<select name="origin" aria-label="Ciudad de origen"></select></label><button type="button" id="swapSearchCities" aria-label="Intercambiar ciudades">⇅</button><label class="field">¿A dónde vas?<select name="destination" aria-label="Ciudad de destino"></select></label></div><div class="row2"><label class="field">Fecha<input name="date" type="date" aria-label="Fecha de viaje"></label><label class="field">Pasajeros<input name="passengers" type="number" min="1" max="100" value="1" required></label></div></div><button class="yellow search-button">Buscar viajes →</button><details class="search-filters"><summary>Más filtros</summary><label>Vehículo<select name="vehicleType"><option value="any">Cualquiera</option>'+vehicleTypes.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label><label>Tipo de transporte<select name="transportType"><option value="any">Todos</option><option value="public">Público</option><option value="private">Privado</option><option value="commercial">Comercial</option></select></label><button type="reset">Limpiar filtros</button></details>';

@@ -1,3 +1,6 @@
+import {operatorCreation} from './standard-api.mjs';
+import {territory} from './standard-conecta-territory.mjs';
+import {packages} from './standard-conecta-packages.mjs';
 import { prioritizeEntityLinks } from './standard-entity.mjs';
 import { inventory } from './standard-conecta-inventory.mjs';
 import { requireOrigin } from './identity.mjs';
@@ -16,7 +19,10 @@ export async function conecta(request, env, c) {
   const central = url.pathname.startsWith('/api/platform/');
   const isGet = request.method === 'GET';
   const slug = url.searchParams.get('slug');
-  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit'].includes(path)) return inventory(request,env,c,path,central);
+  if((central?['moderation','moderate','delegate-territory']:['territory','campaign','campaigns','review','reviews']).includes(path))
+    return territory(request,env,c,path,central);
+  if(!central&&['packages','my-packages','save-package','buy-package','cancel-package','quote-package','package-services'].includes(path))return packages(request,env,c,path);
+  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources','menu','orders','order','order-status','counter-booking','tour-departures','tour-guide','admit','coupon','coupons','quote-service'].includes(path)) return inventory(request,env,c,path,central);
   const fail = (message, status) => { throw failure(message, status); };
   if (!central && isGet && path === 'directory') {
     if (slug) {
@@ -34,6 +40,8 @@ export async function conecta(request, env, c) {
     return { items: list.slice(0,50), next: list.length>50 ? list[49].slug : null };
   }
   const user = await identity(request, db);
+  if(!central&&isGet&&path==='businesses')return {items:await rows(db,`SELECT e.id,e.name,e.kind,e.slug,e.state,e.revision,e.operator_id,e.description,e.attributes FROM conecta_entities e
+    JOIN memberships m ON m.operator_id=e.operator_id WHERE m.user_id=? AND m.role='owner' ORDER BY e.name LIMIT 100`,[user.id])};
   const admin = central && await get('SELECT role FROM platform_admins WHERE user_id=?', [user.id]);
   if (central && !admin) fail('Acceso de administración requerido',403);
   if (central && isGet && path === 'directory') {
@@ -87,6 +95,17 @@ export async function conecta(request, env, c) {
       if (/UNIQUE constraint failed|CHECK constraint failed: ok/.test(error.message)) fail('El registro cambió o ya existe. Actualiza e inténtalo de nuevo.',409);
       throw error;
     }
+  }
+  if(!central&&path==='onboard'){
+    if(!['hotel','restaurant','agency','attraction','carrier','shop'].includes(body.kind))fail('Selecciona la actividad de tu empresa');
+    const id=crypto.randomUUID(),operatorId=crypto.randomUUID(),values=fields({...body,source:'Alta de empresa'});
+    const ops=operatorCreation(env,user,body,operatorId,values[2]);
+    if(body.cityId&&typeof body.cityId!=='string')fail('Ciudad no válida');
+    if(body.cityId)ops.push(assert("EXISTS(SELECT 1 FROM conecta_entities WHERE id=? AND kind='city' AND state='published')",[body.cityId]));
+    ops.push(run(`INSERT INTO conecta_entities(id,slug,kind,name,description,source,attributes,operator_id,transport_operator_id)
+      VALUES(?,?,?,?,?,?,?,?,?)`,[id,...values,operatorId,body.kind==='carrier'?operatorId:null]));
+    if(body.cityId)ops.push(run("INSERT INTO conecta_relations(source_id,target_id,kind) VALUES(?,?,'located_in')",[id,body.cityId]));
+    return commit('onboard',ops,id);
   }
   if (central && path === 'import') {
     if (!Array.isArray(body.items) || !body.items.length || body.items.length>40) fail('Importa entre 1 y 40 fichas por lote');
@@ -142,9 +161,11 @@ export async function conecta(request, env, c) {
       ? body.transportOperatorId || null : current.transport_operator_id;
     if (carrier && !await get('SELECT id FROM operators WHERE id=?',[carrier])) fail('Operadora no encontrada',404);
     if (carrier && current.operator_id && carrier!==current.operator_id) fail('La operadora vinculada debe coincidir con la titularidad',409);
+    const operated=central&&current.kind==='agency'&&Object.hasOwn(body,'operatedByConecta')
+      ? (body.operatedByConecta===true?1:0) : current.operated_by_conecta;
     return commit('edit',[guard,
       assert('EXISTS(SELECT 1 FROM conecta_entities WHERE id=? AND revision=?)',[current.id,revision]),
-      run('UPDATE conecta_entities SET name=?,description=?,state=?,source=?,attributes=?,transport_operator_id=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=?',[name,description,state,source,attributes,carrier,current.id])],current.id);
+      run('UPDATE conecta_entities SET name=?,description=?,state=?,source=?,attributes=?,transport_operator_id=?,operated_by_conecta=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=?',[name,description,state,source,attributes,carrier,operated,current.id])],current.id);
   }
   if (central && path === 'relation') {
     const target = await entity(body.targetId);

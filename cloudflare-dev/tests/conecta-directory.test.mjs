@@ -134,6 +134,29 @@ test('Two territories share ticket destination, lodging inventory and reception 
       assert.equal((await owner.call('/conecta/transition',{id:booked,state:'checked_in'})).status,200);
       assert.equal((await owner.call('/conecta/transition',{id:booked,state:'completed'})).status,200);
       assert.equal((await owner.call('/conecta/room-ready',{id:room})).status,200);
+      if(index===1){
+        const components=[];
+        for(const [kind,name] of [['restaurant','Brisa de Manabí Demo'],['agency','Pacífico Rutas Demo'],['attraction','Mirador de la Costa Demo']]){
+          const place=await create(kind,name,kind+'-manta');
+          assert.equal((await central('relation',{id:place,targetId:cityId,kind:'located_in'})).status,200);
+          const claim=await owner.call('/conecta/claim',{id:place,operatorId,evidence:'Fixture Manta'});
+          assert.equal((await central('review',{id:claim.data.id,state:'approved'})).status,200);
+          const product=await owner.call('/conecta/service',{entityId:place,name,priceCents:1000});
+          assert.equal(product.status,200,JSON.stringify(product));
+          const startsAt=new Date(Date.now()+4*86400000+components.length*3600000).toISOString();
+          assert.equal((await owner.call('/conecta/slot',{serviceId:product.data.id,start:startsAt,capacity:2})).status,200);
+          components.push({serviceId:product.data.id,start:startsAt});
+        }
+        const listed=(await r.call('/conecta/directory?slug=manta')).data.related;
+        for(const kind of ['hotel','restaurant','agency','attraction'])assert.ok(listed.some(item=>item.kind===kind));
+        const draft=await second.call('/conecta/save-package',{name:'Recorrido de Manta',components});
+        assert.equal(draft.status,200,JSON.stringify(draft));
+        const packageReceipt=await second.call('/conecta/buy-package',{id:draft.data.id,revision:1,quantity:1,quotedPriceCents:3000,
+          participants:{1:['Participante demo'],2:['Participante demo']}});
+        assert.equal(packageReceipt.status,200,JSON.stringify(packageReceipt));
+        const agenda=(await owner.call('/conecta/agenda')).data.items;
+        for(const service of components)assert.ok(agenda.some(item=>item.service_id===service.serviceId));
+      }
     }
     if(process.env.ENTITY_TEST_JOURNEY==='true'){
       const env={...process.env,DB:r.db};

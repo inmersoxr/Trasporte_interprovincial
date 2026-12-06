@@ -56,6 +56,8 @@ export async function inventory(request,env,c,path,central=false) {
       WHERE e.id=? AND ${central?owns:operates} ORDER BY r.kind,r.label LIMIT 200`,[url.searchParams.get('entity')||'',user.id])};
   }
   if(isGet && ['orders','tour-departures'].includes(path))return serviceOperations(path,null,{get,rows:list,scope:operates,user,fail,entityId:url.searchParams.get('entity')||''});
+  if(isGet&&path==='coupons')return {items:await list(`SELECT c.* FROM conecta_coupons c JOIN conecta_entities e ON e.id=c.entity_id
+    WHERE e.id=? AND ${owns} ORDER BY c.ends_on DESC,c.code LIMIT 100`,[url.searchParams.get('entity')||'',user.id])};
   if(isGet && path==='itinerary') return {items:await rows(db,bookingSQL+" WHERE b.traveler_id=? AND b.channel='marketplace' ORDER BY b.created_at DESC LIMIT 100",[user.id])};
   if(isGet && path==='agenda'){
     const entity=url.searchParams.get('entity')||'';
@@ -80,6 +82,18 @@ export async function inventory(request,env,c,path,central=false) {
     }
   }
   if(['order','order-status','tour-guide'].includes(path))return serviceOperations(path,b,{get,run,core,save,scope:operates,user,fail});
+  if(path==='coupon'){
+    const entity=await get(`SELECT e.id FROM conecta_entities e WHERE e.id=? AND e.kind IN('hotel','restaurant','agency','attraction') AND ${owns}`,[b.entityId||'',user.id]);
+    if(!entity)fail('Sin acceso a la ficha',403);
+    if(b.active===false)return save([entityOwner(entity.id),
+      core('EXISTS(SELECT 1 FROM conecta_coupons WHERE entity_id=? AND id=?)',[entity.id,b.id||'']),
+      run('UPDATE conecta_coupons SET active=0 WHERE entity_id=? AND id=?',[entity.id,b.id])],b.id);
+    const code=typeof b.code==='string'?b.code.trim().toUpperCase():'';
+    if(!/^[A-Z0-9-]{3,32}$/.test(code)||!day(b.end)||b.end<new Date(Date.now()-18000000).toISOString().slice(0,10))fail('Revisa el código y su fecha de vigencia');
+    const id=crypto.randomUUID();
+    return save([entityOwner(entity.id),run('INSERT INTO conecta_coupons(id,entity_id,code,percent,ends_on,use_limit) VALUES(?,?,?,?,?,?)',
+      [id,entity.id,code,int(b.percent,1,90),b.end,int(b.limit,1,10000)])],id);
+  }
   if(path==='resources'){
     const entity=await get('SELECT e.kind FROM conecta_entities e WHERE e.id=? AND '+owns,[b.entityId||'',user.id]);
     if(!entity)fail('Sin acceso a la ficha',403);
@@ -120,8 +134,12 @@ export async function inventory(request,env,c,path,central=false) {
     }else ops.push(run('INSERT INTO conecta_services(id,entity_id,name,kind,price_cents) VALUES(?,?,?,?,?)',[id,entity.id,b.name.trim(),categories[entity.kind],price]));
     return save(ops,id);
   }
-  if(path==='slot'||path==='booking'||path==='counter-booking'){
+  if(['slot','booking','counter-booking','quote-service'].includes(path)){
     const counter=path==='counter-booking';
+    if(path==='booking'||counter){
+      const prior=await get('SELECT entity_id FROM standard_commands WHERE request_id=? AND user_id=?',[b.requestId||'',user.id]);
+      if(prior)return save([],prior.entity_id);
+    }
     const service=await get(`SELECT s.*,e.state entity_state,${owns} managed FROM conecta_services s
       JOIN conecta_entities e ON e.id=s.entity_id WHERE s.id=?`,[user.id,b.serviceId||'']);
     if(!service)fail('Servicio no disponible',404);
@@ -149,13 +167,32 @@ export async function inventory(request,env,c,path,central=false) {
       (participants.length && !['tour','entry'].includes(service.kind))){
       fail('Revisa la lista de participantes');
     }
-    const total=int(b.totalCents,0,30000000000);
+    const amount=quantity*dates.length*service.price_cents;
+    const couponCode=typeof b.coupon==='string'?b.coupon.trim().toUpperCase():'';
+    const couponScope=`SELECT 1 FROM conecta_coupons c WHERE c.id=? AND c.entity_id=? AND c.percent=? AND c.active=1
+      AND c.ends_on>=date('now','-5 hours') AND c.uses<c.use_limit
+      AND NOT EXISTS(SELECT 1 FROM conecta_coupon_redemptions r WHERE r.coupon_id=c.id AND r.traveler_id=?)`;
+    const coupon=couponCode&&!counter?await get('SELECT * FROM conecta_coupons WHERE entity_id=? AND code=?',[service.entity_id,couponCode]):null;
+    const couponArgs=coupon?[coupon.id,service.entity_id,coupon.percent,user.id]:null;
+    if(couponCode&&(!coupon||!await get(couponScope,couponArgs)))fail('El cupón no está disponible',409);
+    const total=coupon?Math.round(amount*(100-coupon.percent)/100):amount;
     if(dates[0]<(service.kind==='room'?new Date().toISOString().slice(0,10):new Date().toISOString()))fail('Elige una fecha vigente');
+    if(path==='quote-service'){
+      const remaining=await get(`SELECT count(*) AS n FROM conecta_slots
+        WHERE service_id=? AND starts_at IN (SELECT value FROM json_each(?)) AND capacity-reserved>=?`,
+        [service.id,JSON.stringify(dates),quantity]);
+      if(service.entity_state!=='published'||service.state!=='active'||remaining.n!==dates.length)fail('La disponibilidad cambió',409);
+      return {totalCents:total,discountCents:amount-total};
+    }
+    if(int(b.totalCents,0,30000000000)!==total)fail('El importe cambió. Consulta el nuevo total.',409);
     const id=crypto.randomUUID();
     const ops=[...(counter?[core('EXISTS(SELECT 1 FROM conecta_entities e WHERE e.id=? AND '+operates+')',[service.entity_id,user.id])]:[]),
       core(`EXISTS(SELECT 1 FROM conecta_services s JOIN conecta_entities e ON e.id=s.entity_id
-      WHERE s.id=? AND s.state='active' AND e.state='published' AND s.price_cents*?*?=?)`,[service.id,quantity,dates.length,total]),
+      WHERE s.id=? AND s.state='active' AND e.state='published' AND s.price_cents*?*?=?)`,[service.id,quantity,dates.length,amount]),
       run('INSERT INTO conecta_bookings(id,service_id,traveler_id,quantity,total_cents,channel,participants) VALUES(?,?,?,?,?,?,?)',[id,service.id,user.id,quantity,total,counter?'counter':'marketplace',JSON.stringify(participants.map(name=>name.trim()))])];
+    if(coupon)ops.push(core('EXISTS('+couponScope+')',couponArgs),
+      run('INSERT INTO conecta_coupon_redemptions(booking_id,coupon_id,traveler_id,discount_cents) VALUES(?,?,?,?)',[id,coupon.id,user.id,amount-total]),
+      run('UPDATE conecta_coupons SET uses=uses+1 WHERE id=?',[coupon.id]));
     for(const start of dates)ops.push(core('EXISTS(SELECT 1 FROM conecta_slots WHERE service_id=? AND starts_at=? AND capacity-reserved>=?)',[service.id,start,quantity]),
       run('INSERT INTO conecta_booking_slots(booking_id,service_id,starts_at) VALUES(?,?,?)',[id,service.id,start]));
     return save(ops,id);

@@ -1,3 +1,7 @@
+## CONECTA · Turismo y territorio · 6 de diciembre de 2026
+
+Implementación y validación en software de paquetes, reservas y cancelación conjunta, alta empresarial, promoción territorial y directorio. Aceptación de D1 y Entity Core temporal con datos ficticios. Estado y evidencia en [CONECTA Ecuador](docs/CONECTA_ECUADOR.md).
+
 # Conecta · Bloque 2 de turismo
 
 Operación de gastronomía, agencias y atractivos en el flujo del V2. Migración 0062, inventario compartido, ciclo de comanda, guía y pase, contexto privado en Entity. [Implementación y evidencia](docs/CONECTA_ECUADOR.md).

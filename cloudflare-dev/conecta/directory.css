@@ -9,3 +9,12 @@ input,select,textarea,button{font:inherit;padding:.65rem;border-radius:.4rem;max
 textarea{min-height:5rem}
 button{cursor:pointer;background:#ffd94b;color:#1d2025;border:0;margin:.4rem .4rem .4rem 0}
 :focus-visible{outline:3px solid #ffd94b;outline-offset:3px}
+header{gap:1rem}
+nav{margin:1rem 0}
+details{border-bottom:1px solid #46505d;padding:.7rem 0}
+summary{cursor:pointer;font-weight:600}
+article>img{display:block;width:100%;max-height:18rem;object-fit:cover;border-radius:.5rem}
+.directory-grid,.promotions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.directory-grid article,.promotions article{margin:0}
+.promotions h2,.directory-grid>button{grid-column:1/-1}
+.conecta-map{min-height:22rem;border-radius:.5rem;background:#d8e4df;margin-top:.7rem}

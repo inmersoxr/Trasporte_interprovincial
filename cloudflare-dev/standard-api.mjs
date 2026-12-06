@@ -92,6 +92,15 @@ export async function command(db, user, body, kind, operations, entityId) {
     throw error;
   }
 }
+export function operatorCreation(env,user,body,id,name) {
+  const db=env.DB;
+  return [
+      stmt(db, "INSERT INTO operators(id,legal_name,display_name,status,data_scope) VALUES(?,?,?,?,?)", [id, name, name,env.ALLOW_DEVELOPMENT_AUTH==='true'?'approved':'pending',env.ALLOW_DEVELOPMENT_AUTH==='true'?'qa':'alpha']),
+      stmt(db, "INSERT INTO memberships(user_id,operator_id,role) VALUES(?,?,'owner')", [user.id, id]),
+      ...(env.PILOT_PREMIUM_ENABLED==='true'?[
+        stmt(db,"INSERT INTO platform_subscriptions(operator_id,plan,status,fee_cents,cycle_months,revision,last_request,fingerprint,notes) VALUES(?,'premium','trial',0,1,1,?,?,'Capacidades de empresa habilitadas')",[id,body.requestId,'pilot:'+id]),
+        stmt(db,"INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action) VALUES(?,?,'pilot_entitlement',?,'premium_enabled')",[crypto.randomUUID(),user.id,id])]:[])];
+}
 export async function handleStandard(request, env) {
   const path = new URL(request.url).pathname, method = request.method;
   const authenticate = request => verifiedIdentity(request, env);
@@ -144,12 +153,7 @@ export async function handleStandard(request, env) {
   const id = crypto.randomUUID(); let saved;
   if (path === '/api/operators') {
     const name = text(body.name, 'Nombre');
-    saved = await command(env.DB, user, body, 'operator', [
-      stmt(env.DB, "INSERT INTO operators(id,legal_name,display_name,status,data_scope) VALUES(?,?,?,?,?)", [id, name, name,env.ALLOW_DEVELOPMENT_AUTH==='true'?'approved':'pending',env.ALLOW_DEVELOPMENT_AUTH==='true'?'qa':'alpha']),
-      stmt(env.DB, "INSERT INTO memberships(user_id,operator_id,role) VALUES(?,?,'owner')", [user.id, id]),
-      ...(env.PILOT_PREMIUM_ENABLED==='true'?[
-        stmt(env.DB,"INSERT INTO platform_subscriptions(operator_id,plan,status,fee_cents,cycle_months,revision,last_request,fingerprint,notes) VALUES(?,'premium','trial',0,1,1,?,?,'Capacidades de empresa habilitadas')",[id,body.requestId,'pilot:'+id]),
-        stmt(env.DB,"INSERT INTO audit_events(id,actor_user_id,entity_type,entity_id,action) VALUES(?,?,'pilot_entitlement',?,'premium_enabled')",[crypto.randomUUID(),user.id,id])]:[])], id);
+    saved = await command(env.DB,user,body,'operator',operatorCreation(env,user,body,id,name),id);
   } else {
     await requireCapability(env.DB,user.id,body.operatorId,path==='/api/vehicles'?'fleet.write':'trips.write',failure);
     if (path === '/api/vehicles') {
