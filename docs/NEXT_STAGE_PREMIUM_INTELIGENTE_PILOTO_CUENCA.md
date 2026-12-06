@@ -30,9 +30,21 @@ Núcleo debe consultar pasajeros, salidas, ventas, ocupación, disponibilidad, a
 5. Automatización de procesos recurrentes bajo reglas configurables por la empresa.
 Mantener permisos por rol, mínimos privilegios, auditoría de acciones, confirmación para decisiones críticas de dinero, seguridad, asignación o cancelación, posibilidad de desactivar automatizaciones y mecanismos de corrección. Probar acceso cruzado denegado, repetición de acciones, concurrencia, fallos y recuperación.
 
+## Subfase obligatoria — auditoría, rediseño y validación UX/UI
+
+El propietario considera que la interfaz todavía requiere un trabajo importante. Que un recorrido funcione técnicamente no demuestra calidad de experiencia ni de interfaz. Esta subfase pertenece a la siguiente etapa (no iniciar durante las tareas actuales); ejecutar su diagnóstico al comienzo de esa etapa, coordinar el rediseño con Premium Inteligente y validar antes del piloto comercial.
+
+- Auditar la aplicación real desplegada, no solo el mockup V2 ni las pruebas automatizadas: capturar pantallas y recorrer inicio, búsqueda, compra, pago simulado, boleto QR, seguimiento, turismo, itinerario, alta empresarial, taquilla, flota, personal, programación, operaciones, finanzas, administración central y GAD. Cubrir Standard, Premium, Super Premium, pasajero y roles empresariales según permisos.
+- Identificar fricciones, exceso de pasos, arquitectura de información, navegación, jerarquía visual, densidad de datos, consistencia, estados vacíos/carga/error/sin conexión, legibilidad y accesibilidad. Priorizar hallazgos por impacto y frecuencia con evidencia visual.
+- Diseñar flujos y prototipos de alta fidelidad antes de cambios visuales extensos. Revisar con el propietario la dirección creativa y las decisiones de interacción relevantes; conservar identidad visual vigente hasta aprobar cambios. V2 es referencia, no criterio suficiente de calidad.
+- Consolidar un sistema de diseño reutilizable (tipografía, color, espaciado, componentes, tablas, formularios, mapas, navegación, estados y accesibilidad); diferenciar las necesidades de pasajero, vendedor, conductor, recepción y administrador. Optimizar móvil primero y escritorio para gestión intensiva, sin ocultar funcionalidades ni duplicar aplicaciones.
+- Integrar la inteligencia empresarial en los recorridos naturales: resumen diario, alertas accionables, panel de situación, consulta a Núcleo, explicación de recomendaciones y confirmación de acciones. No reducir la experiencia a un chat aislado.
+- Validar con tareas reales y usuarios representativos, incluido el propietario como operador antes del piloto y personal de la operadora durante el piloto. Comparar tiempo de tarea, éxito sin ayuda, errores, pasos, comprensión y satisfacción respecto de la línea base; fijar metas tras medirla. Comprobar pantallas pequeñas, teclado, contraste y objetivos WCAG 2.2 AA aplicables.
+- Criterio de cierre: evidencia antes/después, revisión de los recorridos críticos, aprobación de dirección UX/UI por el propietario, pruebas con usuarios, regresión de permisos, persistencia, inventario y operaciones reales, sin degradar rendimiento ni seguridad. No confundir una mejora estética, un prototipo o CI verde con aceptación UX/UI.
+
 ## Piloto y aceptación
 1. Cerrar etapa vigente y verificar infraestructura remota e integración Núcleo/Entity.
-2. Validar alta de operador propia, planes, permisos y experiencia de cada modalidad con datos aislados.
+2. Completar diagnóstico y rediseño UX/UI, validar alta de operador propia, planes, permisos y experiencia de cada modalidad con datos aislados; obtener aceptación de los recorridos críticos antes del piloto comercial.
 3. Probar circuito empresa → personal/flota → ruta/salida → venta taquilla/digital desde cuentas independientes → boleto QR → embarque → GPS → finalización → liquidación y reportes.
 4. Validar Núcleo con información persistida, consultas, informes diarios entregados, alertas y acciones autorizadas; medir precisión y trazabilidad.
 5. Incorporar operadora real de Cuenca con autorización, vehículos, conductores, vendedores, rutas y horarios reales. Realizar piloto físico, incluyendo pérdida de señal, incidencias, recuperación y seguridad.
