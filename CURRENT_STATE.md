@@ -35,6 +35,8 @@ El conjunto de pruebas corrió localmente con datos sintéticos. Los Workers pub
 
 Bloque 2 · Comandas, mostrador y operación turística verificados en entorno temporal con 0062. Disponibilidad web y mostrador compartida, gestión de mesas y menú, cocina a cierre, guías versionados y pases por grupo con admisión única. Entity muestra las relaciones privadas de comanda y guía. [Evidencia](docs/CONECTA_ECUADOR.md). Los bloques posteriores, la cámara física y la publicación del Worker se registran por separado.
 
-## Turismo y territorio · EN PRUEBAS
+## Turismo y territorio · VALIDADA en software y desplegada en desarrollo
 
 Migraciones 0063 y 0064, checkout conjunto y cancelación sobre los inventarios existentes. Itinerarios privados, paquetes de agencia con convenios y margen, identificación de paquetes propios por titularidad, alta empresarial, CSV, GAD, campañas y reseñas moderadas. Directorio y portada enlazan fichas publicadas. Pruebas dirigidas verifican cancelación, segregación, checkout de navegador y grafo de paquetes en Entity Core real. Baños y Manta verificados con cuentas distintas; Manta incluye paquete gastronómico y turístico. [Alcance y resultados](docs/CONECTA_ECUADOR.md). El origen temporal de Entity vive fuera del Worker remoto y no está habilitado para recibir llamadas desde éste.
+
+Despliegue del commit `8120c3e` aprobado por [Actions 47603371727](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47603371727). La portada y la API de desarrollo respondieron 200. Health confirmó esquema 0064, D1, R2 y pagos deshabilitados. El catálogo remoto todavía devuelve cero fichas públicas, paquetes y campañas. Baños y Manta disponen de datos en las pruebas aisladas. El acceso a `my-packages` sin sesión devuelve 401.

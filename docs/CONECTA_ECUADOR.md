@@ -58,3 +58,7 @@ Verificación local con identidades, datos y pagos de prueba. La suite dirigida 
 Las fotografías reutilizan recursos de V2. Pailón del Diablo de Sebastian Reategui, CC0. Las fotos de hotel y restaurante son ilustraciones de Unsplash. [Créditos y fuentes de V2](https://github.com/inmersoxr/Trasporte_interprovincial/blob/bb729099fb69ec26122bd74f871a00edef41fb63/mockup-v2/dist/CREDITS.md).
 
 El inventario y las operaciones están verificados en software con datos ficticios. La aceptación física de cámara y personal requiere el piloto. La publicación de contexto desde el Worker remoto requiere configurar un origen Entity accesible desde Cloudflare y credenciales independientes de publicación pública y operativa.
+
+### Despliegue de desarrollo
+
+El commit `8120c3e` pasó la regresión de CI y el despliegue de API, web y consola administrativa. Health informó `conecta-tourism-v1`, migración 0064, D1 y R2 operativos y pagos deshabilitados. La consulta pública del directorio, paquetes y campañas devolvió listas vacías. El recorrido con fichas, servicios y cupos de Baños y Manta sigue verificado con el catálogo sintético del entorno de pruebas. El Worker remoto requiere una instancia Entity alcanzable con sus credenciales para publicar el contexto de desarrollo. [GitHub Actions](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47603371727) · [Despliegue](https://rutasec-web-dev.drbrownlabs.workers.dev/conecta/).
