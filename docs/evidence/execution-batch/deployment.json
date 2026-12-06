@@ -1,0 +1,88 @@
+{
+  "health": {
+    "service": "RutasEC development",
+    "environment": "development",
+    "revision": "service-execution-v1",
+    "ok": true,
+    "d1": true,
+    "r2": true,
+    "schema": "0049_service_execution",
+    "payments": "disabled"
+  },
+  "assets": [
+    {
+      "path": "/pilot/app.mjs",
+      "sha256": "190ce5e9ea65dc90f0633baa1e39c630a857ee419c023527f67fc2e497868bb1"
+    },
+    {
+      "path": "/standard/operations.mjs",
+      "sha256": "4dab3a363f3a11dfe6a25a939a10a05827b924c4e25b91b7c43ee1f4775b1943"
+    },
+    {
+      "path": "/standard/gps.mjs",
+      "sha256": "919e2bcbb2fdfab2ad731a2ddd213b0e1853dd74629519c78f4b1e212b168868"
+    },
+    {
+      "path": "/standard/execution-dialog.mjs",
+      "sha256": "0f8a6cd352603bc5329fc63acd34b998d42c4978c6cbbe2020dd18ae10a61c96"
+    },
+    {
+      "path": "/standard/execution-dialog.css",
+      "sha256": "9e5bdbb3178dd0a8a837db15c25e6cdcfd4ec200f1d270a63c1f2be0fdc99be1"
+    },
+    {
+      "path": "/business/app.mjs",
+      "sha256": "e345bd82430f2c0316eda6285dc2b741bb085e39472052c9a7da06bec218e608"
+    },
+    {
+      "path": "/standard/sw.js",
+      "sha256": "f1900cfa38a29c8c2f8961a9e51ac8eca04700b64f04233b5f15dda2aa79c751"
+    },
+    {
+      "path": "/pilot/index.html",
+      "sha256": "63d892212eb62af1dd77f8ad6cadea5c8e0170b7ebd1254a41e845e80a2af26c"
+    },
+    {
+      "path": "/pilot/operation-calendar.mjs",
+      "sha256": "9b7f8b0773e028c03fd1f2cec9213f72d7ec568b28221350daecca0f031b6ff5"
+    },
+    {
+      "path": "/company/workspace-identity.mjs",
+      "sha256": "f0c02c9f4f4949ef0d5b09b3c3c4805226081090239efc2659b9378e8e8d8c2f"
+    },
+    {
+      "path": "/standard/app.mjs",
+      "sha256": "53acee9009000bc0d0c1d2ede802861195ce5db498386ecac728348d4fa43137"
+    },
+    {
+      "path": "/premium/index.html",
+      "sha256": "c1097d4340096e0ef96959cb3cee72f5bb1945f9aad07136188380707811d320"
+    },
+    {
+      "path": "/account/index.html",
+      "sha256": "5ed01b42055cf771a6f6d765833c50f96857f4c597dd702cc36af9f7cb72f53e"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "4bbef1d2cab7776af17bd3be98aaa7bb366aa69e456b8d35a1e7b27e61b786d3"
+    }
+  ],
+  "pages_sha256": "6501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17",
+  "source_commit": "8694184eaa85f45ca3121e03b8441aca173b646b",
+  "workflow_run": 47411319451,
+  "verify_job": 145315276648,
+  "deploy_job": 145320455550,
+  "local_backend": {
+    "passed": 135,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 767.516
+  },
+  "ci_backend": {
+    "passed": 135,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 216.527
+  },
+  "ci_browser_suites": 11
+}

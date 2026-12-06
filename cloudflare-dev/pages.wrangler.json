@@ -1,0 +1,7 @@
+{
+  "name": "conecta-rutasec-dev",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "public",
+  "services": [{ "binding": "STANDARD_API", "service": "rutasec-api-dev" }],
+  "r2_buckets": [{ "binding": "PARITY_BUCKET", "bucket_name": "rutasec-parity-dev-files" }]
+}

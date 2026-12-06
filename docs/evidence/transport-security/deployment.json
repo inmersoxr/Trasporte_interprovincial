@@ -1,0 +1,147 @@
+{
+  "source": "d25fc4d839da49c696a7cbe3aac9c81798596b5d",
+  "run": 47496672989,
+  "jobs": {
+    "deploy": {
+      "id": 145604114750,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "restore-check": {
+      "id": 145604116138,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    "verify": {
+      "id": 145604116545,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  },
+  "health": {
+    "service": "RutasEC development",
+    "environment": "development",
+    "revision": "transport-security-v1",
+    "ok": true,
+    "d1": true,
+    "r2": true,
+    "schema": "0058_transport_security",
+    "payments": "disabled"
+  },
+  "apiHeaders": {
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff"
+  },
+  "frontendHeaders": [
+    {
+      "path": "/standard/",
+      "contentSecurityPolicy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "xFrameOptions": "DENY",
+      "xContentTypeOptions": "nosniff"
+    },
+    {
+      "path": "/pilot/",
+      "contentSecurityPolicy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "xFrameOptions": "DENY",
+      "xContentTypeOptions": "nosniff"
+    },
+    {
+      "path": "/account/",
+      "contentSecurityPolicy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "xFrameOptions": "DENY",
+      "xContentTypeOptions": "nosniff"
+    },
+    {
+      "path": "/premium/",
+      "contentSecurityPolicy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "xFrameOptions": "DENY",
+      "xContentTypeOptions": "nosniff"
+    },
+    {
+      "path": "/business/",
+      "contentSecurityPolicy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "xFrameOptions": "DENY",
+      "xContentTypeOptions": "nosniff"
+    },
+    {
+      "path": "/company/",
+      "contentSecurityPolicy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "xFrameOptions": "DENY",
+      "xContentTypeOptions": "nosniff"
+    }
+  ],
+  "assets": [
+    {
+      "path": "/standard/sw.js",
+      "sha256": "390b00b257124096f1155c25e455dcd2694ed3cbf73e6ea6dccffaa5367aa783"
+    },
+    {
+      "path": "/standard/index.html",
+      "sha256": "a508b221c1955fdda6b05def16139753a3462a1c2b4d251eed46b598532b59dd"
+    },
+    {
+      "path": "/pilot/index.html",
+      "sha256": "63d892212eb62af1dd77f8ad6cadea5c8e0170b7ebd1254a41e845e80a2af26c"
+    },
+    {
+      "path": "/account/index.html",
+      "sha256": "5ed01b42055cf771a6f6d765833c50f96857f4c597dd702cc36af9f7cb72f53e"
+    },
+    {
+      "path": "/premium/sw.js",
+      "sha256": "d9d0972357b04c3dfcc583e990c51016717eae07ad79edd2d20a490757723183"
+    },
+    {
+      "path": "/standard/operations.mjs",
+      "sha256": "09d20af8bcf4553850492f7cf96c715d60fa58b7fe45313f8c13c3d1961bf07a"
+    }
+  ],
+  "pagesSha256": "6501902df42be61272f04db290942d957bfa7cbfbcd1285e3a50b8f583df5c17",
+  "appAuth": {
+    "google": false,
+    "email": false,
+    "pilotRegistration": true,
+    "emailMissing": [
+      "AUTH_EMAIL_FROM",
+      "AUTH_EMAIL binding or RESEND_API_KEY"
+    ],
+    "missingGoogleConfiguration": [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET"
+    ],
+    "push": true,
+    "apple": false,
+    "environment": "development"
+  },
+  "adminAuth": {
+    "google": false,
+    "email": false,
+    "pilotRegistration": false,
+    "emailMissing": [
+      "AUTH_EMAIL_FROM",
+      "AUTH_EMAIL binding or RESEND_API_KEY"
+    ],
+    "missingGoogleConfiguration": [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET"
+    ],
+    "push": true,
+    "apple": false,
+    "environment": "development"
+  },
+  "validation": {
+    "backendPassed": 146,
+    "backendFailed": 0,
+    "browserSuitesPassed": 11,
+    "localTargetedPassed": 12,
+    "localTargetedDurationSeconds": 47.73,
+    "npmAdvisoriesAfter": 0,
+    "verificationJobOriginal": 145601247205
+  },
+  "firstDeployAttempt": {
+    "job": 145603540953,
+    "schemaMigrationApplied": true,
+    "cloudflareDeploymentHttpStatus": 504,
+    "recovery": "Re-run failed jobs only"
+  }
+}

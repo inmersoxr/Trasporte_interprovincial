@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {runtime} from './runtime.mjs';
+import {verifiedActor} from './verified-actor.mjs';
+
+test('Registered GADs promote published local places with moderation, scoped counts and verified reviews',async()=>{
+  const r=await runtime({developmentAuth:false});
+  try{
+    const [admin,gad,guest]=await Promise.all(['admin','gad','guest'].map(x=>verifiedActor(r,'territory-'+x)));
+    const central=(path,body)=>admin.call('/platform/conecta/'+path,body);
+    const id=async promise=>{const res=await promise;assert.equal(res.status,200,JSON.stringify(res));return res.data.id;};
+    await r.db.prepare("INSERT INTO platform_admins(user_id,role) VALUES(?,'owner')").bind((await admin.call('/me')).data.id).run();
+    const operatorId=await id(gad.call('/operators',{name:'GAD Demo Baños'}));
+    async function place(kind,slug){
+      const entity=await id(central('entity',{kind,name:slug,slug}));
+      await id(central('entity',{id:entity,name:slug,revision:1,state:'published'}));
+      return entity;
+    }
+    const city=await place('city','banos'), second=await place('city','manta');
+    const gadId=await place('gad','gad-banos'), hotel=await place('hotel','hotel-banos'), coast=await place('hotel','hotel-manta');
+    await id(central('relation',{id:gadId,targetId:city,kind:'located_in'}));
+    await id(central('relation',{id:hotel,targetId:city,kind:'located_in'}));
+    await id(central('relation',{id:coast,targetId:second,kind:'located_in'}));
+    await id(central('delegate-territory',{id:gadId,operatorId,revision:2}));
+    const view='/conecta/territory?entity='+gadId;
+    assert.equal((await guest.call(view)).status,403);
+    assert.deepEqual((await gad.call(view)).data.targets.map(item=>item.id).sort(),[city,hotel].sort());
+    const start=new Date(Date.now()-5*3600000).toISOString().slice(0,10);
+    const campaign={gadId,targetId:hotel,title:'Semana termal',description:'Demostración territorial',start,end:start};
+    assert.equal((await gad.call('/conecta/campaign',{...campaign,targetId:coast})).status,409);
+    const campaignId=await id(gad.call('/conecta/campaign',campaign));
+    assert.deepEqual((await r.call('/conecta/campaigns')).data.items,[]);
+    await id(central('moderate',{id:campaignId,kind:'campaign',state:'published'}));
+    assert.equal((await r.call('/conecta/campaigns?entity='+city)).data.items[0].id,campaignId);
+    assert.deepEqual((await r.call('/conecta/campaigns?entity='+second)).data.items,[]);
+    const hotelOperator=await id(admin.call('/operators',{name:'Hotel de prueba'}));
+    const claimId=await id(admin.call('/conecta/claim',{id:hotel,operatorId:hotelOperator,evidence:'Prueba de titularidad'}));
+    await id(central('review',{id:claimId,state:'approved'}));
+    const service=await id(central('service',{entityId:hotel,name:'Habitación',priceCents:2000}));
+    await id(admin.call('/conecta/room',{serviceId:service,label:'101'}));
+    const dates={serviceId:service,start:'2090-03-10',end:'2090-03-11'};
+    await id(central('slot',{...dates,capacity:1}));
+    const coupon={entityId:hotel,code:'TERMAL25',end:'2090-03-11',percent:25,limit:1};
+    assert.equal((await gad.call('/conecta/coupon',coupon)).status,403);
+    await id(admin.call('/conecta/coupon',coupon));
+    const request={...dates,quantity:1,coupon:coupon.code,requestId:crypto.randomUUID(),totalCents:1500};
+    const quote=await guest.call('/conecta/quote-service',request);
+    assert.deepEqual(quote.data,{totalCents:1500,discountCents:500});
+    assert.equal((await guest.call('/conecta/booking',{...request,totalCents:1})).status,409);
+    const booking=await id(guest.call('/conecta/booking',request));
+    assert.equal(await id(guest.call('/conecta/booking',request)),booking);
+    assert.equal((await gad.call('/conecta/quote-service',request)).status,409);
+    assert.equal(await r.db.prepare('SELECT count(*) AS n FROM conecta_coupon_redemptions').first('n'),1);
+    const review={bookingId:booking,score:5,comment:'Estancia de prueba'};
+    assert.equal((await guest.call('/conecta/review',review)).status,403);
+    await id(admin.call('/conecta/transition',{id:booking,state:'checked_in'}));
+    await id(admin.call('/conecta/transition',{id:booking,state:'completed'}));
+    assert.equal((await gad.call('/conecta/review',review)).status,403);
+    const reviewId=await id(guest.call('/conecta/review',review));
+    assert.equal((await guest.call('/conecta/review',review)).status,409);
+    await id(central('moderate',{id:reviewId,kind:'review',state:'published'}));
+    const item=(await r.call('/conecta/reviews?entity='+hotel)).data.items[0];
+    assert.equal(item.comment,review.comment);
+    assert.equal(item.booking_id,undefined);
+    assert.deepEqual((await gad.call(view)).data.metrics,{fiches:2,bookings:1,completed:1});
+    await id(central('delegate-territory',{id:gadId,revision:3}));
+    assert.equal((await gad.call(view)).status,403);
+    await id(central('moderate',{id:campaignId,kind:'campaign',state:'withdrawn'}));
+    assert.deepEqual((await r.call('/conecta/campaigns')).data.items,[]);
+  }finally{await r.mf.dispose();}
+});

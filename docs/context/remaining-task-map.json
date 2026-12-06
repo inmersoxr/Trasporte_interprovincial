@@ -1,0 +1,1438 @@
+{
+  "methodology": "2026-12-04-bundled",
+  "baseline_product": "4c902780ca85207dd5f55bbb43c852e937b8b4c6",
+  "baseline_tests": "b645b10cd5300eafbc8629252153fb1b36e88201",
+  "baseline_ci": 47261863508,
+  "tasks": [
+    {
+      "id": "08.17",
+      "title": "Programación semanal real del piloto",
+      "formal_status": "BLOQUEADA",
+      "classification": "motor comprobado; selección y semana reales pendientes",
+      "batch": "HUMANO",
+      "sources": [
+        "cloudflare-dev/standard-program-groups.mjs"
+      ],
+      "evidence": [
+        "docs/RECURRING_RETURNS.md",
+        "docs/REAL_PILOT_WEEK.md"
+      ],
+      "human_acceptance": "PENDIENTE",
+      "software_status": "motor existente validado; datos/aceptación reales pendientes"
+    },
+    {
+      "id": "09.01",
+      "title": "Calendario diario",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.02",
+      "title": "Vistas semanal y mensual",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.03",
+      "title": "Filtros contextuales",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.04",
+      "title": "Detalles desde calendario",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.05",
+      "title": "Crear y modificar desde calendario",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.06",
+      "title": "Reasignar, duplicar y cancelar",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.07",
+      "title": "Ocupación y estado",
+      "formal_status": "VALIDADA",
+      "classification": "parcial: backend de agenda/slots y acciones existentes; falta calendario día/semana/mes y filtros/paginación completos",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.08",
+      "title": "Mi jornada",
+      "formal_status": "VALIDADA",
+      "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.09",
+      "title": "Vista Hoy",
+      "formal_status": "VALIDADA",
+      "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.10",
+      "title": "Mi semana",
+      "formal_status": "VALIDADA",
+      "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.11",
+      "title": "Próximo viaje y acción",
+      "formal_status": "VALIDADA",
+      "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "09.12",
+      "title": "Sincronizar cambios administrativos",
+      "formal_status": "VALIDADA",
+      "classification": "agenda del conductor ya existente y comprobada: Hoy/Mi semana, alcance y sincronización; reutilizar, ampliar paginación si procede",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/CALENDAR_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: CI y despliegue comprobados; evidencia compartida B1"
+    },
+    {
+      "id": "10.01",
+      "title": "Auditar y reutilizar reservas",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.02",
+      "title": "Disponibilidad por viaje",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.03",
+      "title": "Selección de asientos",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.04",
+      "title": "Pagos simulados",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.05",
+      "title": "Prevenir doble reserva atómicamente",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.06",
+      "title": "Boletos QR individuales",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.07",
+      "title": "Manifiesto",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.08",
+      "title": "Escaneo QR",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "10.09",
+      "title": "Rechazar boleto de otro viaje",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.10",
+      "title": "Impedir doble embarque",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "10.11",
+      "title": "Sincronizar pendientes y embarcados",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.01",
+      "title": "Kilometraje inicial",
+      "formal_status": "VALIDADA",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "11.02",
+      "title": "Confirmar vehículo y preparación",
+      "formal_status": "VALIDADA",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "11.03",
+      "title": "Iniciar viaje y hora real",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "PENDIENTE",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "11.04",
+      "title": "Activar GPS web",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.05",
+      "title": "Registrar posiciones reales",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "11.06",
+      "title": "Actualizar operaciones",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.07",
+      "title": "Enlace de seguimiento de pasajeros",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.08",
+      "title": "Compartir por WhatsApp",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.09",
+      "title": "Seguimiento sin cuenta desde otra conexión",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "11.10",
+      "title": "Seguimiento privado durante periodos autorizados",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.11",
+      "title": "Múltiples vehículos simultáneos",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "11.12",
+      "title": "Pérdida de señal, permisos y conexión",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "11.13",
+      "title": "Gastos e incidencias",
+      "formal_status": "VALIDADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "11.14",
+      "title": "Finalizar y hora de llegada",
+      "formal_status": "VALIDADA",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "11.15",
+      "title": "Kilometraje final",
+      "formal_status": "VALIDADA",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "11.16",
+      "title": "Cerrar seguimiento público",
+      "formal_status": "VALIDADA",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "11.17",
+      "title": "Historial de conductor y vehículo",
+      "formal_status": "VALIDADA",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "12.01",
+      "title": "Centro de control de flota",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.02",
+      "title": "Propietarios avanzados",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.03",
+      "title": "Gestión de empleados",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.04",
+      "title": "Jornadas laborales",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.05",
+      "title": "Ausencias y vacaciones",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
+    },
+    {
+      "id": "12.06",
+      "title": "Mantenimiento preventivo por kilometraje",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.07",
+      "title": "Mantenimiento correctivo",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.08",
+      "title": "Rendimiento vehicular",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
+    },
+    {
+      "id": "12.09",
+      "title": "Combustible, peajes y gastos",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.10",
+      "title": "Ingresos de reservas",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.11",
+      "title": "Liquidaciones a propietarios y conductores",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
+    },
+    {
+      "id": "12.12",
+      "title": "Cuentas por cobrar",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.13",
+      "title": "Cuentas por pagar",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.14",
+      "title": "Facturación",
+      "formal_status": "BLOQUEADA",
+      "classification": "parcial: documentos/JSON existentes; falta adaptador SRI/firma, además de certificado/configuración externos",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "external_acceptance": "SRI/certificado/credenciales pendientes; no activar integración fiscal real",
+      "software_status": "Preparación existente; falta adaptador/firma SRI y configuración/certificado externos; no factura autorizada"
+    },
+    {
+      "id": "12.15",
+      "title": "Nómina",
+      "formal_status": "AUDITADA",
+      "classification": "parcial según alcance: módulos existentes; verificar métricas/liquidaciones; SRI/IESS/pagos reales no habilitados",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.16",
+      "title": "Estadísticas",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "12.17",
+      "title": "Productividad y rentabilidad",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs",
+        "docs/COMPANY_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
+    },
+    {
+      "id": "12.18",
+      "title": "Capas empresariales en calendario",
+      "formal_status": "VALIDADA",
+      "classification": "incremento empresarial comprobado y publicado",
+      "batch": "B1-CALENDARIO",
+      "sources": [
+        "cloudflare-dev/standard-pilot.mjs",
+        "cloudflare-dev/pilot/app.mjs",
+        "cloudflare-dev/pilot/dashboard.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs",
+        "cloudflare-dev/tests/overnight-dashboard.test.mjs",
+        "docs/COMPANY_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA gestión interna; fuenteebb959d/CI47441613095, alcance fiscal/laboral externo separado"
+    },
+    {
+      "id": "13.01",
+      "title": "Cuatro vehículos reales",
+      "formal_status": "AUDITADA",
+      "classification": "software existente; aceptación de recursos/cuentas/semana reales pendiente",
+      "batch": "HUMANO",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "13.02",
+      "title": "Cuatro conductores independientes",
+      "formal_status": "AUDITADA",
+      "classification": "software existente; aceptación de recursos/cuentas/semana reales pendiente",
+      "batch": "HUMANO",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "13.03",
+      "title": "Programación de 56 viajes",
+      "formal_status": "AUDITADA",
+      "classification": "software existente; aceptación de recursos/cuentas/semana reales pendiente",
+      "batch": "HUMANO",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "13.04",
+      "title": "Reservas desde conexiones diferentes",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "13.05",
+      "title": "Reasignar con reservas",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "13.06",
+      "title": "Modificar recurrentes",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "13.07",
+      "title": "Embarques QR reales",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "13.08",
+      "title": "Viajes y GPS reales",
+      "formal_status": "AUDITADA",
+      "classification": "existente con pruebas de protocolo; completar conexiones UI y kilometraje que falten; GPS físico pendiente",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md"
+      ],
+      "human_acceptance": "PENDIENTE"
+    },
+    {
+      "id": "13.09",
+      "title": "Kilometraje e historial",
+      "formal_status": "EN PRUEBAS",
+      "classification": "incremento software comprobado y publicado; reutiliza GPS y flota sin certificar carretera",
+      "batch": "B3-EJECUCION-GPS",
+      "sources": [
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-gps.mjs",
+        "cloudflare-dev/premium-api.mjs"
+      ],
+      "evidence": [
+        "cloudflare-dev/tests/gps.test.mjs",
+        "cloudflare-dev/tests/gps-local.e2e.mjs",
+        "cloudflare-dev/tests/premium.test.mjs",
+        "docs/ENTERPRISE_PILOT.md",
+        "docs/SERVICE_EXECUTION.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA: incremento preparación/lecturas e integridad, fuente8694184/CI47411319451; aceptación física y alcance integral separados"
+    },
+    {
+      "id": "13.10",
+      "title": "Gestión empresarial integrada",
+      "formal_status": "AUDITADA",
+      "classification": "existente con evidencia software; revisar integración y alcance exacto",
+      "batch": "B4-EMPRESA",
+      "sources": [
+        "cloudflare-dev/premium-enterprise.mjs",
+        "cloudflare-dev/business/app.mjs"
+      ],
+      "evidence": [
+        "docs/ENTERPRISE_PILOT.md",
+        "cloudflare-dev/tests/enterprise.test.mjs",
+        "cloudflare-dev/tests/enterprise-local.e2e.mjs"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software"
+    },
+    {
+      "id": "13.11",
+      "title": "Permisos y seguridad",
+      "formal_status": "VALIDADA",
+      "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
+      "batch": "B5-CIERRE",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "13.12",
+      "title": "Persistencia y sincronización",
+      "formal_status": "VALIDADA",
+      "classification": "existente con evidencia software; reconciliar aceptación conjunta, conservar pendientes físicos",
+      "batch": "B2-TRANSACCIONAL",
+      "sources": [
+        "cloudflare-dev/standard-reservations.mjs",
+        "cloudflare-dev/standard-operations.mjs",
+        "cloudflare-dev/standard-changes.mjs"
+      ],
+      "evidence": [
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "cloudflare-dev/tests/standard.test.mjs",
+        "cloudflare-dev/tests/ground-transport.test.mjs",
+        "cloudflare-dev/tests/reservation-preservation.test.mjs",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "13.13",
+      "title": "UX móvil",
+      "formal_status": "VALIDADA",
+      "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
+      "batch": "B5-CIERRE",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "13.14",
+      "title": "UX escritorio",
+      "formal_status": "VALIDADA",
+      "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
+      "batch": "B5-CIERRE",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "13.15",
+      "title": "Corregir regresiones",
+      "formal_status": "VALIDADA",
+      "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
+      "batch": "B5-CIERRE",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "13.16",
+      "title": "Pruebas finales",
+      "formal_status": "AUDITADA",
+      "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
+      "batch": "B5-CIERRE",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    },
+    {
+      "id": "13.17",
+      "title": "Desplegar piloto validado",
+      "formal_status": "AUDITADA",
+      "classification": "validación integral y/o humana pendiente; reutilizar pruebas de bloques anteriores",
+      "batch": "B5-CIERRE",
+      "sources": [
+        "cloudflare-dev/tests/operator-workspace-local.e2e.mjs"
+      ],
+      "evidence": [
+        "TESTS.md",
+        "docs/FUTURE_SCHEDULE_CHANGES.md",
+        "docs/FINAL_ACCEPTANCE.md"
+      ],
+      "human_acceptance": "no es bloqueo del criterio software",
+      "software_status": "VALIDADA en desarrollo con dc7842f y CI47450558200. Aceptación integral física pendiente."
+    }
+  ],
+  "calendar_validation": {
+    "source": "bb0a00a21c4788593bbab31086209f98f0ffc13a",
+    "run": 47351723014,
+    "verify": 145105622292,
+    "deploy": 145110829224,
+    "evidence": "docs/CALENDAR_EXECUTION.md"
+  },
+  "carryovers": [
+    {
+      "scope": "Fase06: asignaciones privadas/personalizadas sin salida",
+      "status": "PENDIENTE de reconciliación puntual",
+      "evidence": [
+        "docs/ASSIGNMENT_STATUS.md",
+        "docs/HABITUAL_DRIVER.md",
+        "docs/DRIVER_PERIODS.md"
+      ],
+      "note": "Los76IDs del mapa no certifican que los95anteriores estén íntegramente validados. Conservar requisitos parciales previos."
+    }
+  ]
+}
