@@ -2,7 +2,7 @@
 
 Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La base `dcfa4f2` incorpora la planificación de la etapa posterior de Premium Inteligente y UX. Se preservan Standard, Premium, el mockup V2 y los despliegues históricos.
 
-## Cierre funcional y siete territorios · EN PRUEBAS
+## Cierre funcional y siete territorios · VALIDADOS en desarrollo
 
 Prioridades 1–4 de la [auditoría del 6 de diciembre](docs/CONECTA_AUDITORIA_INTEGRAL.md). Recepción registra ventas y entradas con QR en el inventario común. Los paquetes se trasladan entre salidas compatibles en una transacción con revisión e historial. El itinerario integra transporte, reservas, paquetes y compras con paginación por cuenta. El boleto ajusta recomendaciones según el estado de viaje y una estancia vigente.
 
@@ -10,8 +10,8 @@ Los siete pilotos son Baños, Manta, Cuenca, Guayaquil, Quito, Puyo y Macas. Cad
 
 Las migraciones 0067, 0068 y 0069 amplían D1 y proyectan catálogo e inventario a Entity. El cargador de desarrollo solo añade datos demo faltantes con claves estables y se ejecuta en lotes por territorio. Las pruebas dirigidas verificaron conflictos y rollback de paquetes, permisos y QR, competencia por existencias, atribución, paginación y navegación de los siete pilotos a 390 y 1280 px. [Prueba integrada](cloudflare-dev/tests/conecta-closure.test.mjs).
 
-La publicación usa [Cloudflare Pages de desarrollo](https://conecta-rutasec-dev.pages.dev/standard/) y [administración de desarrollo](https://rutasec-admin-dev.drbrownlabs.workers.dev/conecta). La versión `05b3be7` se desplegó con 153 pruebas de backend y 11 suites de navegador. Pages confirmó compras, boletos con sugerencias, itinerario y cancelación en los siete territorios, con reprogramación en Puyo. El incremento contextual valida `conecta-seven-pilots-v2`, esquema 0069 y pagos deshabilitados. La evidencia de publicación se registra en la auditoría.
+La publicación usa [Cloudflare Pages de desarrollo](https://conecta-rutasec-dev.pages.dev/standard/) y [administración de desarrollo](https://rutasec-admin-dev.drbrownlabs.workers.dev/conecta). La versión `05b3be7` se desplegó con 153 pruebas de backend y 11 suites de navegador. Pages confirmó compras, boletos con sugerencias, itinerario y cancelación en los siete territorios, con reprogramación en Puyo. El incremento `c7890d2` está publicado y comprobado en Pages con health `conecta-seven-pilots-v2`, esquema 0069 y pagos deshabilitados. [CI y publicación](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47703557494).
 
 ## Integraciones y aceptación externa
 
-D1 mantiene la autoridad transaccional y los buzones de Entity Core. La publicación y el sincronizador conservan el contrato con Scorpio, PostGIS y Núcleo. El enlace en Cloudflare requiere un Core HTTPS y credenciales separadas de directorio y operaciones. La verificación real de identidad, los controles privilegiados y el piloto físico se registran por separado. [Contratos y pruebas previas](docs/PROPUESTA_INTEGRACION_ENTITY.md) · [Aceptación](docs/FINAL_ACCEPTANCE.md).
+D1 mantiene la autoridad transaccional y los buzones de Entity Core. La publicación y el sincronizador conservan el contrato con Scorpio, PostGIS y Núcleo. Las pruebas temporales confirmaron el grafo de los siete pilotos, el cambio de relaciones de paquete y boleto, la proyección en Scorpio/PostGIS y la consulta de Núcleo. El enlace en Cloudflare requiere un Core HTTPS y credenciales separadas de directorio y operaciones. La verificación real de identidad, los controles privilegiados y el piloto físico se registran por separado. [Contratos y pruebas previas](docs/PROPUESTA_INTEGRACION_ENTITY.md) · [Aceptación](docs/FINAL_ACCEPTANCE.md).

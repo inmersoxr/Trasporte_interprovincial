@@ -96,3 +96,9 @@ La [prueba integrada](../cloudflare-dev/tests/conecta-closure.test.mjs) verifica
 ### Aceptaciones separadas
 
 La verificación de identidad externa, la política de MFA de cuentas privilegiadas, SRI, la entrega turística por correo o mensajería, la conciliación con pasarela y el piloto físico requieren aceptación o configuración separada. La publicidad permite alcance y vigencia por ficha, paquete o URL y medición interna. Presupuestos, facturación y segmentación publicitaria avanzada quedan fuera de esa medición. Los recursos actuales se conservan para que los vacíos de aceptación puedan comprobarse en su entorno correspondiente.
+
+### Evidencia de la publicación final
+
+La versión `c7890d2` completó 153 pruebas de backend, las 11 suites de navegador y los despliegues del Worker, Pages y administración. Health confirmó `conecta-seven-pilots-v2`, esquema 0069, D1/R2 y pagos deshabilitados. Los tres assets comprobados coincidieron por SHA-256 con el build. Pages volvió a confirmar compras y cancelaciones de prueba, boletos con recomendaciones e itinerarios persistentes en los siete destinos. Se cambió la salida en Puyo con ID e importe estables. Se cancelaron todas las compras de la prueba. [CI, migración y publicación](https://github.com/inmersoxr/Trasporte_interprovincial/actions/runs/47703557494).
+
+El Core temporal confirmó las 49 relaciones territoriales y drenó los buzones. Tras la reprogramación, el grafo vigente conserva el nuevo paquete y el nuevo boleto. El producto conserva el vínculo con el comercio. Las seis pruebas de contrato con Entity Core, Scorpio 6.0.2, PostgreSQL 17.12, PostGIS 3.5.2 y Núcleo pasaron. La prueba de Núcleo usó un puente HTTP local autorizado. El paso remoto de Entity quedó omitido en CI porque el entorno carece del origen HTTPS configurado. El rollback de interfaz y API puede usar el despliegue anterior. Las migraciones aditivas conservan los registros y el historial operativo.
