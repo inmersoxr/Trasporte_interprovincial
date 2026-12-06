@@ -27,18 +27,18 @@ export async function boardPassenger(env,core,b){
     AND EXISTS(SELECT 1 FROM bookings WHERE id=? AND status='confirmed' AND service_at=?)
     AND NOT EXISTS(SELECT 1 FROM departures WHERE id=? AND status NOT IN('published','boarding','running'))
     AND NOT EXISTS(SELECT 1 FROM standard_tracking WHERE (booking_id=? OR departure_id=?) AND service_status='completed')
-    AND EXISTS(SELECT 1 FROM standard_booking_details m JOIN operators o ON o.id=m.operator_id JOIN vehicles v ON v.id=m.vehicle_id WHERE m.booking_id=? AND ${allowed})`,[at,id,position,id,booking.service_at,booking.departure_id,id,booking.departure_id,id,...accessArgs]),
+    AND EXISTS(SELECT 1 FROM standard_booking_details m JOIN operators o ON o.id=m.operator_id JOIN vehicles v ON v.id=m.vehicle_id WHERE m.booking_id=? AND ${allowed}) RETURNING position`,[at,id,position,id,booking.service_at,booking.departure_id,id,booking.departure_id,id,...accessArgs]),
    stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,'booking',?,'boarded' WHERE EXISTS(SELECT 1 FROM standard_passengers WHERE booking_id=? AND position=? AND boarded_at IS NOT NULL)",[id+':board:'+position,b.operatorId,id,id,position])]);
-  if(result[0].meta.changes!==1)throw failure('Pasajero ya embarcado o boleto no habilitado',409);
+  if(result[0].results.length!==1)throw failure('Pasajero ya embarcado o boleto no habilitado',409);
  }else{
   if(position!==0)throw failure('QR de grupo no válido');
   const booking=await stmt(db,'SELECT * FROM standard_custom_bookings WHERE id=? AND operator_id=?',[id,b.operatorId]).first();if(!booking)throw failure('Servicio de otra operadora',403);
   kind='custom';serviceId=id;selectedService(env,b,kind,id,booking.service_at,failure);
   const result=await db.batch([
    stmt(db,`UPDATE standard_custom_bookings SET boarded_at=? WHERE id=? AND boarded_at IS NULL AND service_at=? AND status IN('confirmed','running')
-    AND EXISTS(SELECT 1 FROM operators o JOIN vehicles v ON v.operator_id=o.id WHERE o.id=standard_custom_bookings.operator_id AND v.id=standard_custom_bookings.vehicle_id AND ${allowed})`,[at,id,booking.service_at,...accessArgs]),
+    AND EXISTS(SELECT 1 FROM operators o JOIN vehicles v ON v.operator_id=o.id WHERE o.id=standard_custom_bookings.operator_id AND v.id=standard_custom_bookings.vehicle_id AND ${allowed}) RETURNING id`,[at,id,booking.service_at,...accessArgs]),
    stmt(db,"INSERT OR IGNORE INTO standard_operational_events(id,operator_id,entity_kind,entity_id,event) SELECT ?,?,'custom',?,'group_boarded' WHERE EXISTS(SELECT 1 FROM standard_custom_bookings WHERE id=? AND boarded_at IS NOT NULL)",[id+':board:0',b.operatorId,id,id])]);
-  if(result[0].meta.changes!==1)throw failure('Grupo ya embarcado o servicio no habilitado',409);
+  if(result[0].results.length!==1)throw failure('Grupo ya embarcado o servicio no habilitado',409);
  }
  return{boarded:true,boardedAt:at,serviceKind:kind,serviceId,payments:'simulated',simulated:true};
 }

@@ -1,16 +1,25 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout } from 'node:timers/promises';
 import { test } from 'node:test';
-import { entityClient, prioritizeEntityLinks, publishEntityContext } from '../cloudflare-dev/standard-entity.mjs';
+import { entityClient, entityInventoryCapability, prioritizeEntityLinks, publishEntityContext, publishEntityOperations } from '../cloudflare-dev/standard-entity.mjs';
 
-function directory() {
+function directory(operations = false) {
   const sql = new DatabaseSync(':memory:');
-  sql.exec('CREATE TABLE operators(id TEXT PRIMARY KEY); CREATE TABLE users(id TEXT PRIMARY KEY); CREATE TABLE schema_migrations(version TEXT PRIMARY KEY);');
-  for (const name of ['0054_conecta_directory','0060_entity_context']) {
-    sql.exec(readFileSync(new URL('../sync-service/migrations/'+name+'.sql',import.meta.url),'utf8'));
+  const migrations=new URL('../sync-service/migrations/',import.meta.url);
+  if(operations){
+    for(const file of readdirSync(migrations).filter(file=>file.endsWith('.sql')).sort()){
+      sql.exec(readFileSync(new URL(file,migrations),'utf8'));
+    }
+  }else{
+    sql.exec('CREATE TABLE operators(id TEXT PRIMARY KEY); CREATE TABLE users(id TEXT PRIMARY KEY); CREATE TABLE schema_migrations(version TEXT PRIMARY KEY);');
+    for(const file of ['0054_conecta_directory.sql','0060_entity_context.sql']){
+      sql.exec(readFileSync(new URL(file,migrations),'utf8'));
+    }
   }
   const db = {
     prepare(query) {
@@ -144,4 +153,114 @@ test('Entity receives both territories from the CONECTA publisher', {
       assert.ok(found,'Scorpio did not expose the projected relationship');
     });
   }
+});
+
+
+test('Operations publish reservations and inventory in their own Entity space',async()=>{
+  const {db,sql,create,publish}=directory(true);
+  const place=create('hotel','Hotel sintético','qa-hotel');
+  publish(place);
+  sql.prepare("INSERT INTO users(id,email,display_name) VALUES('customer','never-export@example.invalid','Never Export')").run();
+  sql.prepare("INSERT INTO conecta_services(id,entity_id,name,kind,price_cents) VALUES('room-rate',?,'Doble','room',2000)").run(place);
+  sql.prepare("INSERT INTO conecta_slots(service_id,starts_at,capacity) VALUES('room-rate','2099-01-01',1)").run();
+  sql.prepare("INSERT INTO conecta_bookings(id,service_id,traveler_id,quantity,total_cents) VALUES('stay','room-rate','customer',1,2000)").run();
+  sql.prepare("INSERT INTO conecta_booking_slots VALUES('stay','room-rate','2099-01-01')").run();
+  const sent=[];
+  const live=Boolean(process.env.ENTITY_OPERATIONS_API_TOKEN);
+  const env={DB:db,ENTITY_BASE_URL:process.env.ENTITY_BASE_URL||'http://127.0.0.1:18011',ENTITY_OPERATIONS_API_TOKEN:process.env.ENTITY_OPERATIONS_API_TOKEN||'scope-fixture'};
+  const coreIds=new Map();
+  const published=async (url,req)=>{
+    if(url.pathname.endsWith('/status'))return live?fetch(url,req):Response.json({space:'conectaops'});
+    const batch=JSON.parse(req.body);
+    sent.push(batch);
+    if(live){
+      const response=await fetch(url,req);
+      assert.equal(response.status,201);
+      const result=await response.clone().json();
+      for(const [index,record] of (batch.entities||[]).entries())coreIds.set(record.key,result.entities[index]);
+      return response;
+    }
+    return Response.json({entities:(batch.entities||[]).map(e=>'core-'+e.key),relations:(batch.relations||[]).map(()=>randomUUID())},{status:201});
+  };
+  const wrongScope=async (url)=>{assert.equal(url.pathname,'/v1/context/status');return Response.json({space:'conecta'});};
+  await assert.rejects(publishEntityOperations(env,wrongScope),/operations space required/);
+  for(let pass=0;pass<5;pass++)await publishEntityOperations(env,published);
+  const state=()=>sent.flatMap(batch=>batch.entities||[]).filter(record=>record.namespace==='conecta:slot').at(-1).state;
+  assert.equal(state().available,0);
+  assert.ok(sent.flatMap(batch=>batch.relations||[]).some(link=>link.type==='consumes_slot'&&link.source.key==='stay'));
+  assert.doesNotMatch(JSON.stringify(sent),/never-export|Never Export|"customer"|2000/);
+  assert.doesNotMatch(sql.prepare("SELECT group_concat(payload) payload FROM entity_outbox").get().payload,/room-rate|consumes_slot/);
+  sql.prepare("UPDATE conecta_bookings SET state='cancelled' WHERE id='stay'").run();
+  await publishEntityOperations(env,published);
+  assert.equal(state().available,1);
+  if(live){
+    const client=entityClient({...env,ENTITY_API_TOKEN:env.ENTITY_OPERATIONS_API_TOKEN});
+    const graph=await client.graph(coreIds.get('stay'));
+    assert.ok(graph.edges.some(edge=>edge.type==='consumes_slot'&&edge.target_id===coreIds.get('room-rate/2099-01-01')));
+    await assert.rejects(entityClient(process.env).graph(coreIds.get('stay')),error=>error.status===404);
+  }
+});
+
+
+test('Núcleo reads only inventory linked to the published place',async()=>{
+  const {db,sql,create,publish}=directory(true);
+  const place=create('hotel','Hotel sintético','inventory-qa');
+  publish(place);
+  const service=randomUUID(),startsAt='2099-01-01', token=randomUUID();
+  sql.prepare("INSERT INTO conecta_services(id,entity_id,name,kind,price_cents) VALUES(?,?,'Doble','room',1000)").run(service,place);
+  sql.prepare('INSERT INTO conecta_slots(service_id,starts_at,capacity) VALUES(?,?,1)').run(service,startsAt);
+  const env={...process.env,DB:db,ENTITY_INVENTORY_TOKEN:token};
+  if(process.env.ENTITY_TEST_CAPABILITY_PORT)await publishEntityContext(env);
+  else sql.prepare('INSERT INTO entity_directory_ids(place_id,entity_id) VALUES(?,?)').run(place,'hotel-core');
+  const resource=sql.prepare('SELECT entity_id FROM entity_directory_ids WHERE place_id=?').get(place).entity_id;
+  const inputs={serviceId:service,startsAt};
+  const payload={operation:'conecta.inventory.read',resource_id:resource,space:'conecta',inputs};
+  const call=(body,authorization)=>entityInventoryCapability(new Request('https://fixture.example/internal/entity/inventory',{
+    method:'POST',body:JSON.stringify(body),headers:{Authorization:authorization,'Idempotency-Key':'qa-inventory'}
+  }),env);
+  assert.equal((await call(payload,'Bearer incorrect')).status,401);
+  assert.equal((await call({...payload,resource_id:'other-place'},'Bearer '+token)).status,404);
+  assert.deepEqual(await (await call(payload,'Bearer '+token)).json(),{confirmed:true,value:{...inputs,available:1}});
+  if(!process.env.ENTITY_TEST_CAPABILITY_PORT)return;
+
+  // This loopback relay represents the authenticated service boundary. It has no public listener.
+  const relay=createServer(async(request,response)=>{
+    try{
+      const data=[];
+      for await(const chunk of request)data.push(chunk);
+      const result=await entityInventoryCapability(new Request('http://127.0.0.1/internal/entity/inventory',{
+        method:request.method,
+        headers:{Authorization:'Bearer '+token,'Idempotency-Key':request.headers['idempotency-key']||''},
+        body:Buffer.concat(data)
+      }),env);
+      response.writeHead(result.status,{'Content-Type':'application/json'});
+      response.end(await result.text());
+    }catch{response.writeHead(500);response.end();}
+  });
+  relay.listen(Number(process.env.ENTITY_TEST_CAPABILITY_PORT),'127.0.0.1');
+  await once(relay,'listening');
+  try{
+    async function rest(path,body,method='POST'){
+      const response=await fetch(new URL('/v1/'+path,process.env.ENTITY_BASE_URL),{
+        method,headers:{Authorization:'Bearer '+process.env.ENTITY_API_TOKEN,'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+      });
+      assert.ok(response.ok,await response.clone().text());
+      return response.json();
+    }
+    const operation=payload.operation,permission='conecta:inventory';
+    const cap=await rest('entities/'+resource+'/capabilities',{operation,required_permission:permission,description:'Read current published CONECTA inventory'});
+    const object=(properties)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
+    const fields={serviceId:{type:'string'},startsAt:{type:'string'}};
+    await rest('integrations/capabilities/'+cap.id+'/binding',{
+      adapter:'conecta-inventory',
+      descriptor:{capability_id:cap.id,canonical_id:operation,resource_id:resource,modality:'read',category:'inventory',
+        input_schema:object(fields),output_schema:object({...fields,available:{type:'integer'}}),
+        semantics:'Read the current authorized slot',permission,provenance:{source:'conecta'}}
+    },'PUT');
+    const result=await rest('integrations/invocations',{request_id:randomUUID(),capability_id:cap.id,inputs});
+    assert.equal(result.status,'verified');
+    assert.equal(result.simulated,false);
+    assert.deepEqual(result.value,{...inputs,available:1});
+  }finally{await new Promise(resolve=>relay.close(resolve));}
 });

@@ -1,4 +1,4 @@
-import {publishEntityContext} from './standard-entity.mjs';
+import {publishEntityContext,publishEntityOperations,entityInventoryCapability} from './standard-entity.mjs';
 import { conecta } from './standard-conecta.mjs';
 import {handlePilot} from './standard-pilot.mjs';
 import {enterpriseAlerts} from './premium-enterprise.mjs';
@@ -12,7 +12,7 @@ import {handleAuth} from './identity.mjs';
 import {verifiedIdentity,stmt,rows,hash,failure,integer,text,command} from './standard-api.mjs';
 import { handleStandard } from './standard-api.mjs';
 // Isolated development API. The original demo Worker/ledger are never imported.
-const REVISION = 'transport-security-v1';
+const REVISION = 'entity-operations-v1';
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -22,9 +22,11 @@ export default {
   async scheduled(event,env,ctx){
     ctx.waitUntil(scheduledTasks(event,env).then(()=>runJob(env,'maintenanceAlerts',()=>enterpriseAlerts(env))));
     if(env.ENTITY_BASE_URL && env.ENTITY_API_TOKEN)ctx.waitUntil(runJob(env,'entityContext',()=>publishEntityContext(env)));
+    if(env.ENTITY_BASE_URL && env.ENTITY_OPERATIONS_API_TOKEN)ctx.waitUntil(runJob(env,'entityOperations',()=>publishEntityOperations(env)));
   },
   async fetch(request, env,ctx) {
     const path = new URL(request.url).pathname;
+    if(path==='/internal/entity/inventory')return entityInventoryCapability(request,env);
     const identity = request => verifiedIdentity(request, env);
     if(path.startsWith('/auth/')){try{return await handleAuth(request,env,{identity,stmt,rows,hash,failure});}catch(error){return json({error:error.status?error.message:'No se pudo completar el acceso'},error.status||503);}}
     if (path.startsWith('/api/')) {
@@ -46,10 +48,10 @@ export default {
     try {
       const migration = await env.DB.prepare(
         'SELECT version FROM schema_migrations WHERE version = ?'
-      ).bind('0058_transport_security').first();
+      ).bind('0061_entity_operations').first();
       // List one object only; never publish object names or content.
       await env.BUCKET.list({ limit: 1 });
-      if (!migration || migration.version !== '0058_transport_security') throw new Error('Migration missing');
+      if (!migration || migration.version !== '0061_entity_operations') throw new Error('Migration missing');
       return json({ service: 'RutasEC development', environment: 'development',
         revision: REVISION, ok: true, d1: true, r2: true,
         schema: migration.version, payments: 'disabled' });

@@ -25,16 +25,32 @@ export async function inventory(request,env,c,path,central=false) {
   if(central && !await get("SELECT 1 FROM platform_admins WHERE user_id=? AND role='owner'",[user.id])) fail('Acceso de administración requerido',403);
   const owns=central ? "EXISTS(SELECT 1 FROM platform_admins WHERE user_id=? AND role='owner')"
     : "EXISTS(SELECT 1 FROM memberships WHERE operator_id=e.operator_id AND user_id=? AND role='owner')";
+  const operates = `EXISTS(SELECT 1 FROM organization_capabilities access
+    WHERE access.operator_id=e.operator_id AND access.user_id=?
+    AND access.capability IN ('*','conecta.'||e.kind||'.operate'))`;
   if(central && isGet && path==='services'){
     const id=url.searchParams.get('entity')||'';
-    return {items:await rows(db,'SELECT * FROM conecta_services WHERE entity_id=? ORDER BY name LIMIT 100',[id]),slots:[]};
+    const items=await rows(db,'SELECT * FROM conecta_services WHERE entity_id=? ORDER BY name LIMIT 100',[id]);
+    const slots=await rows(db,`SELECT a.service_id,a.starts_at,a.capacity,a.reserved,a.capacity-a.reserved available
+      FROM conecta_slots a JOIN conecta_services s ON s.id=a.service_id
+      WHERE s.entity_id=? AND a.starts_at>=? ORDER BY a.starts_at,a.service_id LIMIT 500`,[id,new Date().toISOString().slice(0,10)]);
+    return {items,slots};
   }
-  if(central && !['service','slot'].includes(path)) fail('Operación no disponible',404);
-  const bookingSQL=`SELECT b.*,s.name service,e.name establishment,e.operator_id,
+  if(central && !['service','slot','rooms','room','room-ready','resources'].includes(path)) fail('Operación no disponible',404);
+  const bookingSQL=`SELECT b.*,s.name service,s.kind service_kind,e.name establishment,e.operator_id,e.kind entity_kind,
     (SELECT min(starts_at) FROM conecta_booking_slots WHERE booking_id=b.id) starts_at
     FROM conecta_bookings b JOIN conecta_services s ON s.id=b.service_id JOIN conecta_entities e ON e.id=s.entity_id`;
+  if(isGet && path==='rooms'){
+    return {items:await rows(db,`SELECT r.* FROM conecta_rooms r JOIN conecta_services s ON s.id=r.service_id
+      JOIN conecta_entities e ON e.id=s.entity_id WHERE e.id=? AND ${central?owns:operates} ORDER BY r.label LIMIT 200`,
+    [url.searchParams.get('entity')||'',user.id])};
+  }
+  if(isGet && path==='resources'){
+    return {items:await rows(db,`SELECT r.* FROM conecta_resources r JOIN conecta_entities e ON e.id=r.entity_id
+      WHERE e.id=? AND ${central?owns:operates} ORDER BY r.kind,r.label LIMIT 200`,[url.searchParams.get('entity')||'',user.id])};
+  }
   if(isGet && path==='itinerary') return {items:await rows(db,bookingSQL+' WHERE b.traveler_id=? ORDER BY b.created_at DESC LIMIT 100',[user.id])};
-  if(isGet && path==='agenda') return {items:await rows(db,bookingSQL+' WHERE '+owns+' ORDER BY b.created_at DESC LIMIT 100',[user.id])};
+  if(isGet && path==='agenda') return {items:await rows(db,bookingSQL+' WHERE '+operates+' ORDER BY b.created_at DESC LIMIT 100',[user.id])};
   if(request.method!=='POST') fail('Operación no disponible',405);
   if(env.ALLOW_DEVELOPMENT_AUTH!=='true') requireOrigin(request,failure);
   const raw=await request.text();
@@ -51,6 +67,32 @@ export async function inventory(request,env,c,path,central=false) {
       if(/CHECK constraint failed/.test(error.message)) fail('La disponibilidad, los permisos o el estado cambiaron.',409);
       throw error;
     }
+  }
+  if(path==='resources'){
+    const entity=await get('SELECT e.kind FROM conecta_entities e WHERE e.id=? AND '+owns,[b.entityId||'',user.id]);
+    if(!entity)fail('Sin acceso a la ficha',403);
+    const allowed={restaurant:['table','menu_item'],agency:['guide']};
+    if(!allowed[entity.kind]?.includes(b.kind)||typeof b.label!=='string'||!b.label.trim()||b.label.trim().length>100)fail('Recurso no válido',400);
+    const price=b.kind==='menu_item'?int(b.priceCents,0,10000000):null;
+    const id=crypto.randomUUID();
+    return save([entityOwner(b.entityId),core('NOT EXISTS(SELECT 1 FROM conecta_resources WHERE entity_id=? AND kind=? AND label=?)',[b.entityId,b.kind,b.label.trim()]),
+      run('INSERT INTO conecta_resources(id,entity_id,kind,label,price_cents) VALUES(?,?,?,?,?)',[id,b.entityId,b.kind,b.label.trim(),price])],id);
+  }
+  if(path==='room' || path==='room-ready'){
+    const room=path==='room-ready' ? await get('SELECT * FROM conecta_rooms WHERE id=?',[b.id||'']) : null;
+    if(path==='room-ready'&&!room)fail('Habitación no disponible',404);
+    const record=await get(`SELECT s.id,s.entity_id,${owns} managed,${operates} operable
+      FROM conecta_services s JOIN conecta_entities e ON e.id=s.entity_id WHERE s.id=? AND s.kind='room'`,
+      [user.id,user.id,room?.service_id||b.serviceId||'']);
+    if(!record || !(record.managed || (room&&record.operable)))fail('Sin acceso a la habitación',403);
+    if(path==='room'){
+      if(typeof b.label!=='string'||!b.label.trim()||b.label.length>60)fail('Indica el número o nombre de la habitación');
+      const id=crypto.randomUUID();
+      return save([entityOwner(record.entity_id),run('INSERT INTO conecta_rooms(id,service_id,label) VALUES(?,?,?)',[id,record.id,b.label.trim()])],id);
+    }
+    return save([core(`EXISTS(SELECT 1 FROM conecta_entities e WHERE e.id=? AND ${record.managed?owns:operates})`,[record.entity_id,user.id]),
+      core("EXISTS(SELECT 1 FROM conecta_rooms WHERE id=? AND state='cleaning')",[room.id]),
+      run("UPDATE conecta_rooms SET state='ready' WHERE id=?",[room.id])],room.id);
   }
   if(path==='service'){
     const entity=await get('SELECT * FROM conecta_entities e WHERE id=? AND '+owns,[b.entityId||'',user.id]);
@@ -103,12 +145,25 @@ export async function inventory(request,env,c,path,central=false) {
     const transitions={cancelled:'confirmed',checked_in:'confirmed',completed:'checked_in'};
     const from=transitions[b.state];
     if(!from)fail('Estado no válido');
-    const managed=await get('SELECT 1 FROM memberships WHERE operator_id=? AND user_id=? AND role=?',[booking.operator_id,user.id,'owner']);
-    if(!managed && !(booking.traveler_id===user.id&&b.state==='cancelled'))fail('Sin acceso a esta reserva',403);
-    const scope=managed ? core("EXISTS(SELECT 1 FROM memberships WHERE operator_id=? AND user_id=? AND role='owner')",[booking.operator_id,user.id])
+    const canOperate = "EXISTS(SELECT 1 FROM organization_capabilities WHERE operator_id=? AND user_id=? AND capability IN ('*',?))";
+    const grant=[booking.operator_id,user.id,'conecta.'+booking.entity_kind+'.operate'];
+    const managed=await get('SELECT '+canOperate+' AS allowed',grant);
+    if(!managed.allowed && !(booking.traveler_id===user.id&&b.state==='cancelled'))fail('Sin acceso a esta reserva',403);
+    const scope=managed.allowed ? core(canOperate,grant)
       : core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND traveler_id=?)',[booking.id,user.id]);
-    return save([scope,core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND state=?)',[booking.id,from]),
-      run('UPDATE conecta_bookings SET state=? WHERE id=?',[b.state,booking.id])],booking.id);
+    const ops=[scope,core('EXISTS(SELECT 1 FROM conecta_bookings WHERE id=? AND state=?)',[booking.id,from])];
+    if(booking.service_kind==='room' && b.state==='checked_in'){
+      ops.push(core("(SELECT count(*) FROM conecta_rooms WHERE service_id=? AND state='ready')>=?",[booking.service_id,booking.quantity]));
+      ops.push(run(`INSERT INTO conecta_stays(booking_id,room_id) SELECT ?,id FROM conecta_rooms
+        WHERE service_id=? AND state='ready' ORDER BY label,id LIMIT ?`,[booking.id,booking.service_id,booking.quantity]));
+      ops.push(run("UPDATE conecta_rooms SET state='occupied' WHERE id IN (SELECT room_id FROM conecta_stays WHERE booking_id=?)",[booking.id]));
+    }
+    if(booking.service_kind==='room' && b.state==='completed'){
+      ops.push(run("UPDATE conecta_rooms SET state='cleaning' WHERE id IN (SELECT room_id FROM conecta_stays WHERE booking_id=? AND released_at IS NULL)",[booking.id]));
+      ops.push(run('UPDATE conecta_stays SET released_at=CURRENT_TIMESTAMP WHERE booking_id=? AND released_at IS NULL',[booking.id]));
+    }
+    ops.push(run('UPDATE conecta_bookings SET state=? WHERE id=?',[b.state,booking.id]));
+    return save(ops,booking.id);
   }
   fail('Operación no disponible',404);
 }

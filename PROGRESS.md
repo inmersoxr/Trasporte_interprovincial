@@ -1,3 +1,7 @@
+# Entity en CONECTA · integración contextual verificada
+
+Core, Scorpio y PostGIS ejecutados juntos en entorno temporal. Directorio y operación por espacios separados, sincronización transaccional, lectura de Núcleo y aceptación software de Baños y Manta. [Evidencia](docs/PROPUESTA_INTEGRACION_ENTITY.md).
+
 # Último hito · auditoría de transporte VALIDADA en software
 
 Fuente d25fc4d. Se publicaron controles de acceso, transacciones, pagos simulados, QR y cabeceras. 12 pruebas dirigidas, 146 casos backend y 11 suites de navegador aprobados. Cloudflare confirmado con esquema 0058 y pagos deshabilitados. La evidencia y los pendientes de identidad, conciliación y validación física constan en la [auditoría](docs/TRANSPORT_SECURITY_AUDIT.md). Conecta pospuesto a solicitud del propietario, con el trabajo en curso guardado localmente.

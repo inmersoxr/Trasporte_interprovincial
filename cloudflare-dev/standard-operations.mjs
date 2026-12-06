@@ -46,8 +46,8 @@ export async function handleOperations(request,env,core){
   if(b.expectedRevision!==row.revision)throw failure('Seguimiento actualizado por otra sesión',409);
   let next;try{next=applyTripCommand(state,{action:b.action,multiplier:b.multiplier,requestId:b.requestId,alertId:b.action==='sos'?crypto.randomUUID():b.alertId},road);}catch(error){throw failure(error.message);}
   if(next===state)return publicView(row);
-  const result=await stmt(db,'UPDATE standard_tracking SET state_json=?,revision=? WHERE id=? AND revision=?',[JSON.stringify(next),next.revision,row.id,row.revision]).run();
-  if(result.meta.changes!==1)throw failure('Otra sesión actualizó el seguimiento; reintenta',409);
+  const result=await stmt(db,'UPDATE standard_tracking SET state_json=?,revision=? WHERE id=? AND revision=? RETURNING id',[JSON.stringify(next),next.revision,row.id,row.revision]).first();
+  if(!result)throw failure('Otra sesión actualizó el seguimiento; reintenta',409);
   return publicView({...row,state_json:JSON.stringify(next),revision:next.revision});
  }
  const user=await identity(request,db);

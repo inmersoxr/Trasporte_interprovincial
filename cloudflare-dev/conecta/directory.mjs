@@ -93,13 +93,36 @@ const states={confirmed:'Confirmada',cancelled:'Cancelada',checked_in:'En atenci
 const dateFields=[['start','Inicio (fecha de entrada o fecha/hora ISO UTC)'],['end','Salida (alojamiento)']];
 async function bookingList(parent, path) {
   const section=el('details');
-  section.append(el('summary',path==='agenda'?'Agenda de mi empresa':'Mis reservas de Conecta Ecuador'));
+  section.append(el('summary',path==='agenda'?'Agenda de mi empresa':'Mi itinerario'));
   const list=el('section');
   section.append(list);
   async function refresh(){
     const {items}=await api(path);
     list.replaceChildren();
-    if(!items.length)list.append(el('p','Todavía no hay reservas.'));
+    const timeline=[];
+    if(path==='itinerary'){
+      const sources=[
+        ['/standard-api/api/bookings','bookings', trip=>({title:[trip.origin,trip.destination].filter(Boolean).join(' → '),date:trip.service_at,href:'/standard/?'+new URLSearchParams({ticket:trip.id})})],
+        ['/standard-api/api/private-requests','requests', trip=>trip.booking?({title:[trip.origin,trip.destination].filter(Boolean).join(' → '),date:trip.booking.service_at,href:'/standard/?'+new URLSearchParams({private:'1',request:trip.id})}):null]
+      ];
+      const results=await Promise.allSettled(sources.map(async ([url,key,transform])=>{
+        const response=await fetch(url);
+        if(!response.ok)throw Error('Historial no disponible');
+        return ((await response.json())[key]||[]).map(transform).filter(Boolean);
+      }));
+      for(const result of results){
+        if(result.status==='rejected'){
+          list.append(el('p','No se pudo cargar una parte del historial de transporte.'));
+          continue;
+        }
+        for(const trip of result.value){
+          const article=el('article'),a=el('a','Ver reserva de transporte');
+          a.href=trip.href;
+          article.append(el('h3',trip.title||'Reserva de transporte'),el('p',trip.date||''),a);
+          timeline.push({article,date:trip.date});
+        }
+      }
+    }
     for(const b of items){
       const article=el('article');
       article.append(el('h3',b.establishment+' · '+b.service),el('p',states[b.state]+' · '+b.starts_at+' · '+money(b.total_cents)));
@@ -108,14 +131,57 @@ async function bookingList(parent, path) {
         await api('transition',{id:b.id,state,requestId:crypto.randomUUID()});
         await refresh();
       }));
-      list.append(article);
+      timeline.push({article,date:b.starts_at});
     }
+    timeline.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    list.append(...timeline.map(item=>item.article));
+    if(!timeline.length&&!list.children.length)list.append(el('p','Todavía no hay reservas.'));
   }
   section.addEventListener('toggle',()=>{if(section.open)refresh().catch(e=>list.replaceChildren(el('p',e.message)));});
   parent.append(section);
 }
-async function services(parent,entity,managed){
+async function roomList(card,entity,item,managed){
+  const panel=el('details'), list=el('ul');
+  panel.append(el('summary','Habitaciones y limpieza'),list);
+  async function refresh(){
+    const {items}=await api('rooms?'+new URLSearchParams({entity:entity.id}));
+    const rooms=items.filter(room=>room.service_id===item.id);
+    list.replaceChildren(...rooms.map(room=>{
+      const entry=el('li',room.label+' · '+({ready:'Lista',occupied:'Ocupada',cleaning:'Por limpiar'})[room.state]);
+      if(room.state==='cleaning')entry.append(' ',button('Marcar limpia',async()=>{
+        await api('room-ready',{id:room.id,requestId:crypto.randomUUID()});
+        await refresh();
+      }));
+      return entry;
+    }));
+    if(!rooms.length)list.append(el('li','Todavía no hay habitaciones registradas.'));
+  }
+  panel.addEventListener('toggle',()=>{if(panel.open)refresh().catch(e=>list.replaceChildren(el('li',e.message)));});
+  if(managed)form(panel,[['label','Número o nombre de habitación']],'Agregar habitación',async data=>{
+    await api('room',{...data,serviceId:item.id});
+    await refresh();
+  });
+  card.append(panel);
+}
+async function resourceList(parent,entity,managed){
+  const types=entity.kind==='restaurant'?[['table','Mesa'],['menu_item','Plato del menú']]:[['guide','Guía']];
+  const section=el('details'), list=el('ul');
+  section.append(el('summary',entity.kind==='restaurant'?'Mesas y menú':'Guías'),list);
+  async function refresh(){
+    const {items}=await api('resources?'+new URLSearchParams({entity:entity.id}));
+    list.replaceChildren(...items.map(r=>el('li',r.label+(r.price_cents===null?'':' · '+money(r.price_cents)))));
+    if(!items.length)list.append(el('li','Todavía no hay recursos registrados.'));
+  }
+  section.addEventListener('toggle',()=>{if(section.open)refresh().catch(e=>list.replaceChildren(el('li',e.message)));});
+  if(managed)form(section,[['kind','Tipo',types],['label','Nombre'],...(entity.kind==='restaurant'?[['priceCents','Precio del plato en centavos']]:[])],'Agregar recurso',async data=>{
+    await api('resources',{...data,entityId:entity.id,priceCents:Number(data.priceCents)});
+    await refresh();
+  });
+  parent.append(section);
+}
+async function services(parent,entity,managed,canOperate=managed){
   const {items,slots}=await api('services?'+new URLSearchParams({entity:entity.id}));
+  if(canOperate&&['restaurant','agency'].includes(entity.kind))await resourceList(parent,entity,managed);
   if(!items.length&&!managed)return;
   const section=el('section');
   section.append(el('h2','Servicios'));
@@ -128,7 +194,14 @@ async function services(parent,entity,managed){
   for(const item of items){
     const card=el('article');
     card.append(el('h3',item.name),el('p',money(item.price_cents)+(item.kind==='room'?' por habitación y noche':' por plaza')));
-    const dates=slots.filter(slot=>slot.service_id===item.id&&slot.available>0);
+    if(item.kind==='room'&&canOperate)await roomList(card,entity,item,managed);
+    const serviceSlots=slots.filter(slot=>slot.service_id===item.id);
+    const dates=serviceSlots.filter(slot=>slot.available>0);
+    if(central&&serviceSlots.length){
+      const inventory=el('ul');
+      for (const slot of serviceSlots.slice(0,8))inventory.append(el('li',slot.starts_at+' · '+(slot.available===0?'Agotado':slot.available+' disponibles')+' · '+slot.reserved+' de '+slot.capacity+' reservados'));
+      card.append(inventory);
+    }
     if(dates.length)card.append(el('p','Próxima disponibilidad: '+dates.slice(0,4).map(slot=>slot.starts_at+' ('+slot.available+')').join(', ')));
     if(managed){
       form(card,[...dateFields,['capacity','Capacidad por noche o turno']],'Guardar disponibilidad',async data=>{
@@ -214,8 +287,8 @@ async function render() {
         claim.append(el('p','Entra con una cuenta titular de una empresa de RutasEC para enviar una solicitud.'));
       }
       root.append(claim);
-      await services(root,entity,!!profile?.profile);
-      if(profile?.profile)await bookingList(root,'agenda');
+      await services(root,entity,!!profile?.profile,!!profile?.serviceAccess);
+      if(profile?.serviceAccess)await bookingList(root,'agenda');
     }
     return;
   }

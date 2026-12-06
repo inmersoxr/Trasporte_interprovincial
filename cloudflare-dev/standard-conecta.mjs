@@ -16,7 +16,7 @@ export async function conecta(request, env, c) {
   const central = url.pathname.startsWith('/api/platform/');
   const isGet = request.method === 'GET';
   const slug = url.searchParams.get('slug');
-  if (['services','itinerary','service','slot','booking','agenda','transition'].includes(path)) return inventory(request,env,c,path,central);
+  if (['services','itinerary','service','slot','booking','agenda','transition','rooms','room','room-ready','resources'].includes(path)) return inventory(request,env,c,path,central);
   const fail = (message, status) => { throw failure(message, status); };
   if (!central && isGet && path === 'directory') {
     if (slug) {
@@ -45,7 +45,10 @@ export async function conecta(request, env, c) {
       ON m.operator_id=e.operator_id WHERE e.slug=? AND m.user_id=? AND m.role='owner'`,[slug||'',user.id]);
     const companies = await rows(db,`SELECT o.id,o.display_name FROM operators o JOIN memberships m
       ON m.operator_id=o.id WHERE m.user_id=? AND m.role='owner' ORDER BY o.display_name LIMIT 100`,[user.id]);
-    return {profile:profile||null,companies};
+    const serviceAccess=slug && await get(`SELECT 1 FROM conecta_entities e JOIN organization_capabilities a
+      ON a.operator_id=e.operator_id WHERE e.slug=? AND a.user_id=?
+      AND a.capability IN ('*','conecta.'||e.kind||'.operate')`,[slug,user.id]);
+    return {profile:profile||null,companies,serviceAccess:!!serviceAccess};
   }
   if (central && isGet && path === 'claims') return {items:await rows(db,`SELECT c.*,e.name,o.display_name
     FROM conecta_claims c JOIN conecta_entities e ON e.id=c.entity_id JOIN operators o ON o.id=c.operator_id

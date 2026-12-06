@@ -21,3 +21,18 @@ Migraciones 0054 y 0055. Directorio público en `/conecta/` y administración en
 Pendientes del primer bloque: poblar Baños en el entorno de demostración, validar UX en navegador y desplegar tras CI, integrar limpieza, roles de recepción, QR e itinerario unificado con transporte. Los siguientes bloques conservan el alcance aprobado, en particular la unidad turística propia, la gestión empresarial específica y los permisos territoriales de GAD.
 
 Comprobación local: prueba dirigida del directorio, reclamación, última plaza, cancelación, recepción y tres pruebas de salud aprobadas. Chromium verificó creación y publicación central, enlace y ficha pública a 390 y 1280 píxeles. Capturas en `docs/evidence/conecta-directory`. Regresión completa y CI pendientes de resultado.
+
+
+## Reanudación del desarrollo
+
+El directorio nacional admite fichas sin afiliación y sin inventario. Baños y Manta son territorios de aceptación, con el mismo registro nacional. Las empresas reciben un espacio según su categoría con una identidad y un equipo compartidos. El alojamiento incorpora recepción, habitaciones y limpieza. Gastronomía añade mesas, menú y comandas. Las agencias gestionan salidas, guías y participantes. El personal recibe exclusivamente las capacidades de su actividad.
+
+El itinerario personal pertenece al viajero. Los productos de agencia pertenecen a su empresa. Los circuitos propios de RutasEC se gestionan desde la administración central, con proveedores vinculados a fichas, etapas por fecha, costes pactados privados, márgenes, precios y cupos. La confirmación debe guardar la composición y el precio y reservar todos los componentes en conjunto. El modelo incluye circuitos territoriales y paquetes por evento.
+
+La reanudación conserva las guardas del transporte 0058 y recupera 0056/0057 para roles de servicio y habitaciones. Los datos ficticios y pruebas usan entornos de desarrollo. La verificación real de titulares, el piloto físico y cualquier conciliación externa se registran por separado.
+
+## Recursos empresariales e itinerario
+
+La migración 0059 introduce mesas, platos de menú y guías asociados a fichas. Administración central y titulares pueden registrar recursos. El personal autorizado por actividad puede consultarlos. Las pruebas dirigidas verifican creación central, segregación por categoría, duplicados y acceso ajeno. Todavía faltan comandas, asignación operativa de mesas y guías, participantes y el circuito de paquetes.
+
+El itinerario presenta reservas de Conecta, boletos y servicios privados personalizados confirmados en orden cronológico, consultando las API existentes con la sesión del viajero. Usa la primera página de cada fuente. Compilación y sintaxis comprobadas localmente; queda pendiente validar la navegación en navegador y publicar el incremento.
