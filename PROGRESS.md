@@ -1,3 +1,7 @@
+## CONECTA · Premium y Super Premium · 6 de diciembre de 2026
+
+Contexto empresarial, automatización de informes y alertas, y capacidades de Núcleo delegadas. Migración 0070. [Implementación y evidencias](docs/PREMIUM_INTELLIGENCE.md).
+
 ## CONECTA · Cierre funcional y expansión a siete territorios · 6 de diciembre de 2026
 
 Migraciones 0067–0069. Recepción con QR y venta asistida, reprogramación atómica de paquetes, itinerario combinado, contexto del boleto por etapas, existencias comerciales, métricas acotadas y atribución publicitaria. Los siete pilotos comparten el mismo modelo. Publicado en Cloudflare con `c7890d2`. Evidencia y dependencias en el [anexo de auditoría](docs/CONECTA_AUDITORIA_INTEGRAL.md#cierre-funcional-y-expansión-territorial).

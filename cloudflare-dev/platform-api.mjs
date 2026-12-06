@@ -32,6 +32,17 @@ export async function handlePlatform(request,env,c){const {identity,stmt,rows,fa
  if(request.method!=='POST')throw failure('Ruta no encontrada',404);if(admin.role!=='owner')throw failure('Tu acceso es de consulta',403);
  const raw=await request.text();if(raw.length>16384)throw failure('Solicitud demasiado grande',413);let body;try{body=JSON.parse(raw);}catch{throw failure('JSON no válido');}if(!body||typeof body!=='object'||Array.isArray(body)||!uuid(body.requestId))throw failure('Solicitud o requestId no válido');
  const operatorId=body.operatorId;if(!uuid(operatorId)||!await stmt(db,'SELECT 1 FROM operators WHERE id=?',[operatorId]).first())throw failure('Operadora no encontrada',404);
+ if(path==='/api/platform/premium-intelligence'){
+  if(typeof body.active!=='boolean')throw failure('Estado de Super Premium no válido');
+  const premium=await stmt(db,'SELECT 1 FROM premium_tenants WHERE operator_id=? AND active=1',[operatorId]).first();
+  if(body.active&&!premium)throw failure('La empresa debe tener Premium activo',409);
+  return {id:await command(db,user,body,'platform_intelligence_entitlement',[
+   stmt(db,`INSERT INTO premium_intelligence_assertions(id,valid) SELECT ?, EXISTS(
+    SELECT 1 FROM platform_admins WHERE user_id=? AND role='owner')`,[crypto.randomUUID(),user.id]),
+   stmt(db,`INSERT INTO premium_intelligence_entitlements(operator_id,active,granted_by) VALUES(?,?,?)
+    ON CONFLICT(operator_id) DO UPDATE SET active=excluded.active,granted_by=excluded.granted_by,changed_at=CURRENT_TIMESTAMP`,[operatorId,Number(body.active),user.id])
+  ],operatorId)};
+ }
  if(path==='/api/platform/operator-review')return reviewOperator(db,user,body,c);
  if(path==='/api/platform/subscriptions'){
   if(!['standard','premium'].includes(body.plan)||!['trial','active','paused','cancelled'].includes(body.status))throw failure('Plan o estado no válido');

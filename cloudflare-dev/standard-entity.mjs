@@ -93,6 +93,10 @@ async function drainOutbox(db,client,table,source,mapDirectory) {
     }
     const operations=mapDirectory?entities.map((entity,index)=>db.prepare(`INSERT INTO entity_directory_ids(place_id,entity_id) VALUES(?,?)
       ON CONFLICT(place_id) DO UPDATE SET entity_id=excluded.entity_id`).bind(entity.key,result.entities[index])):[];
+    if(!mapDirectory)entities.forEach((entity,index)=>{
+      if(entity.namespace==='conecta:organization')operations.push(db.prepare(`INSERT INTO entity_operations_organization_ids(operator_id,entity_id) VALUES(?,?)
+        ON CONFLICT(operator_id) DO UPDATE SET entity_id=excluded.entity_id`).bind(entity.key,result.entities[index]));
+    });
     operations.push(db.prepare('DELETE FROM '+table+' WHERE seq=? AND request_id=?').bind(head.seq,head.request_id));
     await db.batch(operations);
   }

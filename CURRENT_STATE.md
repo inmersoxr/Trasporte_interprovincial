@@ -2,6 +2,12 @@
 
 Rama `codex/cloudflare-standard-junior` en `/workspace/rutasec-active`. La planificación vigente separa el perfeccionamiento de [Premium y Super Premium](docs/NEXT_STAGE_PREMIUM_INTELIGENTE_PILOTO_CUENCA.md) de la [fase posterior de interfaz](docs/NEXT_STAGE_INTERFAZ.md) y del [piloto real](docs/PILOTO_EMPRESARIAL_CUENCA.md). Reutilizar las validaciones existentes y trabajar únicamente sobre brechas comprobadas. Se preservan Standard, Premium, el mockup V2 y los despliegues históricos.
 
+## Premium y Super Premium · EN PRUEBAS
+
+Fuente sobre `0aa91a8`. Contexto operativo de Premium. Informes, alertas, cierre programado, revisión y delegación empresarial de Super Premium. La migración 0070 reutiliza D1, entrega en la bandeja existente y añade el mapeo de identidad de organización confirmado por Core. Lectura operativa, lectura financiera separada y revisión con confirmación e idempotencia. [Implementación y verificaciones](docs/PREMIUM_INTELLIGENCE.md).
+
+Publicación por la rama vigente. Núcleo remoto depende del Core HTTPS, las credenciales y el puente autenticado. Los trabajos de interfaz y el piloto real conservan su fase posterior.
+
 ## Cierre funcional y siete territorios · VALIDADOS en desarrollo
 
 Prioridades 1–4 de la [auditoría del 6 de diciembre](docs/CONECTA_AUDITORIA_INTEGRAL.md). Recepción registra ventas y entradas con QR en el inventario común. Los paquetes se trasladan entre salidas compatibles en una transacción con revisión e historial. El itinerario integra transporte, reservas, paquetes y compras con paginación por cuenta. El boleto ajusta recomendaciones según el estado de viaje y una estancia vigente.

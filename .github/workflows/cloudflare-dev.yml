@@ -163,10 +163,11 @@ jobs:
           ENTITY_BASE_URL: ${{ vars.ENTITY_BASE_URL }}
           ENTITY_API_TOKEN: ${{ secrets.ENTITY_API_TOKEN }}
           ENTITY_OPERATIONS_API_TOKEN: ${{ secrets.ENTITY_OPERATIONS_API_TOKEN }}
+          ENTITY_BUSINESS_TOKEN: ${{ secrets.ENTITY_BUSINESS_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
         run: |
           node --input-type=module <<'JS' | npx wrangler secret bulk --config wrangler.json
-          const {ENTITY_BASE_URL,ENTITY_API_TOKEN,ENTITY_OPERATIONS_API_TOKEN}=process.env;
+          const {ENTITY_BASE_URL,ENTITY_API_TOKEN,ENTITY_OPERATIONS_API_TOKEN,ENTITY_BUSINESS_TOKEN}=process.env;
           const origin=new URL(ENTITY_BASE_URL);
           if(origin.protocol!=='https:'||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)
             throw new Error('Entity requires an independent HTTPS origin.');
@@ -174,7 +175,8 @@ jobs:
             throw new Error('Configure separate Entity credentials for directory and operations.');
           const ready=await fetch(new URL('/ready',origin),{signal:AbortSignal.timeout(15000),redirect:'error'});
           if(!ready.ok||(await ready.json()).status!=='ready')throw new Error('Entity Core is not ready.');
-          process.stdout.write(JSON.stringify({ENTITY_BASE_URL:origin.origin,ENTITY_API_TOKEN,ENTITY_OPERATIONS_API_TOKEN}));
+          process.stdout.write(JSON.stringify({ENTITY_BASE_URL:origin.origin,ENTITY_API_TOKEN,ENTITY_OPERATIONS_API_TOKEN,
+            ...(ENTITY_BUSINESS_TOKEN?{ENTITY_BUSINESS_TOKEN}:{})}));
           JS
   pages-development:
     if: github.ref == 'refs/heads/codex/cloudflare-standard-junior'

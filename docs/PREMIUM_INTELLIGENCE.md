@@ -1,0 +1,28 @@
+# Premium y Super Premium en CONECTA
+
+Incremento sobre `0aa91a8`. Reutiliza las cuentas de operador, la activación Premium, la suscripción vigente, el libro de reservas y los permisos empresariales. La migración 0070 añade la habilitación de inteligencia, preferencias, informes y delegaciones. La tabla comercial conserva los planes y precios vigentes. El propietario de plataforma puede conceder o retirar la habilitación de Super Premium a una empresa con Premium activo en desarrollo.
+
+## Uso y controles
+
+- **Premium.** El panel «Informes operativos» de la página existente consulta D1 para el día civil de Ecuador continental. Resume salidas y rutas, máximo de plazas ocupadas por tramo, reservas, pasajeros, personal, disponibilidad de flota registrada, mantenimiento e incidencias. Los importes se leen con `finance.read`. Los hechos incluyen la fecha de consulta. El porcentaje de ocupación y el resultado de referencia se identifican como estimaciones.
+- **Super Premium.** La empresa elige hora de resumen y cierre, alertas y activación. Valores de referencia 06:00 y 20:00. El cron selecciona empresas con trabajo pendiente, recalcula datos desde D1 y registra informe y avisos autorizados en la misma transacción. Las alertas se revisan cada quince minutos y se deduplican por empresa, día y señal. Un fallo deja la entrega pendiente y programa un reintento con espera creciente. La bandeja existente muestra los avisos y retira su visibilidad si se revoca el permiso.
+- **Recomendaciones.** Señalan falta de conductor, ausencias que coinciden con turnos, mantenimiento vencido, incidencias abiertas y salidas llenas. Cada señal incluye su conteo y la revisión sugerida. La revisión confirmada queda en el registro de comandos. Las asignaciones, anulaciones y movimientos financieros siguen usando sus flujos empresariales existentes.
+- **Alcance.** Se incorporó el acceso mínimo a informes y preferencias dentro de Premium. La fase posterior de interfaces y el piloto real conservan sus planes. Los pagos siguen simulados.
+
+## Núcleo y ámbito empresarial
+
+El publicador existente guarda las identidades de organización devueltas por Entity. Las capacidades consultan los registros autorizados en D1. Las proyecciones existentes conservan relaciones de organización, vehículos, empleados y viajes. Los informes financieros, las delegaciones y las preferencias quedan en D1.
+
+| Capacidad | Entrada | Control |
+|---|---|---|
+| `conecta.business.read` | `delegationId`, `day` opcional | Datos operativos con `reports.read`. |
+| `conecta.finance.read` | `delegationId`, `day` opcional | Agregados USD simulados con `finance.read`. |
+| `conecta.report.review` | `delegationId`, `reportId`, `confirm: true` | Marca la revisión de un informe con `company.edit` y registra el comando idempotente. |
+
+El endpoint del Worker `/internal/entity/business` acepta el contrato de adaptador REST de Núcleo. El cuerpo contiene `operation`, `space: conectaops`, `resource_id` e `inputs`. El puente autorizado envía `Authorization: Bearer` con `ENTITY_BUSINESS_TOKEN` y preserva el `Idempotency-Key` UUID. El Worker comprueba la identidad de organización confirmada por Core, pertenencia de la cuenta, permisos vigentes, alcance, vencimiento y revocación. La delegación se crea mediante `POST /api/premium/intelligence/delegate` y se retira con `revoke`. Su duración máxima es de una hora. Al confirmar una revisión también se comprueban los permisos durante la transacción.
+
+El adaptador REST de la versión de Núcleo examinada no envía un encabezado Bearer propio. En el contrato operativo se requiere el puente de confianza, con origen controlado y token separado de las credenciales del publicador. Para conectar Cloudflare hacen falta el Core HTTPS, credenciales separadas y registro de las capacidades con sus esquemas y permisos en ese Core. Correo y WhatsApp dependen de sus canales y autorizaciones. Los informes ya se entregan en la bandeja de la aplicación.
+
+## Evidencia
+
+[Prueba dirigida](../cloudflare-dev/tests/premium-intelligence.test.mjs). Con datos aislados verifica diferencias de plan, aislamiento, persistencia, concurrencia, deduplicación, programación, delegación, revisión e idempotencia. La prueba opcional `PREMIUM_CORE_TEST=true` usa un adaptador HTTP local registrado en Entity Core y su integración de Núcleo. CI conserva la regresión exigida para publicar.

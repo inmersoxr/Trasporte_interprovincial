@@ -78,6 +78,7 @@ export async function command(db, user, body, kind, operations, entityId) {
   } catch (error) {
     const saved = await stmt(db, 'SELECT * FROM standard_commands WHERE user_id=? AND request_id=?', [user.id, body.requestId]).first();
     if (saved?.kind === kind && saved.fingerprint === fingerprint) return saved.entity_id;
+    if(String(error.message).includes('CHECK constraint failed: valid'))throw failure('La configuración o autorización cambió. Actualiza y vuelve a intentar.',409);
     if(String(error.message).includes('organization_permission_changed'))throw failure('Tu acceso cambió antes de guardar. Actualiza tu sesión.',403);
     if(/private_driver_conflict|private_driver_changed/.test(String(error.message)))throw failure('El conductor tiene otro servicio o la asignación cambió. Actualiza y revisa el horario.',409);
     if(String(error.message).includes('absence_conflict'))throw failure('La persona tiene una ausencia o vacaciones en ese horario. Revisa sus asignaciones.',409);

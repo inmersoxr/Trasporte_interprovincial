@@ -1,4 +1,5 @@
 import {organizationAccess,requireCapability,hasCapability,transactionCapability} from './standard-organization-access.mjs';
+import {intelligence} from './premium-intelligence.mjs';
 import {enterprise} from './premium-enterprise.mjs';
 import {commercialPremium} from './standard-permissions.mjs';
 import {uploadMedia,profile} from './premium-profiles.mjs';
@@ -25,12 +26,13 @@ export async function handlePremium(request,env,c) {
  const role=membership.role,access=await organizationAccess(db,user.id,operatorId,failure),can=cap=>hasCapability(access,cap);
  const teamPaths=['/api/premium/branches','/api/premium/invites','/api/premium/revoke','/api/premium/assignments'];
  if(path==='/api/premium/activate'||teamPaths.includes(path))await owner(db,user.id,operatorId);
- else if(request.method==='POST'&&!path.startsWith('/api/premium/enterprise'))await requireCapability(db,user.id,operatorId,path==='/api/premium/profile'?'company.edit':path.startsWith('/api/premium/expenses')||path.startsWith('/api/premium/documents/')?'finance.write':'maintenance.write',failure);
+ else if(request.method==='POST'&&!path.startsWith('/api/premium/enterprise')&&!path.startsWith('/api/premium/intelligence/'))await requireCapability(db,user.id,operatorId,path==='/api/premium/profile'?'company.edit':path.startsWith('/api/premium/expenses')||path.startsWith('/api/premium/documents/')?'finance.write':'maintenance.write',failure);
  const entitlement=await stmt(db,`SELECT t.plan,t.active,t.activated_at FROM premium_tenants t JOIN operators o ON o.id=t.operator_id WHERE t.operator_id=? AND (o.data_scope='qa' OR ${commercialPremium})`,[operatorId]).first();
+ if(path.startsWith('/api/premium/intelligence/')){if(!entitlement?.active)throw failure('Premium no habilitado',403);return intelligence(request,env,c,user,operatorId,can,body);}
  if(path.startsWith('/api/premium/enterprise')){if(!entitlement?.active)throw failure('Premium no habilitado',403);return enterprise(request,env,c,user,operatorId,role,body);}
  if(path==='/api/premium'&&request.method==='GET') {
   if(!entitlement?.active)return {enabled:false,canActivate:env.ALLOW_DEVELOPMENT_AUTH==='true',notice:'Solicita la habilitación del plan a la administración de RutasEC.',environment:'development',payments:'disabled'};
-  return {enabled:true,role,access,entitlement,environment:'development',payments:'disabled',
+  return {enabled:true,role,access,entitlement,canReadIntelligence:can('reports.read'),canManageIntelligence:can('company.edit'),environment:'development',payments:'disabled',
    vehicles:await rows(db,`SELECT v.*,p.odometer_km,p.next_service_km,p.updated_at FROM vehicles v
     LEFT JOIN premium_vehicle_profiles p ON p.vehicle_id=v.id WHERE v.operator_id=? AND v.id IN(SELECT vehicle_id FROM organization_vehicle_access WHERE user_id=?) ORDER BY v.model`,[operatorId,user.id]),
    branches:!can('sales.write')&&!can('fleet.write')&&!can('trips.write')?[]:await rows(db,'SELECT * FROM premium_branches WHERE operator_id=?',[operatorId]),

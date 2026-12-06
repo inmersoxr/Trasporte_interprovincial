@@ -3,6 +3,7 @@ import {mountAccount} from '../account/session.mjs';
 import {setupBranding,renderBranding} from './branding.mjs';
 import {setupFinance,renderFinance} from './finance.mjs';
 import {setupBusiness,renderBusiness} from './business.mjs';
+import {renderIntelligence} from './intelligence.mjs';
 import {setupTeam,renderTeam} from './team.mjs';
 export const $=id=>document.getElementById(id),key='rutasec-standard-session';
 export const status=message=>$('status').textContent=message;
@@ -20,6 +21,7 @@ export async function refresh(){
  const data=await api('/premium?operatorId='+encodeURIComponent(operatorId));document.dispatchEvent(new CustomEvent('premium:dashboard',{detail:data}));
  $('activation').hidden=data.enabled;$('workspace').hidden=!data.enabled;
  if(!data.enabled){$('activate').hidden=!data.canActivate;status(data.notice||'Premium aún no está habilitado para esta operadora.');return;}
+ renderIntelligence(data);
  renderTeam(data);await renderBusiness(data);await renderFinance(data);await renderBranding(data);
  const canManage=['owner','admin'].includes(data.role);let businessLink=document.getElementById('enterpriseLink');if(!businessLink){businessLink=node('a','Administración de empresa →');businessLink.id='enterpriseLink';document.querySelector('header').append(businessLink);}businessLink.href='/business/?operator='+encodeURIComponent(operatorId);businessLink.hidden=!['owner','admin','dispatcher'].includes(data.role);$('maintenance').hidden=!canManage;
  $('fleet').replaceChildren();$('jobs').replaceChildren();const select=$('maintenance').elements.vehicleId;select.replaceChildren();
