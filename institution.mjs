@@ -1,6 +1,6 @@
 import {SYNC_API} from './shared/live-config.mjs';
 const el=id=>document.getElementById(id),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const titles={about:'Acerca de RutasEC',partner:'Asocia tu operadora',faq:'Preguntas frecuentes',support:'Contacto y soporte',legal:'Términos, privacidad y políticas',admin:'Revisión administrativa'};
+const titles={about:'Acerca de Conecta',partner:'Asocia tu operadora',faq:'Preguntas frecuentes',support:'Contacto y soporte',legal:'Términos, privacidad y políticas',admin:'Revisión administrativa'};
 const docs={terms:'Términos de uso',privacy:'Privacidad',cancellations:'Cancelaciones',refunds:'Reembolsos',baggage:'Equipaje y puntos de encuentro'};
 const states={received:'Recibida',in_review:'En revisión',contacted:'Contactada',archived:'Archivada'};
 const vehicles={van:'Furgonetas grandes',minivan:'Furgonetas pequeñas',suv:'SUV',sedan:'Autos sedán',other:'Otros'};
