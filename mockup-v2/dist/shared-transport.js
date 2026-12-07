@@ -65,6 +65,7 @@ export async function syncShared(){
   })();
   try{return await pending}finally{pending=null}
 }
+async function refreshAfterWrite(){if(pending)try{await pending}catch{};signature="";return syncShared()}
 export function recurrenceDates(date,frequency){
   const count={unico:1,diario:7,semanal:4,mensual:3}[frequency]||1, start=new Date(date+"T12:00:00Z");
   if(!Number.isFinite(+start))throw Error("Fecha inválida");
@@ -97,7 +98,7 @@ export async function publishShared(d,tenant,id){
     for(let i=0;i<dates.length;i++)await api("/api/rides",{...base,date:dates[i],requestId:requests[i],publish:d.state==="activo"},a.token);
     delete jobs[jobKey];write("publishJobs",jobs);
   }
-  await syncShared();
+  await refreshAfterWrite();
 }
 export async function purchaseShared(service,d,seats,checkout){
   if(!service.remote||d.date!==service.date||d.time!==service.time)throw Error("La fecha y hora corresponden a la salida publicada.");
@@ -114,7 +115,8 @@ export async function purchaseShared(service,d,seats,checkout){
     if(checkout.channel!=="pos")w.context={destination:s.destination||"guayaquil",stage:"antes",date:x.date,booking:x.id};
     w.notifications.unshift({id:crypto.randomUUID(),text:"Reserva confirmada. Tu QR está en Mi viaje.",at:new Date().toISOString()});
   });
-  try{await syncShared()}catch{}
+  try{await refreshAfterWrite()}catch{}
+  if(!entity(bookingId(b.id)))transact("reserva-recuperada",w=>putBooking(w,b));
   return entity(bookingId(b.id));
 }
 export async function sharedBookingAction(b,action,tenant){
@@ -130,11 +132,11 @@ export async function sharedBookingAction(b,action,tenant){
     if(!k)throw Error("No tienes acceso a esta reserva.");
     await api("/api/bookings/"+b.remoteId,{action:"cancel"},k);
   }
-  await syncShared();
+  await refreshAfterWrite();
 }
 export async function sharedRideAction(s,action){
   if(!s?.remote||s.owner!=="op-rutas"||!auth)throw Error("Salida no autorizada.");
-  await api("/api/rides/"+s.remoteId,{action},auth.token);await syncShared();
+  await api("/api/rides/"+s.remoteId,{action},auth.token);await refreshAfterWrite();
 }
 export function startSync(){
   const refresh=()=>{if(!document.hidden)syncShared().catch(()=>{})};

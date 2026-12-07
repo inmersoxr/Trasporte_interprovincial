@@ -1,4 +1,4 @@
-const CACHE = "rutasec-mockup-v2-6-shared";
+const CACHE = "rutasec-mockup-v2-7-shared";
 const CORE = [
   "./",
   "index.html",
