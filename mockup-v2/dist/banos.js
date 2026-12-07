@@ -22,7 +22,7 @@ export function addBanos(w, date) {
       coords: [-1.3964, -78.4245],
       source: src.attractions,
       description:
-        "Lugar de referencia del directorio local. Su catálogo, precios, disponibilidad y operaciones en RutasEC son una simulación para esta presentación. No existe afiliación comercial.",
+        "Lugar de referencia del directorio local. Su catálogo, precios, disponibilidad y operaciones en Conecta son una simulación para esta presentación. No existe afiliación comercial.",
       ...data,
     };
     R.push({

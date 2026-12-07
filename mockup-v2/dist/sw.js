@@ -1,4 +1,4 @@
-const CACHE = "rutasec-mockup-v2-7-shared";
+const CACHE = "rutasec-mockup-v2-8-conecta";
 const CORE = [
   "./",
   "index.html",
@@ -26,6 +26,7 @@ const CORE = [
   "vendor/leaflet/leaflet.css",
   "vendor/qrcode.min.js",
   "vendor/xlsx.full.min.js",
+  "assets/conecta-icon.svg",
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/banos.webp",

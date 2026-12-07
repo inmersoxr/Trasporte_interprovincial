@@ -28,7 +28,7 @@ export function setStage(stage) {
       llegada:
         "¡Llegaste a tu destino! Descubre gastronomía y experiencias locales.",
       despues:
-        "Gracias por viajar con RutasEC. Comparte tu experiencia y planea la siguiente.",
+        "Gracias por viajar con Conecta. Comparte tu experiencia y planea la siguiente.",
     };
     w.notifications.unshift({
       id: crypto.randomUUID(),

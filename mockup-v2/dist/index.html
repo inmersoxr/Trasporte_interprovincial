@@ -4,23 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#171d20" />
-    <title>RutasEC · El viaje es solo el comienzo</title>
+    <title>Conecta · El viaje es solo el comienzo</title>
     <meta
       name="description"
       content="Descubre Ecuador. Transporte, hospedaje y experiencias en un mismo viaje."
     />
-    <link rel="icon" href="assets/icon-192.png" />
+    <link rel="icon" href="assets/conecta-icon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="assets/road-cinematic.webp" />
+    <meta name="application-name" content="Conecta" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="splash">
-      <img src="assets/icon-192.png" alt="" /><strong
-        >Rutas<span>EC</span></strong
-      >
-      <p>CONECTA ECUADOR</p>
-    </div>
+    <div id="splash" class="splash" role="status" aria-label="Iniciando Conecta"><div class="splash-content"><div class="splash-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M40 49c5-6 14-16 14-26a17 17 0 0 0-34 0c0 10 10 19 15 25" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="37" cy="23" r="6" fill="currentColor"/><path d="M8 55c5-12 19-18 32-19M10 39C3 21 14 10 23 10" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg><strong>Conecta</strong><p>CONECTA ECUADOR</p></div><div class="splash-loading"><div class="splash-loader"></div><small>Cargando tu próximo viaje...</small></div></div></div>
     <div id="app"></div>
     <dialog id="modal"></dialog>
     <div id="toast" role="status" aria-live="polite"></div>

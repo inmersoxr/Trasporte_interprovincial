@@ -56,7 +56,7 @@ export function baseCatalog(date) {
       mode,
       category: "Operadora demo",
       description:
-        "Operadora ficticia para mostrar rutas, inventario, ventas y abordaje en RutasEC.",
+        "Operadora ficticia para mostrar rutas, inventario, ventas y abordaje en Conecta.",
       location: "Ecuador",
       photo: "sprinter",
       contact: "Contacto de demostración",
@@ -149,6 +149,6 @@ export function baseCatalog(date) {
     destination: "banos",
     mode: "premium",
   });
-  add("admin-rutas", "administracion", "RutasEC Admin");
+  add("admin-rutas", "administracion", "Conecta Admin");
   return { entities, relations };
 }
