@@ -1724,3 +1724,5 @@ table .chip {
     font-size: clamp(2.65rem, 9.6vw, 3.3rem);
   }
 }
+
+@media(max-width:1023px){.bottom-nav.operator-nav{display:flex;background:#191c22;border-color:#343740}.bottom-nav.operator-nav a{color:#c5c7cc}.bottom-nav.operator-nav a.active{color:#ffd12b}.bottom-nav.operator-nav a.active .icon{stroke:#ffd12b}.operator-business .sidebar{display:none}.operator-business{padding-bottom:85px}.operator-business .dashboard{display:block}}

@@ -1,4 +1,5 @@
 import { passengerPass } from "./world.js";
+import {purchaseShared,sharedBookingAction,syncShared} from "./shared-transport.js";
 import {
   world,
   entity,
@@ -42,11 +43,11 @@ export function checkout(id, channel = "marketplace") {
   if (!service) return toast("Servicio no disponible");
   if (!service.bookable)
     return toast("Ficha de directorio: consulta la información del proveedor.");
-  const date = view.search.date >= today() ? view.search.date : today();
+  const date = service.remote ? service.date : view.search.date >= today() ? view.search.date : today();
   checkoutState = { id, key: uid("checkout"), channel, seats: [] };
   const hotel = service.type === "habitacion";
   modal(
-    `<div class="eyebrow">${channel === "pos" ? "VENTA DIRECTA · POS" : "TU PRÓXIMA EXPERIENCIA"}</div><h2>${esc(service.name)}</h2><p>${esc(entity(service.owner)?.name || "RutasEC")} · Reserva y pago simulados</p><form id="booking-form"><div class="form-grid"><label>Fecha ${hotel ? "de entrada" : ""}<input name="date" id="booking-date" required type="date" min="${today()}" value="${date}"></label>${hotel ? `<label>Fecha de salida<input name="end" type="date" required min="${datePlus(date, 1)}" value="${datePlus(date, 2)}"></label>` : `<label>Hora<input name="time" type="time" value="${service.time || "09:00"}" required ${service.type === "viaje" && service.modality === "compartido" ? "readonly" : ""}></label>`}<label>${hotel ? "Habitaciones" : service.modality === "privado" ? "Vehículo completo" : service.type === "mesa" ? "Personas" : "Participantes"}<input name="qty" id="booking-qty" type="number" value="${hotel || service.modality === "privado" ? 1 : view.search.qty}" min="1" max="${service.modality === "privado" ? 1 : hotel ? service.capacity : 16}" required></label><label>${hotel ? "Huéspedes por habitación" : "Nombre demo"}${hotel ? `<input name="guests" type="number" min="1" max="${service.maxGuests || 2}" value="2" required>` : '<input name="name" value="Viajero demo" maxlength="60" required>'}</label><label>Cupón demo<input name="coupon" placeholder="BANOS10" maxlength="30"></label><label>Medio de pago simulado<select name="payment"><option>Tarjeta demo</option><option>Transferencia demo</option><option>Efectivo demo</option></select></label></div>${service.type === "viaje" && service.modality === "compartido" ? '<p class="muted">Elige tus asientos. Gris: ocupado · Amarillo: seleccionado.</p><div id="seat-picker"></div>' : ""}<div class="notice yellow" style="margin-top:20px">Esta operación es una simulación. No introduzcas datos personales ni bancarios reales.</div><div class="form-actions"><div style="margin-right:auto"><small>Total demo</small><div id="checkout-total" class="invoice-total"></div></div><button class="primary" type="submit">Confirmar pago simulado</button></div></form>`,
+    `<div class="eyebrow">${channel === "pos" ? "VENTA DIRECTA · POS" : "TU PRÓXIMA EXPERIENCIA"}</div><h2>${esc(service.name)}</h2><p>${esc(entity(service.owner)?.name || "RutasEC")} · Reserva y pago simulados</p><form id="booking-form"><div class="form-grid"><label>Fecha ${hotel ? "de entrada" : ""}<input name="date" id="booking-date" required type="date" min="${today()}" value="${date}" ${service.remote?"readonly":""}></label>${hotel ? `<label>Fecha de salida<input name="end" type="date" required min="${datePlus(date, 1)}" value="${datePlus(date, 2)}"></label>` : `<label>Hora<input name="time" type="time" value="${service.time || "09:00"}" required ${service.type === "viaje" && service.modality === "compartido" ? "readonly" : ""}></label>`}<label>${hotel ? "Habitaciones" : service.modality === "privado" ? "Vehículo completo" : service.type === "mesa" ? "Personas" : "Participantes"}<input name="qty" id="booking-qty" type="number" value="${hotel || service.modality === "privado" ? 1 : view.search.qty}" min="1" max="${service.modality === "privado" ? 1 : hotel ? service.capacity : 16}" required></label><label>${hotel ? "Huéspedes por habitación" : "Nombre demo"}${hotel ? `<input name="guests" type="number" min="1" max="${service.maxGuests || 2}" value="2" required>` : '<input name="name" value="Viajero demo" maxlength="60" required>'}</label><label>Cupón demo<input name="coupon" placeholder="BANOS10" maxlength="30"></label><label>Medio de pago simulado<select name="payment"><option>Tarjeta demo</option><option>Tarjeta débito demo</option><option>Transferencia demo</option>${service.remote?"":"<option>Efectivo demo</option>"}</select></label></div>${service.type === "viaje" && service.modality === "compartido" ? '<p class="muted">Elige tus asientos. Gris: ocupado · Amarillo: seleccionado.</p><div id="seat-picker"></div>' : ""}<div class="notice yellow" style="margin-top:20px">Esta operación es una simulación. No introduzcas datos personales ni bancarios reales.</div><div class="form-actions"><div style="margin-right:auto"><small>Total demo</small><div id="checkout-total" class="invoice-total"></div></div><button class="primary" type="submit">Confirmar pago simulado</button></div></form>`,
   );
   refreshCheckout();
 }
@@ -66,7 +67,7 @@ function refreshCheckout() {
     e.price * qty * nights * (p ? 1 - p.percent / 100 : 1),
   );
   if ($("#seat-picker")) {
-    const occupied = bookings()
+    const occupied = e.remote ? [...new Set([...(e.remoteSeats||[]),...Array.from({length:e.unassigned||0},(_,i)=>i+1)])] : bookings()
       .filter(
         (b) =>
           b.service === e.id && b.date === d.date && b.state !== "cancelada",
@@ -110,7 +111,7 @@ export function ticket(id) {
       });
     }
   }, 40);
-  return `<article class="ticket"><div class="ticket-head"><div><div class="eyebrow" style="color:#b9cebc">RUTASEC · COMPROBANTE DE DEMOSTRACIÓN</div><h3>${esc(s.name)}</h3></div>${badge(b.state, "yellow")}</div><div class="ticket-body"><div class="grid-2"><div><p><strong>${esc(entity(b.owner)?.name || "Proveedor demo")}</strong></p><p>${esc(b.date)} ${b.end ? " · Salida " + esc(b.end) : " · " + esc(b.time)}<br>${b.qty} ${s.type === "habitacion" ? "habitaciones" : "personas/unidades"} ${b.seats?.length ? " · Asientos " + b.seats.join(", ") : ""}</p><p class="invoice-total">${money(b.amount)}</p><p>${badge("PAGO SIMULADO CONFIRMADO", "green")}</p><small class="muted">${esc(b.id)}<br>Canal: ${b.channel === "pos" ? "Venta directa · POS" : "Marketplace"}<br>${b.refund || "No es un comprobante fiscal ni un derecho de acceso real."}</small></div><div class="qr"><div id="ticket-qr"></div><p><small>Pase digital RutasEC</small></p><code style="font-size:.6rem;overflow-wrap:anywhere">${esc(passengerPass(b))}</code></div></div><div class="ticket-actions">${btn("print", "Imprimir boleto", id, "secondary")}${btn("copyQR", "Copiar código QR", id, "secondary")}${s.type === "viaje" ? link("tracking", "Seguimiento demo", "button primary") : ""}${b.state === "confirmada" ? btn("cancelBooking", "Cancelar reserva", id, "secondary") : ""}</div></div></article>`;
+  return `<article class="ticket"><div class="ticket-head"><div><div class="eyebrow" style="color:#b9cebc">RUTASEC · COMPROBANTE DE DEMOSTRACIÓN</div><h3>${esc(s.name)}</h3></div>${badge(b.state, "yellow")}</div><div class="ticket-body"><div class="grid-2"><div><p><strong>${esc(entity(b.owner)?.name || "Proveedor demo")}</strong></p><p>${b.passengerName?esc(b.passengerName)+" · ":""}${esc(b.date)} ${b.end ? " · Salida " + esc(b.end) : " · " + esc(b.time)}<br>${b.qty} ${s.type === "habitacion" ? "habitaciones" : "personas/unidades"} ${b.seats?.length ? " · Asientos " + b.seats.join(", ") : ""}</p><p class="invoice-total">${money(b.amount)}</p><p>${badge("PAGO SIMULADO CONFIRMADO", "green")}</p><small class="muted">${esc(b.id)}<br>Canal: ${b.channel === "pos" ? "Venta directa · POS" : "Marketplace"}<br>${b.refund || "No es un comprobante fiscal ni un derecho de acceso real."}</small></div><div class="qr"><div id="ticket-qr"></div><p><small>Pase digital RutasEC</small></p><code style="font-size:.6rem;overflow-wrap:anywhere">${esc(passengerPass(b))}</code></div></div><div class="ticket-actions">${btn("print", "Imprimir boleto", id, "secondary")}${btn("copyQR", "Copiar código QR", id, "secondary")}${s.type === "viaje" ? link("tracking", "Seguimiento demo", "button primary") : ""}${b.state === "confirmada" ? btn("cancelBooking", "Cancelar reserva", id, "secondary") : ""}</div></div></article>`;
 }
 function itinerary() {
   const list = bookings()
@@ -131,7 +132,7 @@ function itinerary() {
       ? list
           .map((b) => {
             const s = entity(b.service);
-            return `<div class="panel service-row"><img src="${photo(s)}" alt="Imagen ilustrativa"><div><div class="eyebrow">${types[s.type]} ${b.packageId ? "· Paquete conectado" : ""}</div><h3>${esc(s.name)}</h3><p class="muted">${esc(b.date)} · ${esc(b.time)} · ${b.qty} ${s.type === "habitacion" ? "habitación(es)" : "participante(s)"} ${b.seats?.length ? "· Asientos " + b.seats.join(", ") : ""}</p>${badge(b.state, b.state === "cancelada" ? "red" : "green")}</div><div class="right"><strong>${money(b.amount)}</strong><div class="ticket-actions">${btn("ticket", "Ver QR", b.id, "primary")}${b.state === "confirmada" ? btn("modifyBooking", "Modificar", b.id, "secondary") : ""}${b.state === "completada" || b.state === "salida" ? btn("review", "Valorar", s.owner || s.id, "secondary") : ""}</div></div></div>`;
+            return `<div class="panel service-row"><img src="${photo(s)}" alt="Imagen ilustrativa"><div><div class="eyebrow">${types[s.type]} ${b.packageId ? "· Paquete conectado" : ""}</div><h3>${esc(s.name)}</h3><p class="muted">${esc(b.date)} · ${esc(b.time)} · ${b.qty} ${s.type === "habitacion" ? "habitación(es)" : "participante(s)"} ${b.seats?.length ? "· Asientos " + b.seats.join(", ") : ""}</p>${badge(b.state, b.state === "cancelada" ? "red" : "green")}</div><div class="right"><strong>${money(b.amount)}</strong><div class="ticket-actions">${btn("ticket", "Ver QR", b.id, "primary")}${b.state === "confirmada" && !b.remote ? btn("modifyBooking", "Modificar", b.id, "secondary") : ""}${b.state === "completada" || b.state === "salida" ? btn("review", "Valorar", s.owner || s.id, "secondary") : ""}</div></div></div>`;
           })
           .join("")
       : empty(
@@ -234,8 +235,8 @@ Object.assign(actions, {
     }
   },
   print: () => window.print(),
-  cancelBooking: ({ id }) => {
-    transition(id, "cancelar", actor());
+  cancelBooking: async ({ id }) => {
+    const b=entity(id);if(b?.remote)await sharedBookingAction(b,"cancelar",view.role==="operador"?view.tenant:null);else transition(id, "cancelar", actor());
     close();
     render();
     toast(
@@ -244,6 +245,7 @@ Object.assign(actions, {
   },
   modifyBooking: ({ id }) => {
     const b = entity(id);
+    if(b.remote)return toast("Cancela y reserva otra salida para cambiar la fecha.");
     modal(
       `<h2>Modificar mi reserva</h2><p>Regla demo: solo reservas confirmadas, conservando servicio, cantidad y duración.</p><form id="modify-form" data-id="${id}"><label>Nueva fecha<input name="date" type="date" required min="${today()}" value="${b.date}"></label><div class="form-actions"><button type="submit" class="primary">Guardar cambio demo</button></div></form>`,
     );
@@ -319,7 +321,7 @@ document.addEventListener("change", (e) => {
   if (e.target.closest("#booking-form")) refreshCheckout();
   if (e.target.closest("#package-form")) packageTotal();
 });
-document.addEventListener("submit", (e) => {
+document.addEventListener("submit", async (e) => {
   const form = e.target;
   if (
     !["booking-form", "package-form", "private-form", "modify-form"].includes(
@@ -331,6 +333,9 @@ document.addEventListener("submit", (e) => {
   try {
     const d = Object.fromEntries(new FormData(form));
     if (form.id === "booking-form") {
+      if(form.dataset.busy)return;
+      form.dataset.busy="1";
+      const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=true;
       const service = entity(checkoutState.id);
       if (
         service.type === "viaje" &&
@@ -338,7 +343,7 @@ document.addEventListener("submit", (e) => {
         checkoutState.seats.length !== Number(d.qty)
       )
         throw Error("Selecciona tus asientos antes de confirmar");
-      const result = reserve(
+      const result = service.remote ? [await purchaseShared(service,d,checkoutState.seats,checkoutState)] : reserve(
         [
           {
             service: checkoutState.id,
@@ -429,7 +434,8 @@ document.addEventListener("submit", (e) => {
     }
   } catch (err) {
     toast(err.message);
-  }
+  } finally {if(form.id==="booking-form"){delete form.dataset.busy;const b=form.querySelector("button[type=submit]");if(b)b.disabled=false;}}
+
 });
 export function renderMarketplace(route, arg) {
   if (route === "itinerary") return itinerary();

@@ -1,4 +1,5 @@
 import "./marketplace.js";
+import {startSync,syncShared,syncStatus} from "./shared-transport.js";
 import "./operations.js";
 import { recordPlacement } from "./promotion.js";
 import "./investor.js";
@@ -134,7 +135,7 @@ export function transport() {
   );
   list = list.filter(
     (e) =>
-      e.origin === view.search.origin &&
+      e.bookable && e.origin === view.search.origin &&
       e.destinationName === view.search.destination &&
       available(world, e.id, view.search.date) >= Number(view.search.qty),
   );
@@ -147,7 +148,7 @@ export function transport() {
         e.origin === view.search.origin &&
         e.destinationName === view.search.destination,
     );
-  return `<div class="container">${heading("ELIGE CÓMO VIAJAR", "Tu siguiente destino te espera.", "Compartido por asiento, privado con tarifa fija o una ruta hecha para ti. Horarios y conexiones demo.")}${searchForm()}<div class="toolbar">${btn("modality", "Compartido por asiento", "compartido", "chip " + (view.search.modality === "compartido" ? "active" : ""))}${btn("modality", "Privado · tarifa fija", "privado", "chip " + (view.search.modality === "privado" ? "active" : ""))}${btn("privateRequest", "Privado personalizado", "", "chip")}${link("directory/operador", "Guía de operadoras", "chip")}</div><p class="muted">${list.length} opciones · ${esc(view.search.date)} · ${esc(view.search.qty)} pasajeros</p>${list.length ? list.map((e) => `<div class="panel service-row"><img src="${photo(e)}" alt="Vehículo referencial"><div><div class="eyebrow">${esc(entity(e.owner).name)} · ${e.scope}</div><h3>${esc(e.origin)} · ${esc(e.destinationName)}</h3><div class="facts"><span>${icon("clock")}${e.time} · ${e.duration}</span><span>${icon("user")}${available(world, e.id, view.search.date)} ${e.modality === "privado" ? "vehículo disponible" : "asientos disponibles"}</span></div>${link("entity/" + e.id, "Detalles de la salida", "text-link")}</div><div class="right"><strong class="invoice-total">${money(e.price)}</strong><p class="muted">${e.modality === "privado" ? "vehículo completo" : "por persona"}</p>${btn("book", "Elegir viaje", e.id, "primary")}</div></div>`).join("") : empty("Busquemos otra conexión", "Prueba Quito, Cuenca, Guayaquil, Ambato o Riobamba hacia Baños. También Cuenca–Guayaquil y conexiones intraprovinciales.", "transport", "Cambiar búsqueda")}${footer()}</div>`;
+  return `<div class="container">${heading("ELIGE CÓMO VIAJAR", "Tu siguiente destino te espera.", "Compartido por asiento, privado con tarifa fija o una ruta hecha para ti. Horarios y conexiones demo.")}${searchForm()}<div class="toolbar">${btn("modality", "Compartido por asiento", "compartido", "chip " + (view.search.modality === "compartido" ? "active" : ""))}${btn("modality", "Privado · tarifa fija", "privado", "chip " + (view.search.modality === "privado" ? "active" : ""))}${btn("privateRequest", "Privado personalizado", "", "chip")}${link("directory/operador", "Guía de operadoras", "chip")}</div><p class="muted">${list.length} opciones · ${esc(syncStatus)} · ${esc(view.search.date)} · ${esc(view.search.qty)} pasajeros</p>${list.length ? list.map((e) => `<div class="panel service-row"><img src="${photo(e)}" alt="Vehículo referencial"><div><div class="eyebrow">${esc(entity(e.owner).name)} · ${e.scope}</div><h3>${esc(e.origin)} · ${esc(e.destinationName)}</h3><div class="facts"><span>${icon("clock")}${e.time} · ${e.duration}</span><span>${icon("user")}${available(world, e.id, view.search.date)} ${e.modality === "privado" ? "vehículo disponible" : "asientos disponibles"}</span></div>${link("entity/" + e.id, "Detalles de la salida", "text-link")}</div><div class="right"><strong class="invoice-total">${money(e.price)}</strong><p class="muted">${e.modality === "privado" ? "vehículo completo" : "por persona"}</p>${btn("book", "Elegir viaje", e.id, "primary")}</div></div>`).join("") : empty("Busquemos otra conexión", "Prueba Quito, Cuenca, Guayaquil, Ambato o Riobamba hacia Baños. También Cuenca–Guayaquil y conexiones intraprovinciales.", "transport", "Cambiar búsqueda")}${footer()}</div>`;
 }
 export function directory(type = "all") {
   const destinations = entities("destino");
@@ -232,7 +233,7 @@ export function contextBanner() {
 async function page(route, arg) {
   if (route === "planner") return (await import("./planner.js")).planner(arg);
   if (route === "home") return home();
-  if (route === "transport") return transport();
+  if (route === "transport") {try{await syncShared()}catch{} return transport();}
   if (route === "directory") return directory(arg?.split("?")[0]);
   if (route === "entity") {
     const html = detail(arg);
@@ -267,6 +268,7 @@ export async function render() {
   const route = parts[0] || "home",
     arg = parts[1];
   view.page = route;
+  if(route==="business" && view.role==="pasajero"){view.role="operador";view.tenant="op-rutas";}
   let content;
   try {
     content = await page(route, arg);
@@ -279,7 +281,7 @@ export async function render() {
   $("#app").innerHTML =
     header() +
     `<main id="main">${content}</main>` +
-    `<nav class="bottom-nav" aria-label="Navegación móvil">${[...nav.slice(0, 3), ["safety", "shield", "Seguridad"], ["business", "grid", "Empresas"]].map(([r, i, t]) => link(r, icon(i) + t, route === r ? "active" : "")).join("")}</nav>`;
+    `<nav class="bottom-nav ${route==="business"&&view.role==="operador"?"operator-nav":""}" aria-label="Navegación móvil">${(route==="business"&&view.role==="operador"?[["business/dashboard","home","Inicio"],["business/catalog","pin","Operación"],["business/operations","bus","Flota"],["business/staff","user","Equipo"],["business/finance","grid","Gestión"]]:[...nav.slice(0,3),["safety","shield","Seguridad"],["business","grid","Empresas"]]).map(([r,i,t])=>link(r,icon(i)+t,(r===route||r===route+"/"+(arg||"dashboard"))?"active":"")).join("")}</nav>`;
   if(view.role==="pasajero"&&["home","itinerary","entity"].includes(route)){const html=sponsoredMarkup();if(html){document.querySelector("#main").insertAdjacentHTML("beforeend",`<div class="container">${html}</div>`);for(const c of contextualCampaigns()){const k="placement:"+c.id+":"+world.context.booking+":"+world.context.stage+":"+route;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");c.impressions++;}}}}
   mountTourismHero();
   actions.presentationBar?.();
@@ -430,5 +432,6 @@ window.addEventListener("worldchange", () => {
 });
 install();
 render();
+startSync();
 setTimeout(() => $("#splash").classList.add("hidden"), 1400);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");

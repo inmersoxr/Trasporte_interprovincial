@@ -1,10 +1,11 @@
-const CACHE = "rutasec-mockup-v2-5";
+const CACHE = "rutasec-mockup-v2-6-shared";
 const CORE = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
   "world.js",
+  "shared-transport.js",
   "seed.js",
   "catalog.js",
   "banos.js",

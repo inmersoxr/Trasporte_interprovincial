@@ -55,6 +55,7 @@ export function event(w, type, subject, payload = {}) {
 export function available(w, id, date, end, time) {
   const e = w.entities[id];
   if (!e) return 0;
+  if(e.remote && e.type==="viaje") return e.bookable && e.date===date ? e.remoteAvailable : 0;
   const occupied = Object.values(w.entities)
     .filter(
       (b) =>
@@ -107,6 +108,7 @@ export function reserveIn(
   const result = [];
   for (const item of items) {
     const e = w.entities[item.service];
+    requireDemo(!e?.remote,"Esta salida se compra directamente en el inventario compartido.");
     requireDemo(
       e?.bookable &&
         e.mode !== "directorio" &&
@@ -236,6 +238,7 @@ export function transition(id, action, actor) {
   transact(action, (w) => {
     const b = w.entities[id];
     requireDemo(b?.type === "reserva", "Reserva no encontrada");
+    requireDemo(!b.remote,"Gestiona el boleto desde el servicio compartido.");
     const own = actor.id === b.passenger;
     requireDemo(
       allowed(w, actor, b) || (action === "cancelar" && own),
@@ -294,4 +297,4 @@ if (typeof window !== "undefined")
     }
   });
 
-export function passengerPass(b){return b.channel==="pos"?b.token:"rutasec-pass:"+b.passenger;}
+export function passengerPass(b){return b.remote||entity(b.service)?.type==="viaje"||b.channel==="pos"?b.token:"rutasec-pass:"+b.passenger;}

@@ -1,4 +1,5 @@
 import { passengerPass } from "./world.js";
+import {sharedBookingAction} from "./shared-transport.js";
 import {
   world,
   entity,
@@ -43,12 +44,12 @@ export function scanner() {
     `<div class="eyebrow">LECTURA CONTROLADA · SIN CÁMARA</div><h2>Un QR. Una experiencia.</h2><p>La validación se restringe al proveedor seleccionado. Un código usado no vuelve a validarse.</p><form id="scanner-form"><label>Código QR demo<input name="token" required placeholder="Pega el código del boleto"></label><div class="form-actions"><button class="primary">Validar acceso simulado</button></div></form><h3>Simular lectura de una reserva</h3>${list.map((b) => `<div class="list-item"><div><strong>${esc(entity(b.service).name)}</strong><small>${esc(b.state)} · ${esc(b.date)}</small></div>${btn("scanBooking", "Leer QR", b.id, "chip right")}</div>`).join("") || '<p class="muted">Crea primero una reserva en esta empresa.</p>'}`,
   );
 }
-function validateBooking(id) {
+async function validateBooking(id) {
   const b = entity(id);
   if (!b || b.owner !== view.tenant)
     throw Error("Este QR no corresponde a tu proveedor y servicio");
   const s = entity(b.service);
-  transition(
+  if(b.remote)await sharedBookingAction(b,"abordar",view.tenant);else transition(
     id,
     s.type === "habitacion"
       ? "entrada"
@@ -201,9 +202,9 @@ export async function command(action) {
 Object.assign(actions, {
   scanner,
   scanBooking: ({ id }) => validateBooking(id),
-  bookingOp: ({ id }) => {
+  bookingOp: async ({ id }) => {
     const [bookingId, action] = id.split("|");
-    transition(bookingId, action, actor());
+    if(entity(bookingId)?.remote)await sharedBookingAction(entity(bookingId),action,view.tenant);else transition(bookingId, action, actor());
     render();
     toast("Estado actualizado en la demostración");
   },
@@ -262,14 +263,14 @@ Object.assign(actions, {
       '<h2>Contacto de confianza · demo</h2><p>Familia del viajero · contacto ficticio configurado para mostrar la experiencia de seguridad.</p><div class="notice">No se almacena un teléfono real ni se envían notificaciones externas. El enlace de seguimiento puede copiarse y compartirse manualmente.</div>',
     ),
 });
-document.addEventListener("submit", (e) => {
+document.addEventListener("submit", async (e) => {
   if (e.target.id !== "scanner-form") return;
   e.preventDefault();
   try {
     const token = new FormData(e.target).get("token"),
       b = bookings().find((b) => b.owner === view.tenant && b.state === "confirmada" && (b.token === token || passengerPass(b) === token));
     if (!b) throw Error("QR de demostración no reconocido");
-    validateBooking(b.id);
+    await validateBooking(b.id);
   } catch (err) {
     toast(err.message);
   }
