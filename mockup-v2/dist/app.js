@@ -76,14 +76,14 @@ const nav = [
   ["saved", "heart", "Guardados"],
 ];
 function header() {
-  return `<header class="topbar">${link("home", '<img src="assets/conecta-icon.svg" alt="">Conecta', "brand")}<nav class="main-nav" aria-label="Principal">${nav.map(([r, i, n]) => link(r, n, view.page === r ? "active" : "")).join("")}</nav><div class="header-actions">${btn("presentation", icon("play"), "", "icon-button")}${btn("notifications", icon("bell") + `<span class="notification-count">${Math.min(9, world.notifications.length)}</span>`, "", "icon-button")}<div class="avatar">EC</div><select id="profile" class="profile-select" aria-label="Perfil de demostración">${[
+  return `<header class="topbar">${link("home", 'CONECTA EC', "brand")}<nav class="main-nav" aria-label="Principal">${nav.map(([r, i, n]) => link(r, n, view.page === r ? "active" : "")).join("")}</nav><div class="header-actions">${btn("presentation", icon("play"), "", "icon-button")}${btn("notifications", icon("bell") + `<span class="notification-count">${Math.min(9, world.notifications.length)}</span>`, "", "icon-button")}<div class="avatar">EC</div><select id="profile" class="profile-select" aria-label="Perfil de demostración">${[
     ["pasajero", "Pasajero"],
     ["operador", "Operador"],
     ["hotel", "Hotel"],
     ["restaurante", "Restaurante"],
     ["agencia", "Agencia"],
     ["gad", "GAD Baños"],
-    ["admin", "Admin Conecta"],
+    ["admin", "Admin CONECTA EC"],
   ]
     .map(
       ([v, n]) =>
@@ -94,7 +94,7 @@ function header() {
     )}</select></div></header>`;
 }
 function footer() {
-  return `<footer class="footer"><div>${link("home", "Conecta", "brand")}<p>Conectamos el viaje. Activamos el destino.</p></div><nav>${link("directory/operador", "Guía de transporte")}${btn("install", "Instalar app")}${btn("sources", "Fuentes y créditos")}</nav></footer>`;
+  return `<footer class="footer"><div>${link("home", "CONECTA EC", "brand")}<p>Conectamos el viaje. Activamos el destino.</p></div><nav>${link("directory/operador", "Guía de transporte")}${btn("install", "Instalar app")}${btn("sources", "Fuentes y créditos")}</nav></footer>`;
 }
 export let promoTimer;
 function tourismHero(){
