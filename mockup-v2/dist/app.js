@@ -284,7 +284,7 @@ export async function render() {
     `<nav class="bottom-nav ${route==="business"&&view.role==="operador"?"operator-nav":""}" aria-label="Navegación móvil">${(route==="business"&&view.role==="operador"?[["business/dashboard","home","Inicio"],["business/catalog","pin","Operación"],["business/operations","bus","Flota"],["business/staff","user","Equipo"],["business/finance","grid","Gestión"]]:[...nav.slice(0,3),["safety","shield","Seguridad"],["business","grid","Empresas"]]).map(([r,i,t])=>link(r,icon(i)+t,(r===route||r===route+"/"+(arg||"dashboard"))?"active":"")).join("")}</nav>`;
   if(view.role==="pasajero"&&["home","itinerary","entity"].includes(route)){const html=sponsoredMarkup();if(html){document.querySelector("#main").insertAdjacentHTML("beforeend",`<div class="container">${html}</div>`);for(const c of contextualCampaigns()){const k="placement:"+c.id+":"+world.context.booking+":"+world.context.stage+":"+route;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");c.impressions++;}}}}
   mountTourismHero();
-  actions.presentationBar?.();
+  
   
   if (view.compare.length) {
     const el = document.createElement("div");
@@ -342,7 +342,7 @@ Object.assign(actions, {
     ),
   contact: ({ id }) =>
     modal(
-      `<h2>Información de contacto</h2><h3>${esc(entity(id).name)}</h3><p>Contacto ilustrativo para la muestra. No se enviarán mensajes ni se realizarán llamadas reales.</p>${entity(id).source ? `<a class="button secondary" target="_blank" rel="noopener" href="${esc(entity(id).source)}">Abrir fuente pública del lugar</a>` : ""}`,
+      `<h2>Información de contacto</h2><h3>${esc(entity(id).name)}</h3><p>No se enviarán mensajes ni se realizarán llamadas reales.</p>${entity(id).source ? `<a class="button secondary" target="_blank" rel="noopener" href="${esc(entity(id).source)}">Abrir fuente pública del lugar</a>` : ""}`,
     ),
   howTo: ({ id }) => {
     view.search.destination = entity(id).name;
