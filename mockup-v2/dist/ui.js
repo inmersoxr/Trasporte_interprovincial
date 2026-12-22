@@ -224,6 +224,10 @@ export function mountMap(id, coords = [-1.3964, -78.4245], markers = []) {
 /* Product-facing copy only. Internal identifiers and transaction states stay intact. */
 export function cleanProductCopy(root=document.body){
  const pairs=[
+ [/Rutas\s*EC/gi,"CONECTA EC"],
+ [/Operaciones, tarifas, inventario y pagos simulados\s*·\s*Presentación para inversionistas/gi,""],
+ [/No introduzcas datos personales ni bancarios reales/gi,"No se realizarán cargos reales"],
+ [/\b(?:de muestra|para la muestra|de ejemplo|para esta presentación|demostrativo|demostrativa|demostrativos|demostrativas)\b/gi,""],
  [/Esta operación es una simulación\. No introduzcas datos personales ni bancarios reales\./gi,"No se realizará ningún cargo ni se solicitarán datos bancarios."],
  [/Pago de demostración\. No se solicitarán datos bancarios\./gi,"No se realizará ningún cargo."],
  [/PAGO SIMULADO CONFIRMADO/gi,"RESERVA CONFIRMADA"],
@@ -246,7 +250,7 @@ export function cleanProductCopy(root=document.body){
  ];
  const clean=v=>pairs.reduce((t,[r,n])=>t.replace(r,n),v).trim();
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
- while(node=walker.nextNode()){if(node.parentElement?.closest("script,style,code,pre"))continue;const v=node.nodeValue;if(/demo|simula|mockup|fictici|inversionista|presentación/i.test(v))node.nodeValue=clean(v);}
+ while(node=walker.nextNode()){if(node.parentElement?.closest("script,style,code,pre"))continue;const v=node.nodeValue;if(/demo|simula|mockup|fictici|inversionista|presentación|rutas\s*ec|muestra|ejemplo/i.test(v))node.nodeValue=clean(v);}
  for(const el of root.querySelectorAll("[placeholder],[aria-label],[title],input[value],textarea")){
  for(const attr of ["placeholder","aria-label","title"]){const v=el.getAttribute(attr);if(v&&/demo|simula|mockup|fictici|inversionista/i.test(v))el.setAttribute(attr,clean(v));}
  if(el.matches('input[type="text"],input:not([type]),textarea')&&/demo|simula|mockup|fictici/i.test(el.value)&&!el.matches('[name="token"],[name="plate"]'))el.value=clean(el.value);
