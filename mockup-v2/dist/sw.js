@@ -1,4 +1,4 @@
-const CACHE = "rutasec-mockup-v2-10-conecta-ec";
+const CACHE = "rutasec-mockup-v2-11-clean-interface";
 const CORE = [
   "./",
   "index.html",
